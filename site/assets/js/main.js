@@ -12,5 +12,6 @@ if (ytContainer) {
     iframe.allowFullscreen = true;
     iframe.className = 'absolute inset-0 size-full rounded-2xl border-0';
     ytContainer.replaceChildren(iframe);
+    iframe.focus();
   });
 }

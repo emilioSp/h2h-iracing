@@ -1,4 +1,4 @@
-// Runs browser tests against the real Hono server using a fixed development telemetry dump.
+// Runs browser tests against the overlay server and the built marketing site.
 import { defineConfig } from '@playwright/test';
 
 import { dataMode } from '#common/constants/data-mode.ts';
@@ -15,27 +15,34 @@ export default defineConfig({
     viewport: { width: 800, height: 480 },
     trace: 'retain-on-failure',
   },
-  webServer: {
-    command: [
-      'npm run h2h:build',
-      'npm run weather:build',
-      'npm run car:build',
-      'npm run fuel:build',
-      'npm run spotter:build',
-      'npm run traffic:build',
-      'node src/server/server.ts',
-    ].join(' && '),
-    // Only checks server readiness. Test navigation uses use.baseURL.
-    url: `${baseURL}/h2h`,
-    reuseExistingServer: false,
-    gracefulShutdown: { signal: 'SIGTERM', timeout: 5_000 },
-    env: {
-      NODE_ENV: 'development',
-      DATA_MODE: dataMode.MOCK,
-      DUMP_FILE_PATH: 'fixture/shared-memory_multiclass.bin',
-      POLL_INTERVAL_MS: '100',
-      PORT: '4173',
-      LOG_LEVEL: logLevel.INFO,
+  webServer: [
+    {
+      command: [
+        'npm run h2h:build',
+        'npm run weather:build',
+        'npm run car:build',
+        'npm run fuel:build',
+        'npm run spotter:build',
+        'npm run traffic:build',
+        'node src/server/server.ts',
+      ].join(' && '),
+      // Only checks server readiness. Test navigation uses use.baseURL.
+      url: `${baseURL}/h2h`,
+      reuseExistingServer: false,
+      gracefulShutdown: { signal: 'SIGTERM', timeout: 5_000 },
+      env: {
+        NODE_ENV: 'development',
+        DATA_MODE: dataMode.MOCK,
+        DUMP_FILE_PATH: 'fixture/shared-memory_multiclass.bin',
+        POLL_INTERVAL_MS: '100',
+        PORT: '4173',
+        LOG_LEVEL: logLevel.INFO,
+      },
     },
-  },
+    {
+      command: 'npm run site:build -- --serve --port=4174',
+      url: 'http://127.0.0.1:4174/h2h-iracing/',
+      reuseExistingServer: false,
+    },
+  ],
 });

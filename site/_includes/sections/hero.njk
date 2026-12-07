@@ -1,15 +1,9 @@
-<section class="bg-[radial-gradient(ellipse_at_50%_25%,#263c31_0%,transparent_64%)] pt-8 pb-10 sm:pt-10 sm:pb-13">
+<section class="pt-8 pb-10 sm:pt-10 sm:pb-13">
   <div class="page-width grid justify-items-center gap-7 text-center">
     <div>
-      <p class="mb-3.5 text-sm font-bold text-accent">Your iRacing companion</p>
-      <h1 class="text-[clamp(2.25rem,4.6vw,4rem)]">
-        Know the <em class="text-accent not-italic">gap.</em>
-        <span class="block">Catch the car ahead.</span>
-      </h1>
+      <h1 class="text-[clamp(2.25rem,4.6vw,4rem)]">Real-time overlays for iRacing</h1>
       <p class="mx-auto mt-4.5 max-w-[56ch] text-muted">
-        Six real-time overlays for iRacing. Head-to-head gaps and deltas.
-        Fuel maths in the cockpit. Weather, car telemetry and a spotter,
-        always at a glance.
+        Track gaps to nearby cars, calculate fuel for your next pit stop, and see when a car is alongside.
       </p>
       <div class="mt-6 grid justify-items-center gap-3 sm:grid-flow-col sm:items-center sm:justify-center sm:gap-4.5">
         <a href="{{ site.releaseUrl }}" target="_blank" rel="noopener noreferrer" class="primary-button">
@@ -19,19 +13,16 @@
       </div>
     </div>
 
-    <figure class="w-full max-w-[750px] overflow-hidden rounded-2xl border border-rule bg-panel">
-      <div class="grid grid-cols-2 border-b border-rule px-3 py-2 font-mono text-[0.8125rem] text-muted">
-        <span class="text-left">H2H / iRacing</span>
-        <span class="text-right">Six overlays</span>
-      </div>
+    <figure class="w-full max-w-[640px]">
       <img
-        class="aspect-video w-full object-cover sm:aspect-[2.4]"
-        src="{{ '/images/H2H_welcome_page.jpg' | url }}"
-        alt="H2H welcome page — iRacing overlays"
+        class="h-auto w-full rounded-lg"
+        src="{{ '/images/H2H_dashboard.jpg' | url }}"
+        alt="Head-to-Head overlay showing Majors in eighth place between Gardner and Sollenberger"
+        width="1602"
+        height="950"
       />
-      <figcaption class="grid grid-cols-2 border-t border-rule px-3 py-2 font-mono text-[0.8125rem] text-muted">
-        <span class="text-left">Welcome page</span>
-        <span class="text-right">SimHub / OBS</span>
+      <figcaption class="mt-2 text-sm text-muted">
+        The Head-to-Head overlay shows a 0.57-second gap to the car ahead and a 0.35-second gap to the car behind.
       </figcaption>
     </figure>
   </div>
