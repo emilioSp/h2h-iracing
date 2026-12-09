@@ -10,10 +10,7 @@ describe('driver repository', () => {
       irsdkRepository.loadTelemetryFixture('tests/fixtures/telemetry-mock/drivers/same-class.json');
 
       const drivers = await driverRepository.getFilteredRawDrivers();
-      const names = drivers.map((driver) => driver.UserName);
-
-      expect(names).toEqual(['Player', 'Same Class']);
-      expect(names).not.toContain('Other Class');
+      expect(drivers.map((driver) => driver.CarIdx)).toEqual([1, 2]);
     });
 
     it('given iRacing reports a driver with car index minus one when drivers are filtered then it excludes that driver', async () => {
@@ -22,28 +19,24 @@ describe('driver repository', () => {
       );
 
       const drivers = await driverRepository.getFilteredRawDrivers();
-      const names = drivers.map((driver) => driver.UserName);
-
-      expect(names).not.toContain('Slot Zero');
+      expect(drivers.map((driver) => driver.CarIdx)).not.toContain(-1);
     });
 
     it('given iRacing reports a pace car when drivers are filtered then it excludes the pace car', async () => {
       irsdkRepository.loadTelemetryFixture('tests/fixtures/telemetry-mock/drivers/pace-car.json');
 
       const drivers = await driverRepository.getFilteredRawDrivers();
-      const names = drivers.map((driver) => driver.UserName);
-
-      expect(names).not.toContain('Pace Car');
+      expect(drivers.map((driver) => driver.CarIdx)).not.toContain(2);
     });
   });
 
-  it('given iRacing reports complete driver data when driver info is refreshed then the mapped driver is stored', async () => {
+  it('given the SDK reports complete driver data with a quoted name when driver info is refreshed then the driver is stored without wrapping quotes', async () => {
     irsdkRepository.loadTelemetryFixture('tests/fixtures/telemetry-mock/drivers/refresh.json');
     await driverRepository.refreshDriverInfo();
 
     expect(driverRepository.getDriverInfo(5)).toEqual({
       carIdx: 5,
-      name: 'Alice',
+      name: "Alice O'Connor",
       carNumber: '42',
       car: 'GT3 Car',
       iRating: 3500,

@@ -11,7 +11,7 @@
           "CarIdx": 7,
           "CarClassID": 100,
           "CarIsPaceCar": 0,
-          "UserName": "Test Driver",
+          "UserName": "\"Test Driver\"",
           "CarNumber": "07",
           "CarScreenNameShort": "Ferrari",
           "IRating": 3000,

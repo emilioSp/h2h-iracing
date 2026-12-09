@@ -30,7 +30,8 @@ export class DriverRepository {
     for (const driver of await this.getRacingRawDrivers()) {
       this.driverMap.set(driver.CarIdx, {
         carIdx: driver.CarIdx,
-        name: driver.UserName,
+        // The SDK preserves the outer quotes when iRacing supplies an already quoted name.
+        name: driver.UserName?.replace(/^"(.*)"$/, '$1'),
         carNumber: driver.CarNumber,
         car: driver.CarScreenNameShort,
         iRating: Number(driver.IRating ?? 0),

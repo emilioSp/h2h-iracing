@@ -16,7 +16,7 @@
           "CarIdx": 0,
           "CarClassID": 100,
           "CarIsPaceCar": 0,
-          "UserName": "Player",
+          "UserName": "\"Player\"",
           "CarNumber": "1",
           "CarScreenNameShort": "GT3",
           "IRating": 3000,

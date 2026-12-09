@@ -7,19 +7,19 @@
           "CarIdx": 1,
           "CarClassID": 100,
           "CarIsPaceCar": 0,
-          "UserName": "Player"
+          "UserName": "\"Player\""
         },
         {
           "CarIdx": 2,
           "CarClassID": 100,
           "CarIsPaceCar": 0,
-          "UserName": "Same Class"
+          "UserName": "\"Same Class\""
         },
         {
           "CarIdx": 3,
           "CarClassID": 200,
           "CarIsPaceCar": 0,
-          "UserName": "Other Class"
+          "UserName": "\"Other Class\""
         }
       ]
     }
