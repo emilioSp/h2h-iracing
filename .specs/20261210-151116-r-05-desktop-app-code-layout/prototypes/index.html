@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>H2H · Overlay manager prototypes</title>
+<style>
+*{box-sizing:border-box} :root{color-scheme:dark;--bg:#0d0d0d;--card:#161616;--line:#393939;--player:#1a1a2e;--blue:#448aff;--green:#00e676;--yellow:#facc15;--mono:'Courier New',monospace} body{margin:0;background:#202020;color:#fafafa;font:16px system-ui,sans-serif} button,select,input{font:inherit} button,select,label,input{cursor:pointer} button,select{background:var(--card);border:1px solid var(--line);color:inherit;padding:9px 14px} :focus-visible{outline:2px solid var(--yellow);outline-offset:3px} .review{max-width:1180px;margin:auto;padding:16px;display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;color:#bbb;font-size:14px}.review select{justify-self:start}main{max-width:1150px;margin:0 auto 30px;background:var(--bg);border:1px solid var(--line)} header,.tools{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:16px}header{padding:18px 24px;border-bottom:1px solid var(--line)}header img{width:44px}h1,h2,p{margin:0}h1{font-size:21px}.layout{font-weight:650}.layout[aria-pressed=true]{color:var(--yellow);border-color:currentColor}.body{display:grid;grid-template-columns:235px minmax(0,1fr)}aside{border-right:1px solid var(--line);padding:24px 12px}.caption{font-size:12px;text-transform:uppercase;letter-spacing:.13em;color:#aaa;margin:0 12px 14px}.item{width:100%;text-align:left;margin-bottom:6px;min-height:48px}.item[aria-pressed=true]{background:var(--player);border-color:#65659a}.item img,.item svg,.state{display:none}.details{padding:24px;min-width:0}.tools{grid-template-columns:1fr auto;margin-bottom:20px}h2{font:700 clamp(20px,3vw,34px) var(--mono)}label{display:inline-grid;grid-auto-flow:column;align-items:center;gap:8px}.switch{appearance:none;width:36px;height:20px;background:#303030;border:1px solid #888;border-radius:20px;margin:0}.switch:before{content:'';display:block;width:12px;height:12px;background:#eee;border-radius:50%;margin:3px}.switch:checked{background:var(--green);border-color:var(--green)}.switch:checked:before{background:#101010;transform:translateX(16px)}.preview{display:block;width:100%;height:auto}.stage{background:var(--card);border:1px solid var(--line);padding:12px}
+/* Timing sheet: two compact state columns, horizontal rules, an inline detail strip. */
+.sheet .body{grid-template-columns:30% minmax(0,1fr)}.sheet aside,.sheet .details{padding:14px}.sheet header{padding:8px 14px}.sheet .item{display:grid;grid-template-columns:1fr auto;gap:4px;align-items:center;margin:0;border:0;border-bottom:1px solid var(--line);background:transparent;font: bold 15px var(--mono)}.sheet .state{display:block;font:12px var(--mono);color:#bbb}.sheet .item[aria-pressed=true]{box-shadow:inset 3px 0 var(--yellow);background:#222}.sheet .tools{background:#222;padding:8px 12px;margin:0}.sheet h2{font-size:20px}.sheet .stage{padding:0}
+/* Filmstrip: choose by the actual dashboard image, like a visual library. */
+.film .body{grid-template-columns:26% minmax(0,1fr)}.film aside{padding:20px}.film .item{padding:8px;margin-bottom:14px;font:700 15px var(--mono)}.film .item img{display:block;width:100%;margin-bottom:8px}.film .item[aria-pressed=true]{border:2px solid var(--blue);background:#161616}.film .stage{border:0;padding:0}.film .details{padding:22px}
+/* Instrument selector: large outlined glyphs and centered names on a narrow rail. */
+.rail .body{grid-template-columns:145px minmax(0,1fr)}.rail .item{display:grid;justify-items:center;gap:10px;text-align:center;padding:18px 4px;background:none;border-color:transparent}.rail .item svg{display:block;width:44px;height:32px;stroke:currentColor;fill:none;stroke-width:2}.rail .item[aria-pressed=true]{color:var(--blue);border-left:3px solid currentColor;background:#141a26}.rail .tools{grid-template-columns:1fr;gap:10px}.rail label{justify-self:start}.rail .stage{padding:0;border:0}
+/* Setup desk: broad text navigation, toggle on a dedicated settings row. */
+.desk .body{grid-template-columns:34% minmax(0,1fr)}.desk aside{background:var(--card);padding:34px 22px}.desk .item{font:700 clamp(20px,2.4vw,32px) var(--mono);border:0;border-bottom:1px solid var(--line);padding:20px 4px;color:#aaa;background:none}.desk .item[aria-pressed=true]{color:white;border-color:var(--yellow)}.desk .tools{display:block}.desk label{margin-top:20px;padding:12px 0;border-block:1px solid var(--line);display:grid;grid-template-columns:1fr auto}.desk .stage{background:transparent;padding:0;border:0}
+@media(max-width:650px){header{padding:10px;gap:8px}header img{width:32px}h1{font-size:16px}.body,main .body{grid-template-columns:32% minmax(0,1fr)}main aside,main .details,main.desk aside{padding:8px}.tools,.sheet .item{grid-template-columns:1fr}.tools label{justify-self:start}.sheet .state{font-size:10px}.item{padding:8px}.review{padding:8px}.stage{padding:2px}}
+</style>
+<nav class="review" aria-label="Prototype selection"><label for="variant">Prototipo</label><select id="variant"><option value="panel">1 · Pannello classico</option><option value="sheet">2 · Tabella tempi</option><option value="film">3 · Catalogo visivo</option><option value="rail">4 · Strumenti</option><option value="desk">5 · Banco setup</option></select></nav>
+<main><header><img src="../../../site/assets/h2h-logo-square.svg" alt=""><h1>H2H iRacing Overlay</h1><button class="layout" aria-pressed="false">Edit Layout</button></header>
+<div class="body"><aside aria-label="Overlay selection"><p class="caption">Overlay</p>
+<button class="item" aria-pressed="true"><img alt="" src="../../../docs/H2H_car_telemetry_dashboard.jpg"><svg aria-hidden="true" viewBox="0 0 44 32"><path d="M4 27a18 18 0 1 1 36 0ZM22 23l10-12M8 20l4 1m3-11 2 4m5-7v5"/></svg><span>Car Dashboard</span><small class="state"></small></button>
+<button class="item" aria-pressed="false"><img alt="" src="../../../docs/H2H_dashboard.jpg"><svg aria-hidden="true" viewBox="0 0 44 32"><path d="M3 4h38v24H3zM3 11h38M3 21h38M8 16h10m9 0h8"/></svg><span>H2H</span><small class="state"></small></button>
+</aside><section class="details"><div class="tools"><h2>Car Dashboard</h2><label>Enabled<input class="switch" type="checkbox"></label></div><div class="stage"><img class="preview" src="../../../docs/H2H_car_telemetry_dashboard.jpg" alt="Car Dashboard preview"></div></section></div></main>
+<script>
+// Local review only: no telemetry, native windows or saved settings.
+const variants = document.querySelector('#variant');
+const main = document.querySelector('main');
+const items = [...document.querySelectorAll('.item')];
+const toggle = document.querySelector('.switch');
+const layout = document.querySelector('.layout');
+const preview = document.querySelector('.preview');
+const enabled = [true, false];
+let selected = 0;
+const render = () => {
+  const item = items[selected];
+  const title = item.querySelector('span').textContent;
+  document.querySelector('h2').textContent = title;
+  preview.src = item.querySelector('img').src;
+  preview.alt = `${title} preview`;
+  toggle.checked = enabled[selected];
+  items.forEach((button, index) => {
+    button.setAttribute('aria-pressed', String(index === selected));
+    button.querySelector('.state').textContent = enabled[index] ? 'On' : 'Off';
+  });
+};
+items.forEach((button, index) => button.onclick = () => { selected = index; render(); });
+toggle.onchange = () => { enabled[selected] = toggle.checked; render(); };
+layout.onclick = () => {
+  const editing = layout.getAttribute('aria-pressed') === 'false';
+  layout.setAttribute('aria-pressed', String(editing));
+  layout.textContent = editing ? 'Save Layout' : 'Edit Layout';
+};
+const showVariant = () => {
+  const id = location.hash.slice(1);
+  variants.value = [...variants.options].some(option => option.value === id) ? id : 'panel';
+  main.className = variants.value;
+};
+variants.onchange = () => { location.hash = variants.value; };
+window.onhashchange = showVariant;
+showVariant(); render();
+</script></html>
