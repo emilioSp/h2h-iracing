@@ -21,6 +21,10 @@
     "#fuel-dashboard/*": "./src/fuel-dashboard/src/*",
     "#spotter-dashboard/*": "./src/spotter-dashboard/src/*",
     "#traffic-dashboard/*": "./src/traffic-dashboard/src/*",
+    "#overlay-manager/*": "./src/overlay-manager/src/*",
+    "#overlay-logo": "./site/assets/h2h-logo-square.svg",
+    "#car-preview": "./docs/H2H_car_telemetry_dashboard.jpg",
+    "#h2h-preview": "./docs/H2H_dashboard.jpg",
     "#fixtures/*": "./tests/fixtures/*"
   },
   "scripts": {
@@ -43,6 +47,9 @@
     "spotter:build": "vite build --config vite.spotter.config.ts",
     "traffic:start:dev": "vite --config vite.traffic.config.ts",
     "traffic:build": "vite build --config vite.traffic.config.ts",
+    "desktop:dev": "TAURI_APP_PATH=src-desktop-app tauri dev --no-watch",
+    "desktop:manager": "vite --config vite.overlay-manager.config.ts",
+    "desktop:manager:build": "vite build --config vite.overlay-manager.config.ts",
     "test": "vitest run --coverage --config vitest.config.ts",
     "test:e2e": "playwright test",
     "typecheck": "tsc",

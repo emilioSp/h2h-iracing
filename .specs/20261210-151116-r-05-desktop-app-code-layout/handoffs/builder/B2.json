@@ -1,0 +1,123 @@
+{
+  "status": "escalation",
+  "summary": "Fixed a confirmed macOS drag permission error: Tauri reported the loopback origin without the dashboard path and rejected the drag command for both overlays. The corrected capability accepts that origin for the two overlay windows, and editable windows accept the first mouse-down. The real Tauri permission probe now reaches the window command, but native dragging and remaining interactive examples still need owner-guided verification.",
+  "acceptanceCriteria": [
+    {
+      "id": "AC1",
+      "probe": "`npm run check` passed the Car Dashboard timing-sheet test. Captured the built manager and approved `prototypes/index.html#sheet` at 900px in Chromium and compared them: logo, title, Edit Layout, 30/70 columns, Car Dashboard On / H2H Off, checked Enabled switch, and Car screenshot matched the selected layout.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC2",
+      "probe": "`npm run check` passed the Car-to-H2H Playwright selection row: H2H heading, unchecked Enabled switch, and loaded H2H screenshot.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC3",
+      "probe": "`npm run check` passed the Playwright selection row showing Car Dashboard remained On and H2H remained Off after selecting H2H.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC4",
+      "probe": "Ran `PORT=8080 DUMP_FILE_PATH=fixture/shared-memory_multiclass.bin CARGO_NET_OFFLINE=true npm run desktop:dev` with the executable's layout temporarily absent. Core Graphics reported only its 900x520 manager. `cargo test --manifest-path src-desktop-app/Cargo.toml --locked --offline` confirmed both default flags off and no positions. Restored the pre-existing developer layout.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC5",
+      "probe": "`npm run check` passed all four Playwright rows: Off/Off disabled; H2H enabled from Off/Off makes Edit Layout enabled; H2H disabled from On/On leaves it enabled; disabling Car Dashboard from On/Off makes it disabled. Edit Layout remained visible in each row.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC6",
+      "probe": "`cargo test --manifest-path src-desktop-app/Cargo.toml --locked --offline` checked that the real H2H JSON position changes from (100,80) to (350,220) on save. Inspected `lib.rs` and `layout.rs` for position writes only on Save Layout. Native drag/Save Layout and closing after an unsaved drag were not exercised in this pass.",
+      "probeStatus": "not-run"
+    },
+    {
+      "id": "AC7",
+      "probe": "`npm run check` exercised H2H Off in normal and edit modes and Car Dashboard On in edit and normal modes. Inspected `lib.rs::set_overlay_enabled` to confirm all four rows unconditionally write before considering `editing`; `cargo test --manifest-path src-desktop-app/Cargo.toml --locked --offline` read back H2H false and Car true immediately and verified saved positions remained intact.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC8",
+      "probe": "`npm run check` passed both manager edit/toggle/save scenarios. Inspected `lib.rs` to confirm toggles in edit mode skip window reconciliation and Save Layout calls it. Both H2H Off and Car Dashboard On require native before/after retest on this build; the prior owner observations were not counted as current evidence.",
+      "probeStatus": "not-run"
+    },
+    {
+      "id": "AC9",
+      "probe": "Ran the rebuilt macOS executable with portable JSON H2H On at (350,220); Core Graphics measured its window at (350,220). Inspected `overlays.rs::open` to confirm Car Dashboard does not request coordinates when only H2H has a saved position. Did not drive the live Car Dashboard toggle with H2H saved at (100,80).",
+      "probeStatus": "not-run"
+    },
+    {
+      "id": "AC10",
+      "probe": "Started a separate Node listener on 8080, then launched the rebuilt macOS executable with H2H saved On on the same port. Observed ordinary EADDRINUSE, unchanged listener PID on 8080, no live app Node child, no listener on 8081, and Core Graphics showed only the manager (no overlay or error dialog).",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC11",
+      "probe": "Ran `PORT=8080 DUMP_FILE_PATH=fixture/shared-memory_multiclass.bin CARGO_NET_OFFLINE=true npm run desktop:dev` with 8080 free. `lsof` and `ps` identified the listener as the Tauri app's Node child, `/car` returned HTTP 200, and Core Graphics reported the manager.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC12",
+      "probe": "Inspected `lib.rs` manager CloseRequested and RunEvent::Exit handlers and `server.rs::stop` for killing and waiting on only the retained child. The current launcher probe was stopped for cleanup, not through the manager's close control; no current native close with a separate listener on 8081 was performed.",
+      "probeStatus": "not-run"
+    },
+    {
+      "id": "AC13",
+      "probe": "Restarted rebuilt native app with portable JSON H2H On / Car Off. Core Graphics showed exactly one 800x480 floating overlay in addition to the manager, and `/h2h` returned HTTP 200. Native toggles from both Off to both On and then Car Dashboard Off were not exercised on this build.",
+      "probeStatus": "not-run"
+    },
+    {
+      "id": "AC14",
+      "probe": "Inspected native window display, which is not tied to telemetry, and both existing dashboard welcome branches. Did not view the two disconnected welcome pages in native normal and edit modes in this pass.",
+      "probeStatus": "not-run"
+    },
+    {
+      "id": "AC15",
+      "probe": "Inspected `overlays.rs::open` for `.always_on_top(true)` and saw the restored H2H at layer 5 via Core Graphics. Did not run the required Finder-focused overlap test; `NSWorkspace` reported Zed in the foreground and current session lacks Accessibility and screen capture access.",
+      "probeStatus": "not-run"
+    },
+    {
+      "id": "AC16",
+      "probe": "Inspected `overlays.rs::lock` calling `set_ignore_cursor_events(true)`. Did not click an unselected file through the locked Car Dashboard or observe Finder selection; the session has no Accessibility access.",
+      "probeStatus": "not-run"
+    },
+    {
+      "id": "AC17",
+      "probe": "`npm run check` verified Edit Layout to Save Layout to Edit Layout. A temporary actual Tauri WebKit IPC probe using a nonexistent target label returned ACL rejection with the pre-fix capability for both Car Dashboard and H2H; with the fix, both reached the window plugin and returned `window not found`. The probe does not move a window. The physical drag of Car Dashboard (100,80) to (320,180), while H2H remains at (40,40), has not been run with this fix.",
+      "probeStatus": "not-run"
+    }
+  ],
+  "notes": [
+    "`npm run check` passed (195 Vitest and 18 Playwright tests). Rust format check, build, and all three offline persistence tests passed. No dependencies were installed and no existing dashboard or backend code was changed.",
+    "Tauri's custom-protocol transport checks the browser Origin header, which reports `http://127.0.0.1:8080/` rather than `/car` or `/h2h`. The capability now includes the exact root path for that transport while keeping the existing dashboard paths, overlay window labels, loopback host, and single permission. Exact dashboard navigation remains enforced in Rust.",
+    "Removed temporary IPC instrumentation, screenshots, copied binaries, and layouts; stopped only launched probe processes and restored the original ignored developer layout."
+  ],
+  "escalations": [
+    {
+      "id": "E1",
+      "question": "Can Maestro arrange the owner-guided native macOS retest on the rebuilt app?",
+      "context": "The previous owner run exposed AC17 failing with the move cursor but no movement. The actual WebKit permission probe reproduced the ACL rejection independently for both overlays and confirmed the correction dispatches the drag command to Tauri. That does not establish movement, persistence, or macOS interaction. The current session has neither Accessibility nor screen capture permission, and the active resolution asks for owner-guided verification rather than granting permissions.",
+      "options": [
+        {
+          "id": "owner-native-retest",
+          "description": "Run the remaining scenarios with the owner on macOS, starting with the center drag that previously failed.",
+          "consequences": "Keeps the approved manual verification boundary and confirms whether the ACL fix is sufficient for physical dragging.",
+          "nextStep": "Have Maestro coordinate AC17 and AC6 first (independent drag, save and discard on close), then both AC8 toggle rows, the unsaved-Car placement in AC9, AC12 shutdown while a separate 8081 server stays up, the two AC13 normal-mode toggle rows, AC14 disconnected welcome pages, and AC15/AC16 Finder stacking and click-through. Record observed results for the next pass."
+        }
+      ],
+      "recommendation": {
+        "optionId": "owner-native-retest",
+        "reason": "This follows the recorded owner decision and checks the physical interaction the IPC diagnostic cannot prove."
+      },
+      "notes": [],
+      "resolution": {
+        "selectedOptionId": "owner-native-retest",
+        "decision": "Use the owner's manual retest on the rebuilt macOS app as native evidence. With both overlays on, the owner confirmed that dragging Car Dashboard from the center moves it while H2H stays still (AC17); Save Layout followed by close/reopen restored both windows and their saved positions (AC6/AC9/AC13). Car Dashboard remained above focused Finder and a double-click through it opened the covered file (AC15/AC16). With an unavailable dump, both existing welcome pages were visible in normal mode and Edit Layout (AC14). On the rebuilt app the owner confirmed both normal-mode toggle scenarios, plus enabling Car during edit shows it only on Save and disabling H2H during edit hides it only on Save (AC8/AC13). With the app-owned Node server on 8080 and a separate Node server on 8081, closing the manager stopped only the owned server; the servers were independent (AC12). Use existing Rust JSON evidence and code inspection where appropriate. No observation of exact pixel coordinates, unsaved-drag close, or OS placement for a never-saved overlay was reported; do not represent those as owner-observed.",
+        "reason": "The owner performed the native retest directly as agreed. The physical drag failure is resolved and the guided integration checks passed without granting automation permissions or changing the approved contract."
+      }
+    }
+  ],
+  "version": "1.0.0",
+  "specId": "20261210-151116-r-05-desktop-app-code-layout"
+}

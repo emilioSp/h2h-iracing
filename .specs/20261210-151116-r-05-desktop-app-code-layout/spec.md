@@ -284,7 +284,11 @@ Verified by: [AC17](#ac17-independent-placement).
 - WHEN the driver selects Edit Layout and drags one overlay
 - THEN only that overlay changes position.
 
-Example: Without an active session, drag Car Dashboard from (100, 80) to (320, 180). H2H remains at (40, 40). The action button reads Save Layout while editing and returns to Edit Layout on save.
+| Before editing | Drag action | Position after the drag |
+| --- | --- | --- |
+| No telemetry; both overlays are enabled and showing their welcome pages | Select `Edit Layout` and drag Car Dashboard to another spot on the same display | Car Dashboard is at the new spot; H2H remains at its starting position |
+
+The action button reads `Save Layout` while editing and returns to `Edit Layout` on save.
 
 ### REQ17: The desktop app MUST restore enabled overlays from the portable layout JSON
 

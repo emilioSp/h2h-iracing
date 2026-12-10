@@ -1,0 +1,12 @@
+// Restricts the layout commands to the manager capability.
+fn main() {
+    tauri_build::try_build(tauri_build::Attributes::new().app_manifest(
+        tauri_build::AppManifest::new().commands(&[
+            "get_manager",
+            "set_overlay_enabled",
+            "edit_layout",
+            "save_layout",
+        ]),
+    ))
+    .expect("build Tauri app metadata");
+}

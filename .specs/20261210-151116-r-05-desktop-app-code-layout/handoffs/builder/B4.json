@@ -1,0 +1,98 @@
+{
+  "status": "done",
+  "summary": "The existing macOS desktop implementation meets the revised contract. AC17 now requires relative movement, which the owner confirmed on the native app without telemetry. No product code changes were needed in this pass.",
+  "acceptanceCriteria": [
+    {
+      "id": "AC1",
+      "probe": "`npm run check` passed the manager's Car timing-sheet case. Captured the built manager and approved `prototypes/index.html#sheet` in Chromium at 900px and compared the images: H2H logo and title, Edit Layout, 30/70 panes, Car Dashboard On / H2H Off, and the checked Enabled switch above the Car telemetry screenshot.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC2",
+      "probe": "`npm run check` passed the Playwright Car-to-H2H selection case: the detail pane showed H2H, an unchecked Enabled switch, and the loaded H2H screenshot.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC3",
+      "probe": "`npm run check` passed the Playwright selection case: selecting H2H left Car Dashboard On and H2H Off.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC4",
+      "probe": "Temporarily removed the development executable's layout and ran `PORT=8080 DUMP_FILE_PATH=fixture/shared-memory_multiclass.bin CARGO_NET_OFFLINE=true npm run desktop:dev`. Core Graphics showed only the 900x520 manager. `cargo test --manifest-path src-desktop-app/Cargo.toml --locked --offline` confirmed both default flags off and both positions absent. Restored the developer layout.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC5",
+      "probe": "`npm run check` passed all four Playwright rows: Edit Layout visible and disabled with both off, enabled after turning on H2H from both off, still enabled after turning off H2H from both on, and disabled after turning off the last enabled Car Dashboard.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC6",
+      "probe": "`cargo test --manifest-path src-desktop-app/Cargo.toml --locked --offline` replaced H2H (100,80) with (350,220) and reopened the real JSON to confirm the exact values. B2/E1's authorized native retest confirmed moved positions persisted through Save Layout and restart, not exact pixels. Inspected `lib.rs::save_layout`, `overlays.rs::positions`, `layout.rs::set_enabled`, and the manager close handler: Save Layout reads and writes window coordinates; toggles preserve saved coordinates and closing exits without writing positions or prompting.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC7",
+      "probe": "`npm run check` exercised H2H Off in normal and edit modes and Car Dashboard On in edit and normal modes. Inspected `lib.rs::set_overlay_enabled` to verify all four rows unconditionally write before checking edit mode. `cargo test --manifest-path src-desktop-app/Cargo.toml --locked --offline` confirmed immediate readback of H2H false and Car true with saved coordinates unchanged.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC8",
+      "probe": "`npm run check` passed both manager toggle/save scenarios. Inspected `lib.rs::set_overlay_enabled` and `save_layout`: editing skips window reconciliation on toggle and Save Layout reconciles to the current flags. B2/E1's authorized native retest confirmed both rows starting with H2H alone: toggle H2H Off and it disappears only on save; toggle Car On and it joins H2H only on save.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC9",
+      "probe": "Built with `cargo build --manifest-path src-desktop-app/Cargo.toml --locked --offline`, launched a copy with portable JSON H2H On at (350,220), and measured exactly (350,220) via Core Graphics. For the Car row, inspected `lib.rs::set_overlay_enabled` and `overlays.rs::display/open`: with only H2H saved at (100,80), enabling Car in normal mode passes Car's own `None` and does not request coordinates. The no-coordinate case was checked by inspection, not owner observation.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC10",
+      "probe": "Started a separate Node telemetry server on 8080, then launched the actual app with H2H saved On on 8080. Observed ordinary EADDRINUSE, the original listener PID unchanged, no remaining app Node child, no listener on 8081, and Core Graphics showed only the manager without an overlay or error dialog.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC11",
+      "probe": "Ran `PORT=8080 DUMP_FILE_PATH=fixture/shared-memory_multiclass.bin CARGO_NET_OFFLINE=true npm run desktop:dev` with both development ports free. `lsof` and `ps` identified the 8080 listener as the Tauri app's Node child, `curl` returned HTTP 200 from `/car`, and Core Graphics showed the manager.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC12",
+      "probe": "Inspected `lib.rs` manager CloseRequested and RunEvent::Exit handlers and `server.rs::stop`: only the retained child handle is killed and waited on. B2/E1's authorized native retest closed the manager with its child server on 8080 and a separate Node server on 8081; only 8080 stopped.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC13",
+      "probe": "B2/E1's authorized native retest confirmed that enabling both from Off showed separate windows and disabling Car left only H2H. Fresh macOS launch with portable JSON H2H On / Car Off showed exactly one 800x480 floating overlay plus the manager, and `/h2h` returned HTTP 200. Inspected `overlays.rs::open` for the two dashboard paths and `decorations(false)`.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC14",
+      "probe": "Launched the current native build with an unavailable dump and both overlays enabled; Core Graphics showed both separate overlay windows and both dashboard routes returned HTTP 200. Inspected the existing Car and H2H `WelcomePage800x480` branches. B2/E1's authorized native retest observed both welcome pages in normal mode and Edit Layout with no telemetry.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC15",
+      "probe": "Launched H2H alone at (350,220), used `open -R` on a temporary Finder file, then sampled `NSWorkspace.shared.frontmostApplication` and front-to-back Core Graphics windows together. Finder was frontmost; H2H at layer 5 preceded and overlapped Finder at layer 0 on the same display.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC16",
+      "probe": "B2/E1's authorized native retest double-clicked the Finder file through locked Car Dashboard and Finder opened it, confirming input reaches Finder rather than the overlay. Inspected `overlays.rs::lock`, which calls `set_ignore_cursor_events(true)`.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC17",
+      "probe": "Verified the revised example against B3/E1's recorded owner observation: on the actual macOS app with no telemetry and both welcome pages visible, dragging Car Dashboard changed its position while H2H stayed at its starting position. The revised row does not require exact coordinates. Fresh native launch with an unavailable dump showed two distinct overlay windows, and `npm run check` passed the Edit Layout to Save Layout to Edit Layout transition.",
+      "probeStatus": "passed"
+    }
+  ],
+  "notes": [
+    "`npm run check` passed (195 Vitest tests and 18 Playwright tests). Rust format check, build, and all three offline persistence tests passed. `git diff --check` passed.",
+    "Reviewed the existing implementation under the simplifier guidance and left it unchanged. Restored unrelated formatter changes and the pre-existing developer layout; removed temporary screenshots and probe files, and stopped the processes launched for verification."
+  ],
+  "escalations": [],
+  "version": "1.0.0",
+  "specId": "20261210-151116-r-05-desktop-app-code-layout"
+}

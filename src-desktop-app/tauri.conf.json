@@ -1,0 +1,23 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "H2H iRacing Overlay",
+  "identifier": "com.emiliosp.h2h-iracing",
+  "build": {
+    "beforeDevCommand": "npm run car:build && npm run h2h:build && npm run desktop:manager",
+    "devUrl": "http://127.0.0.1:4176",
+    "frontendDist": "../dist/overlay-manager"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "manager",
+        "title": "H2H iRacing Overlay",
+        "width": 900,
+        "height": 520,
+        "minWidth": 560,
+        "minHeight": 360
+      }
+    ]
+  },
+  "bundle": { "active": false }
+}
