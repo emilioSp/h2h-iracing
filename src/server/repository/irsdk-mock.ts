@@ -112,6 +112,10 @@ export class IRSDKMock {
     return this.connected;
   }
 
+  getVarHeadersNamesList(): string[] {
+    return Object.keys({ ...this.base.variables, ...this.getActiveFrame()?.variables });
+  }
+
   // biome-ignore lint/suspicious/noExplicitAny: Match the IRSDK public contract.
   get(key: VarKey): Array<any> {
     return this.getActiveFrame()?.variables[key] ?? this.base.variables[key] ?? [];

@@ -213,35 +213,26 @@ export class IRSDKRepository {
     return this.ir?.get(VARS.SESSION_TIME_OF_DAY)[0] ?? 0;
   };
 
-  getAbsAdjust = async (): Promise<number> => {
+  private readOptionalCarChannel = async <T>(
+    key: Parameters<IRSDK['get']>[0],
+  ): Promise<T | null> => {
     await this.connectToIRacing();
 
-    return this.ir?.get(VARS.DC_ABS)[0] ?? 0;
+    if (!this.ir?.getVarHeadersNamesList().includes(key)) return null;
+
+    return this.ir.get(key)[0] ?? null;
   };
 
-  getTcAdjust = async (): Promise<number> => {
-    await this.connectToIRacing();
+  getAbsAdjust = () => this.readOptionalCarChannel<number>(VARS.DC_ABS);
 
-    return this.ir?.get(VARS.DC_TRACTION_CONTROL)[0] ?? 0;
-  };
+  getTcAdjust = () => this.readOptionalCarChannel<number>(VARS.DC_TRACTION_CONTROL);
 
-  getIsAbsActive = async (): Promise<boolean> => {
-    await this.connectToIRacing();
+  getIsAbsActive = () => this.readOptionalCarChannel<boolean>(VARS.BRAKE_ABS_ACTIVE);
 
-    return this.ir?.get(VARS.BRAKE_ABS_ACTIVE)[0] ?? false;
-  };
+  getBrakeBias = () => this.readOptionalCarChannel<number>(VARS.DC_BRAKE_BIAS);
 
-  getBrakeBias = async (): Promise<number> => {
-    await this.connectToIRacing();
-
-    return this.ir?.get(VARS.DC_BRAKE_BIAS)[0] ?? 0;
-  };
-
-  getIsPitSpeedLimiterActive = async (): Promise<boolean> => {
-    await this.connectToIRacing();
-
-    return this.ir?.get(VARS.DC_PIT_SPEED_LIMITER_TOGGLE)[0] ?? false;
-  };
+  getIsPitSpeedLimiterActive = () =>
+    this.readOptionalCarChannel<boolean>(VARS.DC_PIT_SPEED_LIMITER_TOGGLE);
 
   getFuelLevel = async (): Promise<number> => {
     await this.connectToIRacing();

@@ -7,6 +7,14 @@ import type { CarTelemetry } from '#schema/car-telemetry.schema.ts';
 
 import '#car-dashboard/styles.css';
 
+const unavailable = 'N/A';
+
+const formatPitLimiter = (active: boolean | null): string => {
+  if (active === null) return unavailable;
+
+  return active ? 'ON' : 'OFF';
+};
+
 type CellColor = 'red' | 'blue' | 'yellow';
 
 type MetricCellProps = {
@@ -102,24 +110,35 @@ export const App = () => {
 
   if (!car) return <WelcomePage800x480 subtitle="Car Telemetry" />;
 
+  const pitLimiter = car.isPitSpeedLimiterActive;
+
   return (
     <div className="grid grid-cols-2 grid-rows-2 h-full bg-bg text-white font-mono">
       <MetricCell
         label="ABS"
-        value={String(car.abs)}
+        value={String(car.abs ?? unavailable)}
         icon={<ShieldCog size={56} />}
         color="red"
-        activeBg={car.isAbsActive}
+        activeBg={car.isAbsActive === true}
       />
-      <MetricCell label="TC" value={String(car.tc)} icon={<Banana size={56} />} color="blue" />
-      <MetricCell label="BB" value={`${car.brakeBias.toFixed(1)}%`} icon={<Gauge size={56} />} />
+      <MetricCell
+        label="TC"
+        value={String(car.tc ?? unavailable)}
+        icon={<Banana size={56} />}
+        color="blue"
+      />
+      <MetricCell
+        label="BB"
+        value={car.brakeBias === null ? unavailable : `${car.brakeBias.toFixed(1)}%`}
+        icon={<Gauge size={56} />}
+      />
       <MetricCell
         label="PIT"
-        value={car.isPitSpeedLimiterActive ? 'ON' : 'OFF'}
+        value={formatPitLimiter(pitLimiter)}
         icon={<Snail size={56} />}
         color="yellow"
-        activeBg={car.isPitSpeedLimiterActive}
-        blink={car.isPitSpeedLimiterActive}
+        activeBg={pitLimiter === true}
+        blink={pitLimiter === true}
       />
     </div>
   );
