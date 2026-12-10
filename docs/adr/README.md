@@ -10,5 +10,6 @@ See the [architecture overview](../architecture.md) for the system diagram and t
 | ADR-001 | [Use a local backend with browser overlays](0001-use-a-local-backend-with-browser-overlays.md)     | Active |
 | ADR-002 | [Push SSE updates with demand-driven polling](0002-push-sse-updates-with-demand-driven-polling.md) | Active |
 | ADR-003 | [Separate backend responsibilities by layer](0003-separate-backend-responsibilities-by-layer.md)   | Active |
+| ADR-004 | [Host desktop overlays with Tauri](0004-host-desktop-overlays-with-tauri.md)                       | Active |
 
 When a decision is replaced, keep its record, mark it as superseded, and link both records.

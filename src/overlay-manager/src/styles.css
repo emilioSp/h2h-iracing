@@ -1,0 +1,13 @@
+/* Defines the timing-sheet theme for the overlay manager. */
+@import 'tailwindcss' source(none);
+@source '.';
+
+@theme {
+  --color-sheet: #0d0d0d;
+  --color-control: #161616;
+  --color-selected: #222;
+  --color-rule: #393939;
+  --color-accent: #facc15;
+  --color-enabled: #00e676;
+  --font-mono: 'Courier New', monospace;
+}

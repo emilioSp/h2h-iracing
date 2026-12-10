@@ -12,6 +12,11 @@
     "skipLibCheck": true,
     "types": ["node", "vite/client"]
   },
-  "include": ["src"],
+  "include": [
+    "src",
+    "tests/e2e/overlay-manager.test.ts",
+    "vite.overlay-manager.config.ts",
+    "playwright.config.ts"
+  ],
   "exclude": ["./node_modules"]
 }

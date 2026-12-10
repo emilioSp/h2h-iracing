@@ -71,6 +71,11 @@ neighbouring car overlaps the player's car, and picks out the faster-class cars 
 Wraps the iRacing SDK. Reads raw telemetry values from shared memory (speed, lap times, positions, weather, car settings). Also supports a mock mode for development
 without the simulator running.
 
+### Desktop app (macOS development)
+
+The Tauri launcher starts a separate instance of the same Node server and hosts its Car Dashboard and H2H pages in native windows. The manager controls which overlays are
+shown and when they can be moved; the native app owns their saved layout and the server's lifetime.
+
 ---
 
 ## Data Flow

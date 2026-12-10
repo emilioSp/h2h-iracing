@@ -1,4 +1,4 @@
-// Runs browser tests against the overlay server and the built marketing site.
+// Runs browser tests against the overlay server, desktop manager and marketing site.
 import { defineConfig } from '@playwright/test';
 
 import { dataMode } from '#common/constants/data-mode.ts';
@@ -23,6 +23,12 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   webServer: [
+    {
+      command:
+        'npm run desktop:manager:build && vite preview --config vite.overlay-manager.config.ts --host 127.0.0.1 --port 4177 --strictPort',
+      url: 'http://127.0.0.1:4177',
+      reuseExistingServer: false,
+    },
     {
       command: [
         'npm run h2h:build',

@@ -1,0 +1,184 @@
+{
+  "version": "1.0.0",
+  "specId": "20261210-151116-r-05-desktop-app-code-layout",
+  "summary": "Verified manager behavior, JSON persistence, startup, shutdown, saved placement and Finder stacking. Five native interaction scenarios have incomplete independent evidence; no conflicting behavior was observed.",
+  "acceptanceCriteria": [
+    {
+      "id": "AC1",
+      "probe": "Ran tests/e2e/overlay-manager.test.ts and compared Chromium screenshots of prototype #sheet and built manager at width 900. Both showed the logo, title, Edit Layout, Car Dashboard On / H2H Off, and checked Enabled switch above the same 1598px Car screenshot. Left panes measured 29.84% and 29.89%.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC2",
+      "probe": "Playwright selected H2H from Car On / H2H Off: H2H heading, unchecked switch and loaded 1602px H2H preview.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC3",
+      "probe": "Playwright selected H2H and verified both row labels and selection: Car Dashboard On unselected; H2H Off selected. OverlayManager.tsx row click only changes selected.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC4",
+      "probe": "Started the freshly built native binary in a directory with no layout, local dump, port 8080 and Vite manager. Core Graphics listed only its 900x520 manager. Offline cargo test independently confirmed both enabled flags default false.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC5",
+      "probe": "Ran the four Playwright availability cases: both off disabled; enabling H2H enabled; turning H2H off from both on enabled; turning the last Car off disabled. All asserted visibility.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC6",
+      "probe": "cargo test --manifest-path src-desktop-app/Cargo.toml --locked --offline reopened the real H2H JSON at (350,220) after saving over (100,80). Traced Save Layout through overlays::positions (actual logical outer position) and LayoutFile::save_positions. Close exits without writing positions. Exact coordinates verified at the approved persistence boundary, not by physical drag.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC7",
+      "probe": "Playwright exercised normal/edit H2H Off and edit/normal Car On. In lib.rs set_overlay_enabled writes before checking editing; layout.rs Rust tests reopened the file after each flag change and verified false/true with previously saved position unchanged.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC8",
+      "probe": "Inspected lib.rs set_overlay_enabled/save_layout and overlays.rs display; both H2H-only cases defer reconciliation until save. Playwright exercised H2H Off and Car On but did not observe actual windows before/after save in either case. Native interactive portion not run.",
+      "probeStatus": "not-run"
+    },
+    {
+      "id": "AC9",
+      "probe": "Native H2H-only restart from portable JSON measured (350,220) via CGWindowListCopyWindowInfo. For normal-mode Car enable with only H2H at (100,80), traced set_overlay_enabled -> display -> open: reads Car's own None and skips builder.position. Native two-window launch also displayed an unpositioned Car independently of H2H.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC10",
+      "probe": "With an independent Node listener on 8080 and H2H saved On, started actual Tauri app. Child reported EADDRINUSE, lsof retained only the original listener on 8080 and none on 8081, and Core Graphics listed only the manager, no overlay or error dialog.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC11",
+      "probe": "Started built Tauri executable with development manager served, local Node, fixture/shared-memory_multiclass.bin and free 8080. Observed 900x520 manager, Node listener PID 37015 parented by app PID 37009, and curl /car HTTP 200.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC12",
+      "probe": "Started separate Node server on 8081 alongside app child on 8080. Requested normal macOS app termination via NSRunningApplication.terminate; lsof then showed only independent 8081 PID 37024. Inspected lib.rs manager CloseRequested -> app.exit and RunEvent::Exit -> Server::stop, which kills and waits on its retained child only.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC13",
+      "probe": "Native H2H-only restart showed one 800x480 overlay plus manager. Both-on launch showed two distinct 800x480 windows. Inspected overlays.rs /car and /h2h URLs, decorations(false), open/destroy cases. Did not independently enable both from Off or disable Car via the running native manager.",
+      "probeStatus": "not-run"
+    },
+    {
+      "id": "AC14",
+      "probe": "Started actual app with unavailable dump and both enabled. Core Graphics showed both overlays; both routes returned HTTP 200. Inspected the two dashboard WelcomePage800x480 branches. Could not observe both native page contents and their continued visibility on entering edit mode.",
+      "probeStatus": "not-run"
+    },
+    {
+      "id": "AC15",
+      "probe": "Started H2H at (350,220); open -R focused Finder. Same sample showed Finder frontmost and the 800x480 H2H window at layer 5 above Finder's overlapping 920x436 window at (325,191), layer 0.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC16",
+      "probe": "Inspected overlays.rs lock: set_ignore_cursor_events(true) and set_focusable(false) before show. Did not independently click an unselected report.txt through Car Dashboard and observe Finder selection.",
+      "probeStatus": "not-run"
+    },
+    {
+      "id": "AC17",
+      "probe": "Inspected per-window drag region, drag capability and unlock_visible; verified disconnected two-window launch and Playwright Edit -> Save -> Edit transition. Could not physically drag Car Dashboard and measure relative movement of both native windows.",
+      "probeStatus": "not-run"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "acceptanceCriterion": "AC8",
+      "severity": "medium",
+      "confidence": 1,
+      "summary": "Neither edit-mode toggle row was independently observed at the native window boundary.",
+      "evidence": [
+        {
+          "source": "tests/e2e/overlay-manager.test.ts; lib.rs::set_overlay_enabled/save_layout",
+          "observation": "Both tests exercise manager controls against simulated IPC. Code defers reconciliation, but the verifier did not observe H2H-only becoming none or both only on Save."
+        }
+      ],
+      "decision": {
+        "decision": "reject",
+        "reason": "The owner personally verified that edit-mode toggles apply to native overlay visibility only after Save Layout, and accepts those observations in place of independent repetition."
+      }
+    },
+    {
+      "id": "F2",
+      "acceptanceCriterion": "AC13",
+      "severity": "medium",
+      "confidence": 1,
+      "summary": "Restart visibility was reproduced; both live normal-mode visibility transitions remain unverified in this pass.",
+      "evidence": [
+        {
+          "source": "Native macOS launch; Core Graphics window lists",
+          "observation": "Saved both-on and H2H-only configurations produced the expected window counts at startup, not in response to live toggle changes."
+        }
+      ],
+      "decision": {
+        "decision": "reject",
+        "reason": "The owner personally verified the native normal-mode overlay visibility changes after toggling, and accepts those observations in place of independent repetition."
+      }
+    },
+    {
+      "id": "F3",
+      "acceptanceCriterion": "AC14",
+      "severity": "medium",
+      "confidence": 1,
+      "summary": "Disconnected windows were present, but their rendered welcome pages were not independently observed in normal and edit modes.",
+      "evidence": [
+        {
+          "source": "Unavailable-dump native launch; CGWindowListCopyWindowInfo, curl and CGPreflightScreenCaptureAccess",
+          "observation": "Two native overlay windows and HTTP 200 responses established presence, not visible page contents. Screen capture access was false."
+        }
+      ],
+      "decision": {
+        "decision": "reject",
+        "reason": "The owner personally observed both native welcome pages without telemetry, including during Edit Layout, and accepts those observations in place of independent repetition."
+      }
+    },
+    {
+      "id": "F4",
+      "acceptanceCriterion": "AC16",
+      "severity": "medium",
+      "confidence": 1,
+      "summary": "Finder selection through locked Car Dashboard lacks an independent input observation.",
+      "evidence": [
+        {
+          "source": "overlays.rs::lock; macOS permission preflight",
+          "observation": "The code requests click-through. Accessibility trust and event-posting access were both false; a real selection through the overlay was not reproduced."
+        }
+      ],
+      "decision": {
+        "decision": "reject",
+        "reason": "The owner personally confirmed that a double-click through the locked overlay opens the underlying Finder file, and accepts that observation in place of independent repetition."
+      }
+    },
+    {
+      "id": "F5",
+      "acceptanceCriterion": "AC17",
+      "severity": "medium",
+      "confidence": 1,
+      "summary": "Independent native dragging was not reproduced for the revised, relative-position example.",
+      "evidence": [
+        {
+          "source": "Native disconnected launch; macOS CGPreflightPostEventAccess; src-desktop-app/capabilities/drag.json",
+          "observation": "Both windows existed and the drag capability is declared, but event-posting access was false. There is no fresh before/after observation of Car moving while H2H stays fixed."
+        }
+      ],
+      "decision": {
+        "decision": "reject",
+        "reason": "The owner personally confirmed independent native dragging with both welcome pages visible and no telemetry, and accepts that observation in place of independent repetition."
+      }
+    }
+  ],
+  "notes": [
+    "Inspected the live checkout. Ran destructive/output-producing checks in a disposable filesystem copy, then removed it. No changes were made to live product files.",
+    "npm run check exited 0. Its formatter changed four unrelated copied documentation/example files; restored their original bytes and independently reran non-fixing oxlint, typecheck, npm test (195 passed) and npm run test:e2e (18 passed). Offline Rust tests (3) and build succeeded.",
+    "B2/E1 and B3/E1 document prior owner observations. The five findings are limits of fresh independent verification, not claims that those observations were wrong or that product defects were reproduced."
+  ]
+}

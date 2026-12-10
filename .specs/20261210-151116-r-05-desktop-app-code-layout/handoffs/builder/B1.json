@@ -1,0 +1,128 @@
+{
+  "status": "escalation",
+  "summary": "The macOS desktop implementation is in the checkout. The repository checks, manager comparison, and Rust persistence tests passed. Interactive macOS acceptance remains blocked in this session.",
+  "acceptanceCriteria": [
+    {
+      "id": "AC1",
+      "probe": "`npm run check` passed the Playwright timing-sheet case. Captured the built manager and approved `prototypes/index.html#sheet` at 900px in Chromium and visually compared the logo, title, action, 30/70 panes, On/Off rows, checked Enabled switch and Car screenshot.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC2",
+      "probe": "`npm run check` passed the Playwright case selecting H2H from Car Dashboard: H2H heading, unchecked Enabled switch, downloaded H2H screenshot.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC3",
+      "probe": "`npm run check` passed the Playwright selection case: choosing H2H left Car Dashboard On and H2H Off.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC4",
+      "probe": "Built with `cargo build --manifest-path src-desktop-app/Cargo.toml --locked --offline`, copied the executable into an empty temporary directory and launched against the multiclass dump. Core Graphics reported only its 900x520 manager window. `cargo test --manifest-path src-desktop-app/Cargo.toml --locked --offline` confirmed missing JSON defaults both flags off and positions absent; inspected startup calling `display_saved` with that layout.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC5",
+      "probe": "`npm run check` passed the Playwright cases for initial Off/Off disabled, enabling H2H from Off/Off enabled, disabling H2H from On/On enabled, and disabling Car Dashboard from On/Off disabled.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC6",
+      "probe": "`cargo test --manifest-path src-desktop-app/Cargo.toml --locked --offline` confirmed that saving (350,220) replaces H2H's (100,80) in a real JSON file. Actual drag and Save Layout, and closing with an unsaved drag, could not be exercised interactively.",
+      "probeStatus": "not-run"
+    },
+    {
+      "id": "AC7",
+      "probe": "`npm run check` exercised H2H Off in normal and editing modes and Car Dashboard On in editing and normal modes in Playwright. Inspected `lib.rs::set_overlay_enabled`: both modes call `LayoutFile::set_enabled` before branching on window visibility. `cargo test --manifest-path src-desktop-app/Cargo.toml --locked --offline` confirmed immediate JSON writes for H2H false and Car true, without rewriting saved coordinates.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC8",
+      "probe": "`npm run check` passed both Playwright edit/save toggle cases. Inspected `lib.rs` to confirm toggles while editing skip `display_saved`. Actual native visible windows were not checked for either H2H Off then Save or Car On then Save.",
+      "probeStatus": "not-run"
+    },
+    {
+      "id": "AC9",
+      "probe": "Launched the actual macOS debug executable with H2H enabled and seeded at (350,220); Core Graphics reported its 800x480 window at exactly (350,220). Inspected `overlays.rs::open` to confirm absent Car coordinates skip `.position(...)`; could not exercise the normal-mode Car toggle with only H2H's (100,80) saved.",
+      "probeStatus": "not-run"
+    },
+    {
+      "id": "AC10",
+      "probe": "Launched actual macOS debug executable on occupied 8080 with H2H saved On. Node emitted its ordinary `EADDRINUSE`; original listener PID stayed the same, no app Node child remained, and Core Graphics showed only the manager, no overlay or error dialog. Inspected `server.rs::start` and `overlays.rs::display` for the one spawn and no overlay URL when the owned child did not report listening.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC11",
+      "probe": "Launched the actual debug executable with local Node and the repository multiclass dump on free port 18080. `lsof` confirmed the listener belonged to the app's Node child, `curl` returned `/car`, and Core Graphics reported the manager. Exact launcher example on port 8080 not run: it and the manager dev port were in use before this pass and their processes were left alone.",
+      "probeStatus": "not-run"
+    },
+    {
+      "id": "AC12",
+      "probe": "Inspected manager `CloseRequested` and `RunEvent::Exit` handlers and `server.rs::stop`; the handler targets the retained child only. Did not drive native manager close or prove the 8080 listener exits while the existing 8081 listener remains.",
+      "probeStatus": "not-run"
+    },
+    {
+      "id": "AC13",
+      "probe": "Started actual app with portable JSON H2H On/Car Off; Core Graphics showed the manager plus only one 800x480 floating overlay, and `/h2h` returned its dashboard. Did not perform native toggles for both Off to both On or both On to only H2H.",
+      "probeStatus": "not-run"
+    },
+    {
+      "id": "AC14",
+      "probe": "Inspected existing Car and H2H welcome branches and native code that does not tie visibility to telemetry. Did not observe both native welcome pages in normal and edit modes on a disconnected run.",
+      "probeStatus": "not-run"
+    },
+    {
+      "id": "AC15",
+      "probe": "Opened a temporary Finder folder overlapping the seeded H2H and observed the H2H window above Finder with Core Graphics, but `NSWorkspace` reported Zed in the foreground. Did not establish the required Finder-focused state.",
+      "probeStatus": "not-run"
+    },
+    {
+      "id": "AC16",
+      "probe": "Inspected `overlays.rs::lock` calling `set_ignore_cursor_events(true)`. No real click-through or Finder selection was verified: session has no Accessibility access or screen capture permission.",
+      "probeStatus": "not-run"
+    },
+    {
+      "id": "AC17",
+      "probe": "`npm run check` verified the manager's Edit Layout to Save Layout to Edit Layout transition. Did not verify the native drag of Car Dashboard (100,80) to (320,180) with H2H stationary at (40,40).",
+      "probeStatus": "not-run"
+    }
+  ],
+  "notes": [
+    "`npm run check` passed (195 Vitest tests, 18 Playwright tests), as did `cargo fmt --manifest-path src-desktop-app/Cargo.toml -- --check` and the three offline Rust tests. No dependencies were installed.",
+    "Temporary layouts, copied binaries, screenshots and launched processes were cleaned up. Existing listeners on 8080, 8081 and 4176 and the original development app were not stopped."
+  ],
+  "escalations": [
+    {
+      "id": "E1",
+      "question": "How should Maestro arrange the remaining required interactive macOS verification?",
+      "context": "The spec requires real Tauri interaction for dragging, fixed visible sets while editing, click-through, Finder focus, welcome pages and shutdown. The current session has no screen capture permission or Accessibility trust, System Events returned -1743, and an attempt to open an overlapping Finder folder did not establish Finder focus. Ports 8080 and 4176 already had listeners; a read-only startup probe on a separate port passed but did not exercise the exact free-8080 launcher example.",
+      "options": [
+        {
+          "id": "interactive-session",
+          "description": "Resume builder verification with interactive access to the macOS desktop and the standard development ports available.",
+          "consequences": "Keeps the approved native verification boundary and allows builder to execute every outstanding example without disturbing unrelated processes.",
+          "nextStep": "Arrange a usable desktop session and make 8080 and 4176 available, then resume the current spec."
+        },
+        {
+          "id": "owner-manual-check",
+          "description": "Arrange a supervised run of the outstanding native examples by the owner through Maestro.",
+          "consequences": "Uses the actual app without granting automation permissions; requires the owner to supply reproducible observed results before the pass can be closed.",
+          "nextStep": "Have Maestro coordinate the remaining native probes and record the results and owner decision for the next pass."
+        }
+      ],
+      "recommendation": {
+        "optionId": "interactive-session",
+        "reason": "The automated suites already pass; an interactive desktop is the direct way to complete the remaining approved probes."
+      },
+      "notes": [],
+      "resolution": {
+        "selectedOptionId": "owner-manual-check",
+        "decision": "Use owner-guided manual macOS verification without changing the contract. The owner confirmed both dashboards displayed dump data and the app's Node port 8080 freed on normal manager close; both edit-mode toggle visibility checks passed. The owner reproduced a failure of AC17: with both overlays enabled, Edit Layout changed to Save Layout, dragging Car Dashboard from the center displayed the four-arrow cursor but no window moved. Investigate and fix native dragging against the approved criterion; saved moved positions, Finder click-through/stacking and welcome-page checks are not yet confirmed. Return any still-needed native retest to the owner rather than assuming success.",
+        "reason": "The owner chose to test the real macOS app directly rather than grant desktop automation permissions. The manual run exposed a reproducible native drag failure that browser and Rust tests did not detect."
+      }
+    }
+  ],
+  "version": "1.0.0",
+  "specId": "20261210-151116-r-05-desktop-app-code-layout"
+}

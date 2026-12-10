@@ -1,0 +1,10 @@
+{
+  "identifier": "overlay-manager",
+  "windows": ["manager"],
+  "permissions": [
+    "allow-get-manager",
+    "allow-set-overlay-enabled",
+    "allow-edit-layout",
+    "allow-save-layout"
+  ]
+}

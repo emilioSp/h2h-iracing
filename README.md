@@ -96,6 +96,19 @@ npm run h2h:start
 npm run cli:start
 ```
 
+### macOS desktop development app
+
+With local Node.js, Rust/Cargo and the Xcode Command Line Tools available, configure `.env` with a telemetry dump as above, then run:
+
+```bash
+npm run desktop:dev
+```
+
+Use a free `PORT`. The app starts its own server in mock mode and stops it when you close the manager. Enable Car Dashboard or H2H, choose **Edit Layout**, drag the
+overlays, then choose **Save Layout** to lock them and let clicks pass through. The layout is saved to `overlay-layout.json` beside the development executable. If you
+close the manager without saving, the previous positions are kept, but changes to which overlays are enabled are saved immediately. This launcher is for macOS
+development; it does not change the SimHub or OBS workflow.
+
 ## Folder Structure
 
 ```
@@ -106,6 +119,7 @@ src/
 ├── fuel-dashboard/   # React overlay — fuel calculator
 ├── spotter-dashboard/# React overlay — cars alongside
 ├── traffic-dashboard/# React overlay — faster cars closing from behind
+├── overlay-manager/  # React manager for the desktop app
 ├── common/           # Shared React components and constants
 ├── schema/           # Zod schemas shared across layers
 └── server/
@@ -116,6 +130,8 @@ src/
     ├── service/      # Business logic (gap/delta calculations, lap times, standings...)
     ├── repository/   # Data layer — iRacing SDK integration and in-memory storage
     └── utils/        # Pure helpers with no layer
+
+src-desktop-app/      # Native macOS development launcher
 ```
 
 ## API
@@ -277,11 +293,10 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-The command builds all six dashboards and uses the multiclass and Dallara P217 dumps to test the overlays without a running simulator.
-
 ## Documentation
 
 - [Architecture](docs/architecture.md)
+- [Desktop overlays](docs/r-05-desktop-overlays.md)
 - [How the gap is calculated](docs/gap-calculation.md)
 - [How fuel is computed](docs/fuel-computation.md)
 - [How the spotter overlap is computed](docs/spotter-overlap.md)
