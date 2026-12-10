@@ -3,17 +3,18 @@
   "specDirectory": ".specs",
   "builder": {
     "required": true,
-    "model": "openai-codex/gpt-6.1-sol",
-    "thinking": "high"
+    "model": "openai-codex/gpt-6.2-sol",
+    "thinking": "medium"
   },
   "verifier": {
-    "required": false,
-    "model": "openai-codex/gpt-6-astra",
+    "required": true,
+    "model": "openai-codex/gpt-6.2-astra",
     "thinking": "medium"
   },
   "simplifier": {
-    "required": false,
-    "model": "openai-codex/gpt-6.1-sol",
-    "thinking": "high"
+    "required": false
+  },
+  "scorer": {
+    "required": false
   }
 }
