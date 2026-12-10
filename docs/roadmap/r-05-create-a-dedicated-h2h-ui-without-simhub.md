@@ -2,7 +2,7 @@
 type: Roadmap
 id: 'R-05'
 title: 'Create a dedicated H2H UI without SimHub'
-status: now
+status: completed
 ---
 
 ## Objective
