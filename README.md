@@ -293,9 +293,6 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-The command builds all six dashboards and uses the multiclass and Dallara P217 dumps to test the overlays without a running simulator. It also tests the desktop manager
-with native commands simulated. To test layout persistence on macOS, run `cargo test --manifest-path src-desktop-app/Cargo.toml`.
-
 ## Documentation
 
 - [Architecture](docs/architecture.md)
