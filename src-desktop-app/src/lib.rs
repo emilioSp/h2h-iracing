@@ -7,10 +7,12 @@ use crate::layout::{LayoutFile, Overlay};
 use crate::server::Server;
 use serde::Serialize;
 use std::sync::Mutex;
-use tauri::{AppHandle, Manager, RunEvent, State, WindowEvent};
+use tauri::{AppHandle, Manager, RunEvent, State, WebviewWindowBuilder, WindowEvent};
+
+const MANAGER_WINDOW: &str = "manager";
 
 struct Desktop {
-    server: Server,
+    port: Option<u16>,
     layout: LayoutFile,
     editing: bool,
 }
@@ -32,18 +34,19 @@ impl Desktop {
     }
 
     fn display_saved(&self, app: &AppHandle) -> tauri::Result<()> {
-        crate::overlays::display(app, self.server.port, self.layout.saved)
+        crate::overlays::display(app, self.port, self.layout.saved)
     }
 }
 
 type DesktopState<'a> = State<'a, Mutex<Desktop>>;
 
-#[tauri::command]
+// Keep manager commands off the main thread: opening a window there can deadlock on Windows.
+#[tauri::command(async)]
 fn get_manager(state: DesktopState<'_>) -> ManagerView {
     state.lock().expect("desktop state").view()
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn set_overlay_enabled(
     app: AppHandle,
     state: DesktopState<'_>,
@@ -63,7 +66,7 @@ fn set_overlay_enabled(
     Ok(desktop.view())
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn edit_layout(app: AppHandle, state: DesktopState<'_>) -> Result<ManagerView, String> {
     let mut desktop = state.lock().expect("desktop state");
     if desktop.layout.saved.car.enabled || desktop.layout.saved.h2h.enabled {
@@ -73,7 +76,7 @@ fn edit_layout(app: AppHandle, state: DesktopState<'_>) -> Result<ManagerView, S
     Ok(desktop.view())
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn save_layout(app: AppHandle, state: DesktopState<'_>) -> Result<ManagerView, String> {
     let mut desktop = state.lock().expect("desktop state");
     if desktop.editing {
@@ -96,12 +99,23 @@ pub fn run() {
             let layout = LayoutFile::beside_executable()?;
             let server = Server::start()?;
             let desktop = Desktop {
-                server,
+                port: server.port,
                 layout,
                 editing: false,
             };
             desktop.display_saved(app.handle())?;
             app.manage(Mutex::new(desktop));
+            app.manage(Mutex::new(server));
+
+            // The manager requests state as soon as its page loads.
+            let manager = app
+                .config()
+                .app
+                .windows
+                .iter()
+                .find(|window| window.label == MANAGER_WINDOW)
+                .expect("manager window config");
+            WebviewWindowBuilder::from_config(app.handle(), manager)?.build()?;
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -111,7 +125,9 @@ pub fn run() {
             save_layout
         ])
         .on_window_event(|window, event| {
-            if window.label() == "manager" && matches!(event, WindowEvent::CloseRequested { .. }) {
+            if window.label() == MANAGER_WINDOW
+                && matches!(event, WindowEvent::CloseRequested { .. })
+            {
                 window.app_handle().exit(0);
             }
         })
@@ -119,10 +135,9 @@ pub fn run() {
         .expect("start desktop app")
         .run(|app, event| {
             if matches!(event, RunEvent::Exit) {
-                app.state::<Mutex<Desktop>>()
+                app.state::<Mutex<Server>>()
                     .lock()
-                    .expect("desktop state")
-                    .server
+                    .expect("desktop server")
                     .stop();
             }
         });

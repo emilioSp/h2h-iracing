@@ -28,6 +28,10 @@ const BUILD_DIR = join(PROJECT_ROOT, 'build');
 
 const DIST_DIR = join(BUILD_DIR, 'h2h-iracing');
 
+const DESKTOP_TARGET_DIR = join(PROJECT_ROOT, 'src-desktop-app', 'target');
+
+const DESKTOP_EXE = 'h2h-iracing-app.exe';
+
 const CACHED_NODE = join(CACHE_DIR, 'node.exe');
 
 const CACHED_NODE_VERSION = join(CACHE_DIR, 'node.exe.version');
@@ -148,6 +152,14 @@ if (existsSync(icoPath)) {
   console.log('Warning: scripts/h2h.ico not found — skipping icon embedding.');
 }
 
+console.log('Building desktop app exe...');
+
+execSync('npm run desktop:build:windows', {
+  cwd: PROJECT_ROOT,
+  env: { ...process.env, CARGO_TARGET_DIR: DESKTOP_TARGET_DIR },
+  stdio: 'inherit',
+});
+
 console.log('Installing production dependencies...');
 
 execSync('npm ci --omit=dev', { cwd: PROJECT_ROOT, stdio: 'inherit' });
@@ -157,6 +169,11 @@ console.log('Assembling distribution...');
 cpSync(CACHED_NODE, join(DIST_DIR, 'node.exe'));
 
 cpSync(join(BUILD_DIR, 'h2h-iracing.exe'), join(DIST_DIR, 'h2h-iracing.exe'));
+
+cpSync(
+  join(DESKTOP_TARGET_DIR, 'x86_64-pc-windows-msvc', 'release', DESKTOP_EXE),
+  join(DIST_DIR, DESKTOP_EXE),
+);
 
 for (const dashie of globSync('*.simhubdash', { cwd: SIMHUB_DASHIE_DIR })) {
   cpSync(join(SIMHUB_DASHIE_DIR, dashie), join(DIST_DIR, dashie));
@@ -223,7 +240,7 @@ console.log('\n=== Build complete ===');
 
 console.log(`Output: ${ZIP_FILE} (${sizeMB} MB)`);
 
-console.log('Extract the zip and double-click h2h-iracing.exe to run.\n');
+console.log(`Extract the ZIP and open ${DESKTOP_EXE}, or h2h-iracing.exe for SimHub/OBS.\n`);
 
 cpSync(ZIP_FILE, join(PROJECT_ROOT, `h2h-iracing-${VERSION}.zip`));
 

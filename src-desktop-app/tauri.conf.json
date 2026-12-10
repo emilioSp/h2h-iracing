@@ -5,12 +5,14 @@
   "build": {
     "beforeDevCommand": "npm run car:build && npm run h2h:build && npm run desktop:manager",
     "devUrl": "http://127.0.0.1:4176",
+    "beforeBuildCommand": "npm run desktop:manager:build",
     "frontendDist": "../dist/overlay-manager"
   },
   "app": {
     "windows": [
       {
         "label": "manager",
+        "create": false,
         "title": "H2H iRacing Overlay",
         "width": 900,
         "height": 520,
@@ -19,5 +21,5 @@
       }
     ]
   },
-  "bundle": { "active": false }
+  "bundle": { "active": false, "icon": ["icons/icon.png", "../scripts/h2h.ico"] }
 }

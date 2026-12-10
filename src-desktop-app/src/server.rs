@@ -1,6 +1,5 @@
 // Owns the Node child and learns its port only after that child reports listening.
 use std::io::{self, BufRead, BufReader};
-use std::path::Path;
 use std::process::{Child, Command, Stdio};
 use std::thread;
 
@@ -11,11 +10,8 @@ pub(crate) struct Server {
 
 impl Server {
     pub(crate) fn start() -> io::Result<Self> {
-        let repository = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
-        let mut child = Command::new("node")
+        let mut child = server_command()?
             .args(["--env-file=.env", "src/server/server.ts"])
-            .current_dir(repository)
-            .env("DATA_MODE", "mock")
             .stdout(Stdio::piped())
             .spawn()?;
 
@@ -47,6 +43,25 @@ impl Server {
         let _ = self.child.kill();
         let _ = self.child.wait();
     }
+}
+
+#[cfg(windows)]
+fn server_command() -> io::Result<Command> {
+    let executable = std::env::current_exe()?;
+    let distribution = executable
+        .parent()
+        .ok_or_else(|| io::Error::other("desktop executable has no parent directory"))?;
+    let mut command = Command::new(distribution.join("node.exe"));
+    command.current_dir(distribution).env("DATA_MODE", "live");
+    Ok(command)
+}
+
+#[cfg(not(windows))]
+fn server_command() -> io::Result<Command> {
+    let repository = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+    let mut command = Command::new("node");
+    command.current_dir(repository).env("DATA_MODE", "mock");
+    Ok(command)
 }
 
 impl Drop for Server {

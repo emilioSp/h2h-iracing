@@ -50,6 +50,7 @@
     "desktop:dev": "TAURI_APP_PATH=src-desktop-app tauri dev --no-watch",
     "desktop:manager": "vite --config vite.overlay-manager.config.ts",
     "desktop:manager:build": "vite build --config vite.overlay-manager.config.ts",
+    "desktop:build:windows": "PATH=\"$(brew --prefix llvm)/bin:$(brew --prefix lld)/bin:$PATH\" TAURI_APP_PATH=src-desktop-app tauri build --runner cargo-xwin --target x86_64-pc-windows-msvc --no-bundle -- --locked",
     "test": "vitest run --coverage --config vitest.config.ts",
     "test:e2e": "playwright test",
     "test:desktop-app": "cargo test --locked --manifest-path src-desktop-app/Cargo.toml",

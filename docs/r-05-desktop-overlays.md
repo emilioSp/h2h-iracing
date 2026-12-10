@@ -1,14 +1,13 @@
 # R-05: Desktop overlays without SimHub — technical design
 
-The desktop MVP is for macOS development with local Node and telemetry dumps. Windows distribution is planned, not part of this increment.
+The desktop app targets Windows 11 x64. macOS is for development with local Node and telemetry dumps, not for distribution.
 [MVP specification](../.specs/20261210-151116-r-05-desktop-app-code-layout/spec.md) ·
 [Selected manager prototype](../.specs/20261210-151116-r-05-desktop-app-code-layout/prototypes/index.html#sheet).
 
 ## Driver workflow
 
-Run the [macOS development launcher](../README.md#macos-desktop-development-app). Use the manager to enable Car Dashboard or H2H, choose Edit Layout, move the windows,
-and save. Locked overlays sit above borderless iRacing without taking its clicks. With no telemetry, the welcome pages make positioning possible before entering a
-session.
+Open the [Windows desktop launcher](../README.md#download--installation) or use the [macOS development launcher](../README.md#macos-desktop-development-app). With no
+telemetry, the overlay welcome pages make positioning possible before entering a session.
 
 ## Integration and compatibility
 
@@ -16,13 +15,17 @@ Tauri v2 hosts the manager and the two existing dashboard pages. The React manag
 click-through and persistence. Enabled flags are independent of position edits. During editing, the visible windows are those enabled at entry; saving returns control to
 the current flags. The JSON lives next to the executable so the layout travels with the extracted folder.
 
-On macOS the development app starts local Node as a child process, not an embedded server. The planned Windows ZIP will carry its own Node runtime. Dashboard URLs, SSE
-and the telemetry pipeline stay unchanged. The separate server-only launcher remains available for SimHub and OBS. The two launchers do not share a server. No installer
-or macOS release is planned.
+The launcher starts Node as a separate process: local Node on macOS, bundled `node.exe` on Windows. Dashboard URLs, SSE and the telemetry pipeline stay unchanged. The
+separate server-only launcher remains available for SimHub and OBS. The two launchers do not share a server.
+
+## Windows packaging
+
+Run `npm run package` on macOS with Homebrew LLVM and LLD, the Rust target `x86_64-pc-windows-msvc` and `cargo-xwin`. It adds the desktop executable to the same ZIP as
+the server-only launcher. The first cross-build downloads the Windows build libraries. Windows 11 provides WebView2; the ZIP does not include an installer.
 
 ## Implementation order
 
-Only steps 1–3 belong to the current macOS development specification. Steps 4–5 describe future Windows work, not acceptance criteria for this increment.
+The original macOS MVP covered steps 1–3. Steps 4–5 cover Windows packaging and verification separately.
 
 1. Start the native container and its own local server; confirm that closing the app stops its child.
 2. Build the timing-sheet manager and open the existing dashboards in independently controlled native windows.
