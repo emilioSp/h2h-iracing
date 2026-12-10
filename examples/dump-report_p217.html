@@ -1,0 +1,747 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dump inspector — shared-memory_p217.bin</title>
+<style>
+  :root { color-scheme: light dark; --bg:#fff; --fg:#161616; --dim:#666; --line:#ddd; --head:#f4f4f4; --me:#fff6d5; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0d0d0d; --fg:#e8e8e8; --dim:#999; --line:#2a2a2a; --head:#161616; --me:#2a2410; }
+  }
+  body { margin:0; padding:2rem 1.5rem 4rem; background:var(--bg); color:var(--fg);
+         font:14px/1.5 ui-sans-serif, system-ui, sans-serif; }
+  h1 { font-size:1.4rem; margin:0 0 .25rem; }
+  h2 { font-size:1.05rem; margin:2.5rem 0 .75rem; padding-bottom:.35rem; border-bottom:1px solid var(--line); }
+  .sub { color:var(--dim); margin:0 0 1rem; font-family:ui-monospace, monospace; font-size:.85rem; }
+  .scroll { overflow-x:auto; }
+  table { border-collapse:collapse; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:.8rem; }
+  th, td { border:1px solid var(--line); padding:.3rem .5rem; text-align:left; white-space:nowrap; }
+  th { background:var(--head); position:sticky; top:0; }
+  td.r, th.r { text-align:right; }
+  td.w { white-space:normal; min-width:36rem; }
+  tr.me { background:var(--me); font-weight:600; }
+  details { border:1px solid var(--line); border-radius:4px; margin-bottom:.5rem; }
+  summary { cursor:pointer; padding:.5rem .75rem; font-family:ui-monospace, monospace; }
+  pre { margin:0; padding:.75rem; overflow-x:auto; font-size:.75rem; border-top:1px solid var(--line); }
+</style>
+</head>
+<body>
+<h1>iRacing shared-memory dump</h1>
+<p class="sub">/Users/emiliosp/Workspace/h2h-iracing/fixture/shared-memory_p217.bin</p>
+<section><h2>Overview</h2><div class="scroll"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Dump</td><td>/Users/emiliosp/Workspace/h2h-iracing/fixture/shared-memory_p217.bin</td></tr><tr><td>Size</td><td>1.14 MB</td></tr><tr><td>Track</td><td>Daytona International Speedway</td></tr><tr><td>Track length</td><td>5.6873 km</td></tr><tr><td>Event type</td><td>Test</td></tr><tr><td>Category</td><td>Road</td></tr><tr><td>Sessions</td><td>1</td></tr><tr><td>Player car index</td><td>0</td></tr><tr><td>Drivers</td><td>1</td></tr></tbody></table></div></section>
+<section><h2>Car classes</h2><div class="scroll"><table><thead><tr><th>CarClassID</th><th class="r">Cars</th><th>CarClassShortName</th><th>CarClassRelSpeed</th><th>CarClassEstLapTime</th><th>Car models</th></tr></thead><tbody><tr><td>0</td><td class="r">1</td><td></td><td>0</td><td>94.6589</td><td>Dallara P217 LMP2</td></tr></tbody></table></div></section>
+<section><h2>Drivers</h2><div class="scroll"><table><thead><tr><th class="r">CarIdx</th><th>UserName</th><th class="r">CarNumber</th><th class="r">IRating</th><th>LicString</th><th class="r">CarClassID</th><th>CarClassShortName</th><th class="r">CarClassRelSpeed</th><th class="r">CarClassEstLapTime</th><th>CarScreenNameShort</th><th class="r">PaceCar</th><th class="r">AI</th></tr></thead><tbody><tr class="me"><td class="r">0</td><td>&quot;Emilio Spatola&quot;</td><td class="r">64</td><td class="r">1</td><td>R 0.01</td><td class="r">0</td><td></td><td class="r">0</td><td class="r">94.6589</td><td>Dallara P217 LMP2</td><td class="r">0</td><td class="r">0</td></tr></tbody></table></div></section>
+<section><h2>Cars</h2><div class="scroll"><table><thead><tr><th class="r">CarIdx</th><th>Driver</th><th class="r">CarIdxClass</th><th class="r">CarIdxLapDistPct</th><th class="r">CarIdxLapCompleted</th><th class="r">CarIdxOnPitRoad</th><th class="r">CarIdxTrackSurface</th><th class="r">CarIdxEstTime</th><th class="r">CarIdxPosition</th><th class="r">CarIdxClassPosition</th><th class="r">CarIdxLastLapTime</th><th class="r">CarIdxBestLapTime</th></tr></thead><tbody><tr class="me"><td class="r">0</td><td>&quot;Emilio Spatola&quot;</td><td class="r">0</td><td class="r">0.21630483865737915</td><td class="r">-1</td><td class="r">false</td><td class="r">3</td><td class="r">24.424774169921875</td><td class="r">0</td><td class="r">0</td><td class="r">-1</td><td class="r">-1</td></tr></tbody></table></div></section>
+<section><h2>Telemetry variables (340)</h2><div class="scroll"><table><thead><tr><th>Variable</th><th>VARS constant</th><th class="w">Value</th></tr></thead><tbody><tr><td>AirDensity</td><td>AIR_DENSITY</td><td class="w">1.1949695348739624</td></tr><tr><td>AirPressure</td><td>AIR_PRESSURE</td><td class="w">102575.40625</td></tr><tr><td>AirTemp</td><td>AIR_TEMP</td><td class="w">24.4032039642334</td></tr><tr><td>Brake</td><td>BRAKE</td><td class="w">0.305730938911438</td></tr><tr><td>BrakeABSactive</td><td>BRAKE_ABS_ACTIVE</td><td class="w">false</td></tr><tr><td>BrakeRaw</td><td>BRAKE_RAW</td><td class="w">0.3057309687137604</td></tr><tr><td>CamCameraNumber</td><td>CAM_CAMERA_NUMBER</td><td class="w">1</td></tr><tr><td>CamCameraState</td><td>CAM_CAMERA_STATE</td><td class="w">80</td></tr><tr><td>CamCarIdx</td><td>CAM_CAR_IDX</td><td class="w">0</td></tr><tr><td>CamGroupNumber</td><td>CAM_GROUP_NUMBER</td><td class="w">9</td></tr><tr><td>CarDistAhead</td><td>CAR_DIST_AHEAD</td><td class="w">500000</td></tr><tr><td>CarDistBehind</td><td>CAR_DIST_BEHIND</td><td class="w">500000</td></tr><tr><td>CarIdxBestLapNum</td><td>CAR_IDX_BEST_LAP_NUM</td><td class="w"><b>0</b>:-1  <b>1</b>:-1  <b>2</b>:-1  <b>3</b>:-1  <b>4</b>:-1  <b>5</b>:-1  <b>6</b>:-1  <b>7</b>:-1  <b>8</b>:-1  <b>9</b>:-1  <b>10</b>:-1  <b>11</b>:-1  <b>12</b>:-1  <b>13</b>:-1  <b>14</b>:-1  <b>15</b>:-1  <b>16</b>:-1  <b>17</b>:-1  <b>18</b>:-1  <b>19</b>:-1  <b>20</b>:-1  <b>21</b>:-1  <b>22</b>:-1  <b>23</b>:-1  <b>24</b>:-1  <b>25</b>:-1  <b>26</b>:-1  <b>27</b>:-1  <b>28</b>:-1  <b>29</b>:-1  <b>30</b>:-1  <b>31</b>:-1  <b>32</b>:-1  <b>33</b>:-1  <b>34</b>:-1  <b>35</b>:-1  <b>36</b>:-1  <b>37</b>:-1  <b>38</b>:-1  <b>39</b>:-1  <b>40</b>:-1  <b>41</b>:-1  <b>42</b>:-1  <b>43</b>:-1  <b>44</b>:-1  <b>45</b>:-1  <b>46</b>:-1  <b>47</b>:-1  <b>48</b>:-1  <b>49</b>:-1  <b>50</b>:-1  <b>51</b>:-1  <b>52</b>:-1  <b>53</b>:-1  <b>54</b>:-1  <b>55</b>:-1  <b>56</b>:-1  <b>57</b>:-1  <b>58</b>:-1  <b>59</b>:-1  <b>60</b>:-1  <b>61</b>:-1  <b>62</b>:-1  <b>63</b>:-1  <b>64</b>:-1  <b>65</b>:-1  <b>66</b>:-1  <b>67</b>:-1  <b>68</b>:-1  <b>69</b>:-1  <b>70</b>:-1  <b>71</b>:-1</td></tr><tr><td>CarIdxBestLapTime</td><td>CAR_IDX_BEST_LAP_TIME</td><td class="w"><b>0</b>:-1  <b>1</b>:-1  <b>2</b>:-1  <b>3</b>:-1  <b>4</b>:-1  <b>5</b>:-1  <b>6</b>:-1  <b>7</b>:-1  <b>8</b>:-1  <b>9</b>:-1  <b>10</b>:-1  <b>11</b>:-1  <b>12</b>:-1  <b>13</b>:-1  <b>14</b>:-1  <b>15</b>:-1  <b>16</b>:-1  <b>17</b>:-1  <b>18</b>:-1  <b>19</b>:-1  <b>20</b>:-1  <b>21</b>:-1  <b>22</b>:-1  <b>23</b>:-1  <b>24</b>:-1  <b>25</b>:-1  <b>26</b>:-1  <b>27</b>:-1  <b>28</b>:-1  <b>29</b>:-1  <b>30</b>:-1  <b>31</b>:-1  <b>32</b>:-1  <b>33</b>:-1  <b>34</b>:-1  <b>35</b>:-1  <b>36</b>:-1  <b>37</b>:-1  <b>38</b>:-1  <b>39</b>:-1  <b>40</b>:-1  <b>41</b>:-1  <b>42</b>:-1  <b>43</b>:-1  <b>44</b>:-1  <b>45</b>:-1  <b>46</b>:-1  <b>47</b>:-1  <b>48</b>:-1  <b>49</b>:-1  <b>50</b>:-1  <b>51</b>:-1  <b>52</b>:-1  <b>53</b>:-1  <b>54</b>:-1  <b>55</b>:-1  <b>56</b>:-1  <b>57</b>:-1  <b>58</b>:-1  <b>59</b>:-1  <b>60</b>:-1  <b>61</b>:-1  <b>62</b>:-1  <b>63</b>:-1  <b>64</b>:-1  <b>65</b>:-1  <b>66</b>:-1  <b>67</b>:-1  <b>68</b>:-1  <b>69</b>:-1  <b>70</b>:-1  <b>71</b>:-1</td></tr><tr><td>CarIdxClass</td><td>CAR_IDX_CLASS</td><td class="w"><b>0</b>:0  <b>1</b>:-1  <b>2</b>:-1  <b>3</b>:-1  <b>4</b>:-1  <b>5</b>:-1  <b>6</b>:-1  <b>7</b>:-1  <b>8</b>:-1  <b>9</b>:-1  <b>10</b>:-1  <b>11</b>:-1  <b>12</b>:-1  <b>13</b>:-1  <b>14</b>:-1  <b>15</b>:-1  <b>16</b>:-1  <b>17</b>:-1  <b>18</b>:-1  <b>19</b>:-1  <b>20</b>:-1  <b>21</b>:-1  <b>22</b>:-1  <b>23</b>:-1  <b>24</b>:-1  <b>25</b>:-1  <b>26</b>:-1  <b>27</b>:-1  <b>28</b>:-1  <b>29</b>:-1  <b>30</b>:-1  <b>31</b>:-1  <b>32</b>:-1  <b>33</b>:-1  <b>34</b>:-1  <b>35</b>:-1  <b>36</b>:-1  <b>37</b>:-1  <b>38</b>:-1  <b>39</b>:-1  <b>40</b>:-1  <b>41</b>:-1  <b>42</b>:-1  <b>43</b>:-1  <b>44</b>:-1  <b>45</b>:-1  <b>46</b>:-1  <b>47</b>:-1  <b>48</b>:-1  <b>49</b>:-1  <b>50</b>:-1  <b>51</b>:-1  <b>52</b>:-1  <b>53</b>:-1  <b>54</b>:-1  <b>55</b>:-1  <b>56</b>:-1  <b>57</b>:-1  <b>58</b>:-1  <b>59</b>:-1  <b>60</b>:-1  <b>61</b>:-1  <b>62</b>:-1  <b>63</b>:0  <b>64</b>:-1  <b>65</b>:-1  <b>66</b>:-1  <b>67</b>:-1  <b>68</b>:-1  <b>69</b>:-1  <b>70</b>:-1  <b>71</b>:-1</td></tr><tr><td>CarIdxClassPosition</td><td>CAR_IDX_CLASS_POSITION</td><td class="w"><b>0</b>:0  <b>1</b>:0  <b>2</b>:0  <b>3</b>:0  <b>4</b>:0  <b>5</b>:0  <b>6</b>:0  <b>7</b>:0  <b>8</b>:0  <b>9</b>:0  <b>10</b>:0  <b>11</b>:0  <b>12</b>:0  <b>13</b>:0  <b>14</b>:0  <b>15</b>:0  <b>16</b>:0  <b>17</b>:0  <b>18</b>:0  <b>19</b>:0  <b>20</b>:0  <b>21</b>:0  <b>22</b>:0  <b>23</b>:0  <b>24</b>:0  <b>25</b>:0  <b>26</b>:0  <b>27</b>:0  <b>28</b>:0  <b>29</b>:0  <b>30</b>:0  <b>31</b>:0  <b>32</b>:0  <b>33</b>:0  <b>34</b>:0  <b>35</b>:0  <b>36</b>:0  <b>37</b>:0  <b>38</b>:0  <b>39</b>:0  <b>40</b>:0  <b>41</b>:0  <b>42</b>:0  <b>43</b>:0  <b>44</b>:0  <b>45</b>:0  <b>46</b>:0  <b>47</b>:0  <b>48</b>:0  <b>49</b>:0  <b>50</b>:0  <b>51</b>:0  <b>52</b>:0  <b>53</b>:0  <b>54</b>:0  <b>55</b>:0  <b>56</b>:0  <b>57</b>:0  <b>58</b>:0  <b>59</b>:0  <b>60</b>:0  <b>61</b>:0  <b>62</b>:0  <b>63</b>:0  <b>64</b>:-1  <b>65</b>:-1  <b>66</b>:-1  <b>67</b>:-1  <b>68</b>:-1  <b>69</b>:-1  <b>70</b>:-1  <b>71</b>:-1</td></tr><tr><td>CarIdxEstTime</td><td>CAR_IDX_EST_TIME</td><td class="w"><b>0</b>:24.424774169921875  <b>1</b>:0  <b>2</b>:0  <b>3</b>:0  <b>4</b>:0  <b>5</b>:0  <b>6</b>:0  <b>7</b>:0  <b>8</b>:0  <b>9</b>:0  <b>10</b>:0  <b>11</b>:0  <b>12</b>:0  <b>13</b>:0  <b>14</b>:0  <b>15</b>:0  <b>16</b>:0  <b>17</b>:0  <b>18</b>:0  <b>19</b>:0  <b>20</b>:0  <b>21</b>:0  <b>22</b>:0  <b>23</b>:0  <b>24</b>:0  <b>25</b>:0  <b>26</b>:0  <b>27</b>:0  <b>28</b>:0  <b>29</b>:0  <b>30</b>:0  <b>31</b>:0  <b>32</b>:0  <b>33</b>:0  <b>34</b>:0  <b>35</b>:0  <b>36</b>:0  <b>37</b>:0  <b>38</b>:0  <b>39</b>:0  <b>40</b>:0  <b>41</b>:0  <b>42</b>:0  <b>43</b>:0  <b>44</b>:0  <b>45</b>:0  <b>46</b>:0  <b>47</b>:0  <b>48</b>:0  <b>49</b>:0  <b>50</b>:0  <b>51</b>:0  <b>52</b>:0  <b>53</b>:0  <b>54</b>:0  <b>55</b>:0  <b>56</b>:0  <b>57</b>:0  <b>58</b>:0  <b>59</b>:0  <b>60</b>:0  <b>61</b>:0  <b>62</b>:0  <b>63</b>:0  <b>64</b>:0  <b>65</b>:0  <b>66</b>:0  <b>67</b>:0  <b>68</b>:0  <b>69</b>:0  <b>70</b>:0  <b>71</b>:0</td></tr><tr><td>CarIdxF2Time</td><td>CAR_IDX_F2_TIME</td><td class="w"><b>0</b>:0  <b>1</b>:0  <b>2</b>:0  <b>3</b>:0  <b>4</b>:0  <b>5</b>:0  <b>6</b>:0  <b>7</b>:0  <b>8</b>:0  <b>9</b>:0  <b>10</b>:0  <b>11</b>:0  <b>12</b>:0  <b>13</b>:0  <b>14</b>:0  <b>15</b>:0  <b>16</b>:0  <b>17</b>:0  <b>18</b>:0  <b>19</b>:0  <b>20</b>:0  <b>21</b>:0  <b>22</b>:0  <b>23</b>:0  <b>24</b>:0  <b>25</b>:0  <b>26</b>:0  <b>27</b>:0  <b>28</b>:0  <b>29</b>:0  <b>30</b>:0  <b>31</b>:0  <b>32</b>:0  <b>33</b>:0  <b>34</b>:0  <b>35</b>:0  <b>36</b>:0  <b>37</b>:0  <b>38</b>:0  <b>39</b>:0  <b>40</b>:0  <b>41</b>:0  <b>42</b>:0  <b>43</b>:0  <b>44</b>:0  <b>45</b>:0  <b>46</b>:0  <b>47</b>:0  <b>48</b>:0  <b>49</b>:0  <b>50</b>:0  <b>51</b>:0  <b>52</b>:0  <b>53</b>:0  <b>54</b>:0  <b>55</b>:0  <b>56</b>:0  <b>57</b>:0  <b>58</b>:0  <b>59</b>:0  <b>60</b>:0  <b>61</b>:0  <b>62</b>:0  <b>63</b>:0  <b>64</b>:-1  <b>65</b>:-1  <b>66</b>:-1  <b>67</b>:-1  <b>68</b>:-1  <b>69</b>:-1  <b>70</b>:-1  <b>71</b>:-1</td></tr><tr><td>CarIdxFastRepairsUsed</td><td>CAR_IDX_FAST_REPAIRS_USED</td><td class="w"><b>0</b>:0  <b>1</b>:0  <b>2</b>:0  <b>3</b>:0  <b>4</b>:0  <b>5</b>:0  <b>6</b>:0  <b>7</b>:0  <b>8</b>:0  <b>9</b>:0  <b>10</b>:0  <b>11</b>:0  <b>12</b>:0  <b>13</b>:0  <b>14</b>:0  <b>15</b>:0  <b>16</b>:0  <b>17</b>:0  <b>18</b>:0  <b>19</b>:0  <b>20</b>:0  <b>21</b>:0  <b>22</b>:0  <b>23</b>:0  <b>24</b>:0  <b>25</b>:0  <b>26</b>:0  <b>27</b>:0  <b>28</b>:0  <b>29</b>:0  <b>30</b>:0  <b>31</b>:0  <b>32</b>:0  <b>33</b>:0  <b>34</b>:0  <b>35</b>:0  <b>36</b>:0  <b>37</b>:0  <b>38</b>:0  <b>39</b>:0  <b>40</b>:0  <b>41</b>:0  <b>42</b>:0  <b>43</b>:0  <b>44</b>:0  <b>45</b>:0  <b>46</b>:0  <b>47</b>:0  <b>48</b>:0  <b>49</b>:0  <b>50</b>:0  <b>51</b>:0  <b>52</b>:0  <b>53</b>:0  <b>54</b>:0  <b>55</b>:0  <b>56</b>:0  <b>57</b>:0  <b>58</b>:0  <b>59</b>:0  <b>60</b>:0  <b>61</b>:0  <b>62</b>:0  <b>63</b>:0  <b>64</b>:0  <b>65</b>:0  <b>66</b>:0  <b>67</b>:0  <b>68</b>:0  <b>69</b>:0  <b>70</b>:0  <b>71</b>:0</td></tr><tr><td>CarIdxGear</td><td>CAR_IDX_GEAR</td><td class="w"><b>0</b>:3  <b>1</b>:-1  <b>2</b>:-1  <b>3</b>:-1  <b>4</b>:-1  <b>5</b>:-1  <b>6</b>:-1  <b>7</b>:-1  <b>8</b>:-1  <b>9</b>:-1  <b>10</b>:-1  <b>11</b>:-1  <b>12</b>:-1  <b>13</b>:-1  <b>14</b>:-1  <b>15</b>:-1  <b>16</b>:-1  <b>17</b>:-1  <b>18</b>:-1  <b>19</b>:-1  <b>20</b>:-1  <b>21</b>:-1  <b>22</b>:-1  <b>23</b>:-1  <b>24</b>:-1  <b>25</b>:-1  <b>26</b>:-1  <b>27</b>:-1  <b>28</b>:-1  <b>29</b>:-1  <b>30</b>:-1  <b>31</b>:-1  <b>32</b>:-1  <b>33</b>:-1  <b>34</b>:-1  <b>35</b>:-1  <b>36</b>:-1  <b>37</b>:-1  <b>38</b>:-1  <b>39</b>:-1  <b>40</b>:-1  <b>41</b>:-1  <b>42</b>:-1  <b>43</b>:-1  <b>44</b>:-1  <b>45</b>:-1  <b>46</b>:-1  <b>47</b>:-1  <b>48</b>:-1  <b>49</b>:-1  <b>50</b>:-1  <b>51</b>:-1  <b>52</b>:-1  <b>53</b>:-1  <b>54</b>:-1  <b>55</b>:-1  <b>56</b>:-1  <b>57</b>:-1  <b>58</b>:-1  <b>59</b>:-1  <b>60</b>:-1  <b>61</b>:-1  <b>62</b>:-1  <b>63</b>:-1  <b>64</b>:-1  <b>65</b>:-1  <b>66</b>:-1  <b>67</b>:-1  <b>68</b>:-1  <b>69</b>:-1  <b>70</b>:-1  <b>71</b>:-1</td></tr><tr><td>CarIdxLap</td><td>CAR_IDX_LAP</td><td class="w"><b>0</b>:0  <b>1</b>:-1  <b>2</b>:-1  <b>3</b>:-1  <b>4</b>:-1  <b>5</b>:-1  <b>6</b>:-1  <b>7</b>:-1  <b>8</b>:-1  <b>9</b>:-1  <b>10</b>:-1  <b>11</b>:-1  <b>12</b>:-1  <b>13</b>:-1  <b>14</b>:-1  <b>15</b>:-1  <b>16</b>:-1  <b>17</b>:-1  <b>18</b>:-1  <b>19</b>:-1  <b>20</b>:-1  <b>21</b>:-1  <b>22</b>:-1  <b>23</b>:-1  <b>24</b>:-1  <b>25</b>:-1  <b>26</b>:-1  <b>27</b>:-1  <b>28</b>:-1  <b>29</b>:-1  <b>30</b>:-1  <b>31</b>:-1  <b>32</b>:-1  <b>33</b>:-1  <b>34</b>:-1  <b>35</b>:-1  <b>36</b>:-1  <b>37</b>:-1  <b>38</b>:-1  <b>39</b>:-1  <b>40</b>:-1  <b>41</b>:-1  <b>42</b>:-1  <b>43</b>:-1  <b>44</b>:-1  <b>45</b>:-1  <b>46</b>:-1  <b>47</b>:-1  <b>48</b>:-1  <b>49</b>:-1  <b>50</b>:-1  <b>51</b>:-1  <b>52</b>:-1  <b>53</b>:-1  <b>54</b>:-1  <b>55</b>:-1  <b>56</b>:-1  <b>57</b>:-1  <b>58</b>:-1  <b>59</b>:-1  <b>60</b>:-1  <b>61</b>:-1  <b>62</b>:-1  <b>63</b>:-1  <b>64</b>:-1  <b>65</b>:-1  <b>66</b>:-1  <b>67</b>:-1  <b>68</b>:-1  <b>69</b>:-1  <b>70</b>:-1  <b>71</b>:-1</td></tr><tr><td>CarIdxLapCompleted</td><td>CAR_IDX_LAP_COMPLETED</td><td class="w"><b>0</b>:-1  <b>1</b>:-1  <b>2</b>:-1  <b>3</b>:-1  <b>4</b>:-1  <b>5</b>:-1  <b>6</b>:-1  <b>7</b>:-1  <b>8</b>:-1  <b>9</b>:-1  <b>10</b>:-1  <b>11</b>:-1  <b>12</b>:-1  <b>13</b>:-1  <b>14</b>:-1  <b>15</b>:-1  <b>16</b>:-1  <b>17</b>:-1  <b>18</b>:-1  <b>19</b>:-1  <b>20</b>:-1  <b>21</b>:-1  <b>22</b>:-1  <b>23</b>:-1  <b>24</b>:-1  <b>25</b>:-1  <b>26</b>:-1  <b>27</b>:-1  <b>28</b>:-1  <b>29</b>:-1  <b>30</b>:-1  <b>31</b>:-1  <b>32</b>:-1  <b>33</b>:-1  <b>34</b>:-1  <b>35</b>:-1  <b>36</b>:-1  <b>37</b>:-1  <b>38</b>:-1  <b>39</b>:-1  <b>40</b>:-1  <b>41</b>:-1  <b>42</b>:-1  <b>43</b>:-1  <b>44</b>:-1  <b>45</b>:-1  <b>46</b>:-1  <b>47</b>:-1  <b>48</b>:-1  <b>49</b>:-1  <b>50</b>:-1  <b>51</b>:-1  <b>52</b>:-1  <b>53</b>:-1  <b>54</b>:-1  <b>55</b>:-1  <b>56</b>:-1  <b>57</b>:-1  <b>58</b>:-1  <b>59</b>:-1  <b>60</b>:-1  <b>61</b>:-1  <b>62</b>:-1  <b>63</b>:-1  <b>64</b>:-1  <b>65</b>:-1  <b>66</b>:-1  <b>67</b>:-1  <b>68</b>:-1  <b>69</b>:-1  <b>70</b>:-1  <b>71</b>:-1</td></tr><tr><td>CarIdxLapDistPct</td><td>CAR_IDX_LAP_DIST_PCT</td><td class="w"><b>0</b>:0.21630483865737915  <b>1</b>:-1  <b>2</b>:-1  <b>3</b>:-1  <b>4</b>:-1  <b>5</b>:-1  <b>6</b>:-1  <b>7</b>:-1  <b>8</b>:-1  <b>9</b>:-1  <b>10</b>:-1  <b>11</b>:-1  <b>12</b>:-1  <b>13</b>:-1  <b>14</b>:-1  <b>15</b>:-1  <b>16</b>:-1  <b>17</b>:-1  <b>18</b>:-1  <b>19</b>:-1  <b>20</b>:-1  <b>21</b>:-1  <b>22</b>:-1  <b>23</b>:-1  <b>24</b>:-1  <b>25</b>:-1  <b>26</b>:-1  <b>27</b>:-1  <b>28</b>:-1  <b>29</b>:-1  <b>30</b>:-1  <b>31</b>:-1  <b>32</b>:-1  <b>33</b>:-1  <b>34</b>:-1  <b>35</b>:-1  <b>36</b>:-1  <b>37</b>:-1  <b>38</b>:-1  <b>39</b>:-1  <b>40</b>:-1  <b>41</b>:-1  <b>42</b>:-1  <b>43</b>:-1  <b>44</b>:-1  <b>45</b>:-1  <b>46</b>:-1  <b>47</b>:-1  <b>48</b>:-1  <b>49</b>:-1  <b>50</b>:-1  <b>51</b>:-1  <b>52</b>:-1  <b>53</b>:-1  <b>54</b>:-1  <b>55</b>:-1  <b>56</b>:-1  <b>57</b>:-1  <b>58</b>:-1  <b>59</b>:-1  <b>60</b>:-1  <b>61</b>:-1  <b>62</b>:-1  <b>63</b>:-1  <b>64</b>:-1  <b>65</b>:-1  <b>66</b>:-1  <b>67</b>:-1  <b>68</b>:-1  <b>69</b>:-1  <b>70</b>:-1  <b>71</b>:-1</td></tr><tr><td>CarIdxLastLapTime</td><td>CAR_IDX_LAST_LAP_TIME</td><td class="w"><b>0</b>:-1  <b>1</b>:-1  <b>2</b>:-1  <b>3</b>:-1  <b>4</b>:-1  <b>5</b>:-1  <b>6</b>:-1  <b>7</b>:-1  <b>8</b>:-1  <b>9</b>:-1  <b>10</b>:-1  <b>11</b>:-1  <b>12</b>:-1  <b>13</b>:-1  <b>14</b>:-1  <b>15</b>:-1  <b>16</b>:-1  <b>17</b>:-1  <b>18</b>:-1  <b>19</b>:-1  <b>20</b>:-1  <b>21</b>:-1  <b>22</b>:-1  <b>23</b>:-1  <b>24</b>:-1  <b>25</b>:-1  <b>26</b>:-1  <b>27</b>:-1  <b>28</b>:-1  <b>29</b>:-1  <b>30</b>:-1  <b>31</b>:-1  <b>32</b>:-1  <b>33</b>:-1  <b>34</b>:-1  <b>35</b>:-1  <b>36</b>:-1  <b>37</b>:-1  <b>38</b>:-1  <b>39</b>:-1  <b>40</b>:-1  <b>41</b>:-1  <b>42</b>:-1  <b>43</b>:-1  <b>44</b>:-1  <b>45</b>:-1  <b>46</b>:-1  <b>47</b>:-1  <b>48</b>:-1  <b>49</b>:-1  <b>50</b>:-1  <b>51</b>:-1  <b>52</b>:-1  <b>53</b>:-1  <b>54</b>:-1  <b>55</b>:-1  <b>56</b>:-1  <b>57</b>:-1  <b>58</b>:-1  <b>59</b>:-1  <b>60</b>:-1  <b>61</b>:-1  <b>62</b>:-1  <b>63</b>:-1  <b>64</b>:-1  <b>65</b>:-1  <b>66</b>:-1  <b>67</b>:-1  <b>68</b>:-1  <b>69</b>:-1  <b>70</b>:-1  <b>71</b>:-1</td></tr><tr><td>CarIdxOnPitRoad</td><td>CAR_IDX_ON_PIT_ROAD</td><td class="w"><b>0</b>:false  <b>1</b>:false  <b>2</b>:false  <b>3</b>:false  <b>4</b>:false  <b>5</b>:false  <b>6</b>:false  <b>7</b>:false  <b>8</b>:false  <b>9</b>:false  <b>10</b>:false  <b>11</b>:false  <b>12</b>:false  <b>13</b>:false  <b>14</b>:false  <b>15</b>:false  <b>16</b>:false  <b>17</b>:false  <b>18</b>:false  <b>19</b>:false  <b>20</b>:false  <b>21</b>:false  <b>22</b>:false  <b>23</b>:false  <b>24</b>:false  <b>25</b>:false  <b>26</b>:false  <b>27</b>:false  <b>28</b>:false  <b>29</b>:false  <b>30</b>:false  <b>31</b>:false  <b>32</b>:false  <b>33</b>:false  <b>34</b>:false  <b>35</b>:false  <b>36</b>:false  <b>37</b>:false  <b>38</b>:false  <b>39</b>:false  <b>40</b>:false  <b>41</b>:false  <b>42</b>:false  <b>43</b>:false  <b>44</b>:false  <b>45</b>:false  <b>46</b>:false  <b>47</b>:false  <b>48</b>:false  <b>49</b>:false  <b>50</b>:false  <b>51</b>:false  <b>52</b>:false  <b>53</b>:false  <b>54</b>:false  <b>55</b>:false  <b>56</b>:false  <b>57</b>:false  <b>58</b>:false  <b>59</b>:false  <b>60</b>:false  <b>61</b>:false  <b>62</b>:false  <b>63</b>:false  <b>64</b>:false  <b>65</b>:false  <b>66</b>:false  <b>67</b>:false  <b>68</b>:false  <b>69</b>:false  <b>70</b>:false  <b>71</b>:false</td></tr><tr><td>CarIdxP2P_Count</td><td>CAR_IDX_P2_P_COUNT</td><td class="w"><b>0</b>:-1  <b>1</b>:-1  <b>2</b>:-1  <b>3</b>:-1  <b>4</b>:-1  <b>5</b>:-1  <b>6</b>:-1  <b>7</b>:-1  <b>8</b>:-1  <b>9</b>:-1  <b>10</b>:-1  <b>11</b>:-1  <b>12</b>:-1  <b>13</b>:-1  <b>14</b>:-1  <b>15</b>:-1  <b>16</b>:-1  <b>17</b>:-1  <b>18</b>:-1  <b>19</b>:-1  <b>20</b>:-1  <b>21</b>:-1  <b>22</b>:-1  <b>23</b>:-1  <b>24</b>:-1  <b>25</b>:-1  <b>26</b>:-1  <b>27</b>:-1  <b>28</b>:-1  <b>29</b>:-1  <b>30</b>:-1  <b>31</b>:-1  <b>32</b>:-1  <b>33</b>:-1  <b>34</b>:-1  <b>35</b>:-1  <b>36</b>:-1  <b>37</b>:-1  <b>38</b>:-1  <b>39</b>:-1  <b>40</b>:-1  <b>41</b>:-1  <b>42</b>:-1  <b>43</b>:-1  <b>44</b>:-1  <b>45</b>:-1  <b>46</b>:-1  <b>47</b>:-1  <b>48</b>:-1  <b>49</b>:-1  <b>50</b>:-1  <b>51</b>:-1  <b>52</b>:-1  <b>53</b>:-1  <b>54</b>:-1  <b>55</b>:-1  <b>56</b>:-1  <b>57</b>:-1  <b>58</b>:-1  <b>59</b>:-1  <b>60</b>:-1  <b>61</b>:-1  <b>62</b>:-1  <b>63</b>:-1  <b>64</b>:-1  <b>65</b>:-1  <b>66</b>:-1  <b>67</b>:-1  <b>68</b>:-1  <b>69</b>:-1  <b>70</b>:-1  <b>71</b>:-1</td></tr><tr><td>CarIdxP2P_Status</td><td>CAR_IDX_P2_P_STATUS</td><td class="w"><b>0</b>:false  <b>1</b>:false  <b>2</b>:false  <b>3</b>:false  <b>4</b>:false  <b>5</b>:false  <b>6</b>:false  <b>7</b>:false  <b>8</b>:false  <b>9</b>:false  <b>10</b>:false  <b>11</b>:false  <b>12</b>:false  <b>13</b>:false  <b>14</b>:false  <b>15</b>:false  <b>16</b>:false  <b>17</b>:false  <b>18</b>:false  <b>19</b>:false  <b>20</b>:false  <b>21</b>:false  <b>22</b>:false  <b>23</b>:false  <b>24</b>:false  <b>25</b>:false  <b>26</b>:false  <b>27</b>:false  <b>28</b>:false  <b>29</b>:false  <b>30</b>:false  <b>31</b>:false  <b>32</b>:false  <b>33</b>:false  <b>34</b>:false  <b>35</b>:false  <b>36</b>:false  <b>37</b>:false  <b>38</b>:false  <b>39</b>:false  <b>40</b>:false  <b>41</b>:false  <b>42</b>:false  <b>43</b>:false  <b>44</b>:false  <b>45</b>:false  <b>46</b>:false  <b>47</b>:false  <b>48</b>:false  <b>49</b>:false  <b>50</b>:false  <b>51</b>:false  <b>52</b>:false  <b>53</b>:false  <b>54</b>:false  <b>55</b>:false  <b>56</b>:false  <b>57</b>:false  <b>58</b>:false  <b>59</b>:false  <b>60</b>:false  <b>61</b>:false  <b>62</b>:false  <b>63</b>:false  <b>64</b>:false  <b>65</b>:false  <b>66</b>:false  <b>67</b>:false  <b>68</b>:false  <b>69</b>:false  <b>70</b>:false  <b>71</b>:false</td></tr><tr><td>CarIdxPaceFlags</td><td>CAR_IDX_PACE_FLAGS</td><td class="w"><b>0</b>:0  <b>1</b>:0  <b>2</b>:0  <b>3</b>:0  <b>4</b>:0  <b>5</b>:0  <b>6</b>:0  <b>7</b>:0  <b>8</b>:0  <b>9</b>:0  <b>10</b>:0  <b>11</b>:0  <b>12</b>:0  <b>13</b>:0  <b>14</b>:0  <b>15</b>:0  <b>16</b>:0  <b>17</b>:0  <b>18</b>:0  <b>19</b>:0  <b>20</b>:0  <b>21</b>:0  <b>22</b>:0  <b>23</b>:0  <b>24</b>:0  <b>25</b>:0  <b>26</b>:0  <b>27</b>:0  <b>28</b>:0  <b>29</b>:0  <b>30</b>:0  <b>31</b>:0  <b>32</b>:0  <b>33</b>:0  <b>34</b>:0  <b>35</b>:0  <b>36</b>:0  <b>37</b>:0  <b>38</b>:0  <b>39</b>:0  <b>40</b>:0  <b>41</b>:0  <b>42</b>:0  <b>43</b>:0  <b>44</b>:0  <b>45</b>:0  <b>46</b>:0  <b>47</b>:0  <b>48</b>:0  <b>49</b>:0  <b>50</b>:0  <b>51</b>:0  <b>52</b>:0  <b>53</b>:0  <b>54</b>:0  <b>55</b>:0  <b>56</b>:0  <b>57</b>:0  <b>58</b>:0  <b>59</b>:0  <b>60</b>:0  <b>61</b>:0  <b>62</b>:0  <b>63</b>:0  <b>64</b>:0  <b>65</b>:0  <b>66</b>:0  <b>67</b>:0  <b>68</b>:0  <b>69</b>:0  <b>70</b>:0  <b>71</b>:0</td></tr><tr><td>CarIdxPaceLine</td><td>CAR_IDX_PACE_LINE</td><td class="w"><b>0</b>:-1  <b>1</b>:-1  <b>2</b>:-1  <b>3</b>:-1  <b>4</b>:-1  <b>5</b>:-1  <b>6</b>:-1  <b>7</b>:-1  <b>8</b>:-1  <b>9</b>:-1  <b>10</b>:-1  <b>11</b>:-1  <b>12</b>:-1  <b>13</b>:-1  <b>14</b>:-1  <b>15</b>:-1  <b>16</b>:-1  <b>17</b>:-1  <b>18</b>:-1  <b>19</b>:-1  <b>20</b>:-1  <b>21</b>:-1  <b>22</b>:-1  <b>23</b>:-1  <b>24</b>:-1  <b>25</b>:-1  <b>26</b>:-1  <b>27</b>:-1  <b>28</b>:-1  <b>29</b>:-1  <b>30</b>:-1  <b>31</b>:-1  <b>32</b>:-1  <b>33</b>:-1  <b>34</b>:-1  <b>35</b>:-1  <b>36</b>:-1  <b>37</b>:-1  <b>38</b>:-1  <b>39</b>:-1  <b>40</b>:-1  <b>41</b>:-1  <b>42</b>:-1  <b>43</b>:-1  <b>44</b>:-1  <b>45</b>:-1  <b>46</b>:-1  <b>47</b>:-1  <b>48</b>:-1  <b>49</b>:-1  <b>50</b>:-1  <b>51</b>:-1  <b>52</b>:-1  <b>53</b>:-1  <b>54</b>:-1  <b>55</b>:-1  <b>56</b>:-1  <b>57</b>:-1  <b>58</b>:-1  <b>59</b>:-1  <b>60</b>:-1  <b>61</b>:-1  <b>62</b>:-1  <b>63</b>:-1  <b>64</b>:-1  <b>65</b>:-1  <b>66</b>:-1  <b>67</b>:-1  <b>68</b>:-1  <b>69</b>:-1  <b>70</b>:-1  <b>71</b>:-1</td></tr><tr><td>CarIdxPaceRow</td><td>CAR_IDX_PACE_ROW</td><td class="w"><b>0</b>:-1  <b>1</b>:-1  <b>2</b>:-1  <b>3</b>:-1  <b>4</b>:-1  <b>5</b>:-1  <b>6</b>:-1  <b>7</b>:-1  <b>8</b>:-1  <b>9</b>:-1  <b>10</b>:-1  <b>11</b>:-1  <b>12</b>:-1  <b>13</b>:-1  <b>14</b>:-1  <b>15</b>:-1  <b>16</b>:-1  <b>17</b>:-1  <b>18</b>:-1  <b>19</b>:-1  <b>20</b>:-1  <b>21</b>:-1  <b>22</b>:-1  <b>23</b>:-1  <b>24</b>:-1  <b>25</b>:-1  <b>26</b>:-1  <b>27</b>:-1  <b>28</b>:-1  <b>29</b>:-1  <b>30</b>:-1  <b>31</b>:-1  <b>32</b>:-1  <b>33</b>:-1  <b>34</b>:-1  <b>35</b>:-1  <b>36</b>:-1  <b>37</b>:-1  <b>38</b>:-1  <b>39</b>:-1  <b>40</b>:-1  <b>41</b>:-1  <b>42</b>:-1  <b>43</b>:-1  <b>44</b>:-1  <b>45</b>:-1  <b>46</b>:-1  <b>47</b>:-1  <b>48</b>:-1  <b>49</b>:-1  <b>50</b>:-1  <b>51</b>:-1  <b>52</b>:-1  <b>53</b>:-1  <b>54</b>:-1  <b>55</b>:-1  <b>56</b>:-1  <b>57</b>:-1  <b>58</b>:-1  <b>59</b>:-1  <b>60</b>:-1  <b>61</b>:-1  <b>62</b>:-1  <b>63</b>:-1  <b>64</b>:-1  <b>65</b>:-1  <b>66</b>:-1  <b>67</b>:-1  <b>68</b>:-1  <b>69</b>:-1  <b>70</b>:-1  <b>71</b>:-1</td></tr><tr><td>CarIdxPosition</td><td>CAR_IDX_POSITION</td><td class="w"><b>0</b>:0  <b>1</b>:0  <b>2</b>:0  <b>3</b>:0  <b>4</b>:0  <b>5</b>:0  <b>6</b>:0  <b>7</b>:0  <b>8</b>:0  <b>9</b>:0  <b>10</b>:0  <b>11</b>:0  <b>12</b>:0  <b>13</b>:0  <b>14</b>:0  <b>15</b>:0  <b>16</b>:0  <b>17</b>:0  <b>18</b>:0  <b>19</b>:0  <b>20</b>:0  <b>21</b>:0  <b>22</b>:0  <b>23</b>:0  <b>24</b>:0  <b>25</b>:0  <b>26</b>:0  <b>27</b>:0  <b>28</b>:0  <b>29</b>:0  <b>30</b>:0  <b>31</b>:0  <b>32</b>:0  <b>33</b>:0  <b>34</b>:0  <b>35</b>:0  <b>36</b>:0  <b>37</b>:0  <b>38</b>:0  <b>39</b>:0  <b>40</b>:0  <b>41</b>:0  <b>42</b>:0  <b>43</b>:0  <b>44</b>:0  <b>45</b>:0  <b>46</b>:0  <b>47</b>:0  <b>48</b>:0  <b>49</b>:0  <b>50</b>:0  <b>51</b>:0  <b>52</b>:0  <b>53</b>:0  <b>54</b>:0  <b>55</b>:0  <b>56</b>:0  <b>57</b>:0  <b>58</b>:0  <b>59</b>:0  <b>60</b>:0  <b>61</b>:0  <b>62</b>:0  <b>63</b>:0  <b>64</b>:-1  <b>65</b>:-1  <b>66</b>:-1  <b>67</b>:-1  <b>68</b>:-1  <b>69</b>:-1  <b>70</b>:-1  <b>71</b>:-1</td></tr><tr><td>CarIdxQualTireCompound</td><td>CAR_IDX_QUAL_TIRE_COMPOUND</td><td class="w"><b>0</b>:-1  <b>1</b>:-1  <b>2</b>:-1  <b>3</b>:-1  <b>4</b>:-1  <b>5</b>:-1  <b>6</b>:-1  <b>7</b>:-1  <b>8</b>:-1  <b>9</b>:-1  <b>10</b>:-1  <b>11</b>:-1  <b>12</b>:-1  <b>13</b>:-1  <b>14</b>:-1  <b>15</b>:-1  <b>16</b>:-1  <b>17</b>:-1  <b>18</b>:-1  <b>19</b>:-1  <b>20</b>:-1  <b>21</b>:-1  <b>22</b>:-1  <b>23</b>:-1  <b>24</b>:-1  <b>25</b>:-1  <b>26</b>:-1  <b>27</b>:-1  <b>28</b>:-1  <b>29</b>:-1  <b>30</b>:-1  <b>31</b>:-1  <b>32</b>:-1  <b>33</b>:-1  <b>34</b>:-1  <b>35</b>:-1  <b>36</b>:-1  <b>37</b>:-1  <b>38</b>:-1  <b>39</b>:-1  <b>40</b>:-1  <b>41</b>:-1  <b>42</b>:-1  <b>43</b>:-1  <b>44</b>:-1  <b>45</b>:-1  <b>46</b>:-1  <b>47</b>:-1  <b>48</b>:-1  <b>49</b>:-1  <b>50</b>:-1  <b>51</b>:-1  <b>52</b>:-1  <b>53</b>:-1  <b>54</b>:-1  <b>55</b>:-1  <b>56</b>:-1  <b>57</b>:-1  <b>58</b>:-1  <b>59</b>:-1  <b>60</b>:-1  <b>61</b>:-1  <b>62</b>:-1  <b>63</b>:-1  <b>64</b>:-1  <b>65</b>:-1  <b>66</b>:-1  <b>67</b>:-1  <b>68</b>:-1  <b>69</b>:-1  <b>70</b>:-1  <b>71</b>:-1</td></tr><tr><td>CarIdxQualTireCompoundLocked</td><td>CAR_IDX_QUAL_TIRE_COMPOUND_LOCKED</td><td class="w"><b>0</b>:false  <b>1</b>:false  <b>2</b>:false  <b>3</b>:false  <b>4</b>:false  <b>5</b>:false  <b>6</b>:false  <b>7</b>:false  <b>8</b>:false  <b>9</b>:false  <b>10</b>:false  <b>11</b>:false  <b>12</b>:false  <b>13</b>:false  <b>14</b>:false  <b>15</b>:false  <b>16</b>:false  <b>17</b>:false  <b>18</b>:false  <b>19</b>:false  <b>20</b>:false  <b>21</b>:false  <b>22</b>:false  <b>23</b>:false  <b>24</b>:false  <b>25</b>:false  <b>26</b>:false  <b>27</b>:false  <b>28</b>:false  <b>29</b>:false  <b>30</b>:false  <b>31</b>:false  <b>32</b>:false  <b>33</b>:false  <b>34</b>:false  <b>35</b>:false  <b>36</b>:false  <b>37</b>:false  <b>38</b>:false  <b>39</b>:false  <b>40</b>:false  <b>41</b>:false  <b>42</b>:false  <b>43</b>:false  <b>44</b>:false  <b>45</b>:false  <b>46</b>:false  <b>47</b>:false  <b>48</b>:false  <b>49</b>:false  <b>50</b>:false  <b>51</b>:false  <b>52</b>:false  <b>53</b>:false  <b>54</b>:false  <b>55</b>:false  <b>56</b>:false  <b>57</b>:false  <b>58</b>:false  <b>59</b>:false  <b>60</b>:false  <b>61</b>:false  <b>62</b>:false  <b>63</b>:false  <b>64</b>:false  <b>65</b>:false  <b>66</b>:false  <b>67</b>:false  <b>68</b>:false  <b>69</b>:false  <b>70</b>:false  <b>71</b>:false</td></tr><tr><td>CarIdxRPM</td><td>CAR_IDX_RPM</td><td class="w"><b>0</b>:2213.568359375  <b>1</b>:-1  <b>2</b>:-1  <b>3</b>:-1  <b>4</b>:-1  <b>5</b>:-1  <b>6</b>:-1  <b>7</b>:-1  <b>8</b>:-1  <b>9</b>:-1  <b>10</b>:-1  <b>11</b>:-1  <b>12</b>:-1  <b>13</b>:-1  <b>14</b>:-1  <b>15</b>:-1  <b>16</b>:-1  <b>17</b>:-1  <b>18</b>:-1  <b>19</b>:-1  <b>20</b>:-1  <b>21</b>:-1  <b>22</b>:-1  <b>23</b>:-1  <b>24</b>:-1  <b>25</b>:-1  <b>26</b>:-1  <b>27</b>:-1  <b>28</b>:-1  <b>29</b>:-1  <b>30</b>:-1  <b>31</b>:-1  <b>32</b>:-1  <b>33</b>:-1  <b>34</b>:-1  <b>35</b>:-1  <b>36</b>:-1  <b>37</b>:-1  <b>38</b>:-1  <b>39</b>:-1  <b>40</b>:-1  <b>41</b>:-1  <b>42</b>:-1  <b>43</b>:-1  <b>44</b>:-1  <b>45</b>:-1  <b>46</b>:-1  <b>47</b>:-1  <b>48</b>:-1  <b>49</b>:-1  <b>50</b>:-1  <b>51</b>:-1  <b>52</b>:-1  <b>53</b>:-1  <b>54</b>:-1  <b>55</b>:-1  <b>56</b>:-1  <b>57</b>:-1  <b>58</b>:-1  <b>59</b>:-1  <b>60</b>:-1  <b>61</b>:-1  <b>62</b>:-1  <b>63</b>:-1  <b>64</b>:-1  <b>65</b>:-1  <b>66</b>:-1  <b>67</b>:-1  <b>68</b>:-1  <b>69</b>:-1  <b>70</b>:-1  <b>71</b>:-1</td></tr><tr><td>CarIdxSessionFlags</td><td>CAR_IDX_SESSION_FLAGS</td><td class="w"><b>0</b>:262144  <b>1</b>:0  <b>2</b>:0  <b>3</b>:0  <b>4</b>:0  <b>5</b>:0  <b>6</b>:0  <b>7</b>:0  <b>8</b>:0  <b>9</b>:0  <b>10</b>:0  <b>11</b>:0  <b>12</b>:0  <b>13</b>:0  <b>14</b>:0  <b>15</b>:0  <b>16</b>:0  <b>17</b>:0  <b>18</b>:0  <b>19</b>:0  <b>20</b>:0  <b>21</b>:0  <b>22</b>:0  <b>23</b>:0  <b>24</b>:0  <b>25</b>:0  <b>26</b>:0  <b>27</b>:0  <b>28</b>:0  <b>29</b>:0  <b>30</b>:0  <b>31</b>:0  <b>32</b>:0  <b>33</b>:0  <b>34</b>:0  <b>35</b>:0  <b>36</b>:0  <b>37</b>:0  <b>38</b>:0  <b>39</b>:0  <b>40</b>:0  <b>41</b>:0  <b>42</b>:0  <b>43</b>:0  <b>44</b>:0  <b>45</b>:0  <b>46</b>:0  <b>47</b>:0  <b>48</b>:0  <b>49</b>:0  <b>50</b>:0  <b>51</b>:0  <b>52</b>:0  <b>53</b>:0  <b>54</b>:0  <b>55</b>:0  <b>56</b>:0  <b>57</b>:0  <b>58</b>:0  <b>59</b>:0  <b>60</b>:0  <b>61</b>:0  <b>62</b>:0  <b>63</b>:0  <b>64</b>:0  <b>65</b>:0  <b>66</b>:0  <b>67</b>:0  <b>68</b>:0  <b>69</b>:0  <b>70</b>:0  <b>71</b>:0</td></tr><tr><td>CarIdxSteer</td><td>CAR_IDX_STEER</td><td class="w"><b>0</b>:-0.02711712196469307  <b>1</b>:0  <b>2</b>:0  <b>3</b>:0  <b>4</b>:0  <b>5</b>:0  <b>6</b>:0  <b>7</b>:0  <b>8</b>:0  <b>9</b>:0  <b>10</b>:0  <b>11</b>:0  <b>12</b>:0  <b>13</b>:0  <b>14</b>:0  <b>15</b>:0  <b>16</b>:0  <b>17</b>:0  <b>18</b>:0  <b>19</b>:0  <b>20</b>:0  <b>21</b>:0  <b>22</b>:0  <b>23</b>:0  <b>24</b>:0  <b>25</b>:0  <b>26</b>:0  <b>27</b>:0  <b>28</b>:0  <b>29</b>:0  <b>30</b>:0  <b>31</b>:0  <b>32</b>:0  <b>33</b>:0  <b>34</b>:0  <b>35</b>:0  <b>36</b>:0  <b>37</b>:0  <b>38</b>:0  <b>39</b>:0  <b>40</b>:0  <b>41</b>:0  <b>42</b>:0  <b>43</b>:0  <b>44</b>:0  <b>45</b>:0  <b>46</b>:0  <b>47</b>:0  <b>48</b>:0  <b>49</b>:0  <b>50</b>:0  <b>51</b>:0  <b>52</b>:0  <b>53</b>:0  <b>54</b>:0  <b>55</b>:0  <b>56</b>:0  <b>57</b>:0  <b>58</b>:0  <b>59</b>:0  <b>60</b>:0  <b>61</b>:0  <b>62</b>:0  <b>63</b>:0  <b>64</b>:0  <b>65</b>:0  <b>66</b>:0  <b>67</b>:0  <b>68</b>:0  <b>69</b>:0  <b>70</b>:0  <b>71</b>:0</td></tr><tr><td>CarIdxTireCompound</td><td>CAR_IDX_TIRE_COMPOUND</td><td class="w"><b>0</b>:0  <b>1</b>:-1  <b>2</b>:-1  <b>3</b>:-1  <b>4</b>:-1  <b>5</b>:-1  <b>6</b>:-1  <b>7</b>:-1  <b>8</b>:-1  <b>9</b>:-1  <b>10</b>:-1  <b>11</b>:-1  <b>12</b>:-1  <b>13</b>:-1  <b>14</b>:-1  <b>15</b>:-1  <b>16</b>:-1  <b>17</b>:-1  <b>18</b>:-1  <b>19</b>:-1  <b>20</b>:-1  <b>21</b>:-1  <b>22</b>:-1  <b>23</b>:-1  <b>24</b>:-1  <b>25</b>:-1  <b>26</b>:-1  <b>27</b>:-1  <b>28</b>:-1  <b>29</b>:-1  <b>30</b>:-1  <b>31</b>:-1  <b>32</b>:-1  <b>33</b>:-1  <b>34</b>:-1  <b>35</b>:-1  <b>36</b>:-1  <b>37</b>:-1  <b>38</b>:-1  <b>39</b>:-1  <b>40</b>:-1  <b>41</b>:-1  <b>42</b>:-1  <b>43</b>:-1  <b>44</b>:-1  <b>45</b>:-1  <b>46</b>:-1  <b>47</b>:-1  <b>48</b>:-1  <b>49</b>:-1  <b>50</b>:-1  <b>51</b>:-1  <b>52</b>:-1  <b>53</b>:-1  <b>54</b>:-1  <b>55</b>:-1  <b>56</b>:-1  <b>57</b>:-1  <b>58</b>:-1  <b>59</b>:-1  <b>60</b>:-1  <b>61</b>:-1  <b>62</b>:-1  <b>63</b>:-1  <b>64</b>:-1  <b>65</b>:-1  <b>66</b>:-1  <b>67</b>:-1  <b>68</b>:-1  <b>69</b>:-1  <b>70</b>:-1  <b>71</b>:-1</td></tr><tr><td>CarIdxTrackSurface</td><td>CAR_IDX_TRACK_SURFACE</td><td class="w"><b>0</b>:3  <b>1</b>:-1  <b>2</b>:-1  <b>3</b>:-1  <b>4</b>:-1  <b>5</b>:-1  <b>6</b>:-1  <b>7</b>:-1  <b>8</b>:-1  <b>9</b>:-1  <b>10</b>:-1  <b>11</b>:-1  <b>12</b>:-1  <b>13</b>:-1  <b>14</b>:-1  <b>15</b>:-1  <b>16</b>:-1  <b>17</b>:-1  <b>18</b>:-1  <b>19</b>:-1  <b>20</b>:-1  <b>21</b>:-1  <b>22</b>:-1  <b>23</b>:-1  <b>24</b>:-1  <b>25</b>:-1  <b>26</b>:-1  <b>27</b>:-1  <b>28</b>:-1  <b>29</b>:-1  <b>30</b>:-1  <b>31</b>:-1  <b>32</b>:-1  <b>33</b>:-1  <b>34</b>:-1  <b>35</b>:-1  <b>36</b>:-1  <b>37</b>:-1  <b>38</b>:-1  <b>39</b>:-1  <b>40</b>:-1  <b>41</b>:-1  <b>42</b>:-1  <b>43</b>:-1  <b>44</b>:-1  <b>45</b>:-1  <b>46</b>:-1  <b>47</b>:-1  <b>48</b>:-1  <b>49</b>:-1  <b>50</b>:-1  <b>51</b>:-1  <b>52</b>:-1  <b>53</b>:-1  <b>54</b>:-1  <b>55</b>:-1  <b>56</b>:-1  <b>57</b>:-1  <b>58</b>:-1  <b>59</b>:-1  <b>60</b>:-1  <b>61</b>:-1  <b>62</b>:-1  <b>63</b>:-1  <b>64</b>:-1  <b>65</b>:-1  <b>66</b>:-1  <b>67</b>:-1  <b>68</b>:-1  <b>69</b>:-1  <b>70</b>:-1  <b>71</b>:-1</td></tr><tr><td>CarIdxTrackSurfaceMaterial</td><td>CAR_IDX_TRACK_SURFACE_MATERIAL</td><td class="w"><b>0</b>:2  <b>1</b>:-1  <b>2</b>:-1  <b>3</b>:-1  <b>4</b>:-1  <b>5</b>:-1  <b>6</b>:-1  <b>7</b>:-1  <b>8</b>:-1  <b>9</b>:-1  <b>10</b>:-1  <b>11</b>:-1  <b>12</b>:-1  <b>13</b>:-1  <b>14</b>:-1  <b>15</b>:-1  <b>16</b>:-1  <b>17</b>:-1  <b>18</b>:-1  <b>19</b>:-1  <b>20</b>:-1  <b>21</b>:-1  <b>22</b>:-1  <b>23</b>:-1  <b>24</b>:-1  <b>25</b>:-1  <b>26</b>:-1  <b>27</b>:-1  <b>28</b>:-1  <b>29</b>:-1  <b>30</b>:-1  <b>31</b>:-1  <b>32</b>:-1  <b>33</b>:-1  <b>34</b>:-1  <b>35</b>:-1  <b>36</b>:-1  <b>37</b>:-1  <b>38</b>:-1  <b>39</b>:-1  <b>40</b>:-1  <b>41</b>:-1  <b>42</b>:-1  <b>43</b>:-1  <b>44</b>:-1  <b>45</b>:-1  <b>46</b>:-1  <b>47</b>:-1  <b>48</b>:-1  <b>49</b>:-1  <b>50</b>:-1  <b>51</b>:-1  <b>52</b>:-1  <b>53</b>:-1  <b>54</b>:-1  <b>55</b>:-1  <b>56</b>:-1  <b>57</b>:-1  <b>58</b>:-1  <b>59</b>:-1  <b>60</b>:-1  <b>61</b>:-1  <b>62</b>:-1  <b>63</b>:-1  <b>64</b>:-1  <b>65</b>:-1  <b>66</b>:-1  <b>67</b>:-1  <b>68</b>:-1  <b>69</b>:-1  <b>70</b>:-1  <b>71</b>:-1</td></tr><tr><td>CarLeftRight</td><td>CAR_LEFT_RIGHT</td><td class="w">1</td></tr><tr><td>ChanAvgLatency</td><td>CHAN_AVG_LATENCY</td><td class="w">0.03275267779827118</td></tr><tr><td>ChanClockSkew</td><td>CHAN_CLOCK_SKEW</td><td class="w">0</td></tr><tr><td>ChanLatency</td><td>CHAN_LATENCY</td><td class="w">0.03333333507180214</td></tr><tr><td>ChanPartnerQuality</td><td>CHAN_PARTNER_QUALITY</td><td class="w">1</td></tr><tr><td>ChanQuality</td><td>CHAN_QUALITY</td><td class="w">0.9998604655265808</td></tr><tr><td>Clutch</td><td>CLUTCH</td><td class="w">0</td></tr><tr><td>ClutchRaw</td><td>CLUTCH_RAW</td><td class="w">1</td></tr><tr><td>CpuUsageBG</td><td>CPU_USAGE_BG</td><td class="w">0.15400005877017975</td></tr><tr><td>CpuUsageFG</td><td>CPU_USAGE_FG</td><td class="w">0.33710527420043945</td></tr><tr><td>DCDriversSoFar</td><td>DC_DRIVERS_SO_FAR</td><td class="w">1</td></tr><tr><td>DCLapStatus</td><td>DC_LAP_STATUS</td><td class="w">2</td></tr><tr><td>DisplayUnits</td><td>DISPLAY_UNITS</td><td class="w">1</td></tr><tr><td>DriverMarker</td><td>DRIVER_MARKER</td><td class="w">false</td></tr><tr><td>Engine0_RPM</td><td>ENGINE0_RPM</td><td class="w">2213.5693359375</td></tr><tr><td>EngineWarnings</td><td>ENGINE_WARNINGS</td><td class="w">0</td></tr><tr><td>EnterExitReset</td><td>ENTER_EXIT_RESET</td><td class="w">2</td></tr><tr><td>FastRepairAvailable</td><td>FAST_REPAIR_AVAILABLE</td><td class="w">0</td></tr><tr><td>FastRepairUsed</td><td>FAST_REPAIR_USED</td><td class="w">0</td></tr><tr><td>FogLevel</td><td>FOG_LEVEL</td><td class="w">0</td></tr><tr><td>FrameRate</td><td>FRAME_RATE</td><td class="w">121.25701141357422</td></tr><tr><td>FrontTireSetsAvailable</td><td>FRONT_TIRE_SETS_AVAILABLE</td><td class="w">1</td></tr><tr><td>FrontTireSetsUsed</td><td>FRONT_TIRE_SETS_USED</td><td class="w">1</td></tr><tr><td>FuelLevel</td><td>FUEL_LEVEL</td><td class="w">74.5020751953125</td></tr><tr><td>FuelLevelPct</td><td>FUEL_LEVEL_PCT</td><td class="w">0.9933609962463379</td></tr><tr><td>FuelPress</td><td>FUEL_PRESS</td><td class="w">5.829999923706055</td></tr><tr><td>FuelUsePerHour</td><td>FUEL_USE_PER_HOUR</td><td class="w">3.889458417892456</td></tr><tr><td>Gear</td><td>GEAR</td><td class="w">3</td></tr><tr><td>GpuUsage</td><td>GPU_USAGE</td><td class="w">0.3826199769973755</td></tr><tr><td>HandbrakeRaw</td><td>HANDBRAKE_RAW</td><td class="w">0</td></tr><tr><td>IsDiskLoggingActive</td><td>IS_DISK_LOGGING_ACTIVE</td><td class="w">true</td></tr><tr><td>IsDiskLoggingEnabled</td><td>IS_DISK_LOGGING_ENABLED</td><td class="w">true</td></tr><tr><td>IsGarageVisible</td><td>IS_GARAGE_VISIBLE</td><td class="w">false</td></tr><tr><td>IsInGarage</td><td>IS_IN_GARAGE</td><td class="w">false</td></tr><tr><td>IsOnTrack</td><td>IS_ON_TRACK</td><td class="w">true</td></tr><tr><td>IsOnTrackCar</td><td>IS_ON_TRACK_CAR</td><td class="w">true</td></tr><tr><td>IsReplayPlaying</td><td>IS_REPLAY_PLAYING</td><td class="w">false</td></tr><tr><td>LFTiresAvailable</td><td>LF_TIRES_AVAILABLE</td><td class="w">1</td></tr><tr><td>LFTiresUsed</td><td>LF_TIRES_USED</td><td class="w">1</td></tr><tr><td>LFbrakeLinePress</td><td>L_FBRAKE_LINE_PRESS</td><td class="w">0</td></tr><tr><td>LFcoldPressure</td><td>L_FCOLD_PRESSURE</td><td class="w">151.6060028076172</td></tr><tr><td>LFodometer</td><td>L_FODOMETER</td><td class="w">900</td></tr><tr><td>LFshockDefl</td><td>L_FSHOCK_DEFL</td><td class="w">0.026028180494904518</td></tr><tr><td>LFshockDefl_ST</td><td>L_FSHOCK_DEFL_ST</td><td class="w"><b>0</b>:0.026038888841867447  <b>1</b>:0.026036469265818596  <b>2</b>:0.026033444330096245  <b>3</b>:0.02603181079030037  <b>4</b>:0.02602987363934517  <b>5</b>:0.026028180494904518</td></tr><tr><td>LFshockVel</td><td>L_FSHOCK_VEL</td><td class="w">-0.0006963207852095366</td></tr><tr><td>LFshockVel_ST</td><td>L_FSHOCK_VEL_ST</td><td class="w"><b>0</b>:-0.0009366776794195175  <b>1</b>:-0.0011024806881323457  <b>2</b>:-0.0006605395465157926  <b>3</b>:-0.000762054929509759  <b>4</b>:-0.0006869747303426266  <b>5</b>:-0.0006963207852095366</td></tr><tr><td>LFtempCL</td><td>L_FTEMP_CL</td><td class="w">34.66448974609375</td></tr><tr><td>LFtempCM</td><td>L_FTEMP_CM</td><td class="w">34.66448974609375</td></tr><tr><td>LFtempCR</td><td>L_FTEMP_CR</td><td class="w">34.66448974609375</td></tr><tr><td>LFwearL</td><td>L_FWEAR_L</td><td class="w">1</td></tr><tr><td>LFwearM</td><td>L_FWEAR_M</td><td class="w">1</td></tr><tr><td>LFwearR</td><td>L_FWEAR_R</td><td class="w">1</td></tr><tr><td>LRTiresAvailable</td><td>LR_TIRES_AVAILABLE</td><td class="w">1</td></tr><tr><td>LRTiresUsed</td><td>LR_TIRES_USED</td><td class="w">1</td></tr><tr><td>LRbrakeLinePress</td><td>L_RBRAKE_LINE_PRESS</td><td class="w">0</td></tr><tr><td>LRcoldPressure</td><td>L_RCOLD_PRESSURE</td><td class="w">151.6060028076172</td></tr><tr><td>LRodometer</td><td>L_RODOMETER</td><td class="w">900</td></tr><tr><td>LRshockDefl</td><td>L_RSHOCK_DEFL</td><td class="w">0.020607072860002518</td></tr><tr><td>LRshockDefl_ST</td><td>L_RSHOCK_DEFL_ST</td><td class="w"><b>0</b>:0.02063087560236454  <b>1</b>:0.02062561921775341  <b>2</b>:0.02062036097049713  <b>3</b>:0.02061539702117443  <b>4</b>:0.02061116136610508  <b>5</b>:0.020607072860002518</td></tr><tr><td>LRshockVel</td><td>L_RSHOCK_VEL</td><td class="w">-0.0013005743967369199</td></tr><tr><td>LRshockVel_ST</td><td>L_RSHOCK_VEL_ST</td><td class="w"><b>0</b>:-0.00196085381321609  <b>1</b>:-0.0019205424468964338  <b>2</b>:-0.0018477690173313022  <b>3</b>:-0.0016285385936498642  <b>4</b>:-0.0014978299150243402  <b>5</b>:-0.0013005743967369199</td></tr><tr><td>LRtempCL</td><td>L_RTEMP_CL</td><td class="w">34.665679931640625</td></tr><tr><td>LRtempCM</td><td>L_RTEMP_CM</td><td class="w">34.665679931640625</td></tr><tr><td>LRtempCR</td><td>L_RTEMP_CR</td><td class="w">34.665679931640625</td></tr><tr><td>LRwearL</td><td>L_RWEAR_L</td><td class="w">1</td></tr><tr><td>LRwearM</td><td>L_RWEAR_M</td><td class="w">1</td></tr><tr><td>LRwearR</td><td>L_RWEAR_R</td><td class="w">1</td></tr><tr><td>Lap</td><td>LAP</td><td class="w">0</td></tr><tr><td>LapBestLap</td><td>LAP_BEST_LAP</td><td class="w">0</td></tr><tr><td>LapBestLapTime</td><td>LAP_BEST_LAP_TIME</td><td class="w">0</td></tr><tr><td>LapBestNLapLap</td><td>LAP_BEST_N_LAP_LAP</td><td class="w">0</td></tr><tr><td>LapBestNLapTime</td><td>LAP_BEST_N_LAP_TIME</td><td class="w">0</td></tr><tr><td>LapCompleted</td><td>LAP_COMPLETED</td><td class="w">-1</td></tr><tr><td>LapCurrentLapTime</td><td>LAP_CURRENT_LAP_TIME</td><td class="w">0</td></tr><tr><td>LapDeltaToBestLap</td><td>LAP_DELTA_TO_BEST_LAP</td><td class="w">3.3071417808532715</td></tr><tr><td>LapDeltaToBestLap_DD</td><td>LAP_DELTA_TO_BEST_LAP_DD</td><td class="w">0.9399538040161133</td></tr><tr><td>LapDeltaToBestLap_OK</td><td>LAP_DELTA_TO_BEST_LAP_OK</td><td class="w">true</td></tr><tr><td>LapDeltaToOptimalLap</td><td>LAP_DELTA_TO_OPTIMAL_LAP</td><td class="w">3.8337647914886475</td></tr><tr><td>LapDeltaToOptimalLap_DD</td><td>LAP_DELTA_TO_OPTIMAL_LAP_DD</td><td class="w">0.9413229823112488</td></tr><tr><td>LapDeltaToOptimalLap_OK</td><td>LAP_DELTA_TO_OPTIMAL_LAP_OK</td><td class="w">true</td></tr><tr><td>LapDeltaToSessionBestLap</td><td>LAP_DELTA_TO_SESSION_BEST_LAP</td><td class="w">0</td></tr><tr><td>LapDeltaToSessionBestLap_DD</td><td>LAP_DELTA_TO_SESSION_BEST_LAP_DD</td><td class="w">0</td></tr><tr><td>LapDeltaToSessionBestLap_OK</td><td>LAP_DELTA_TO_SESSION_BEST_LAP_OK</td><td class="w">false</td></tr><tr><td>LapDeltaToSessionLastlLap</td><td>LAP_DELTA_TO_SESSION_LASTL_LAP</td><td class="w">0</td></tr><tr><td>LapDeltaToSessionLastlLap_DD</td><td>LAP_DELTA_TO_SESSION_LASTL_LAP_DD</td><td class="w">0</td></tr><tr><td>LapDeltaToSessionLastlLap_OK</td><td>LAP_DELTA_TO_SESSION_LASTL_LAP_OK</td><td class="w">false</td></tr><tr><td>LapDeltaToSessionOptimalLap</td><td>LAP_DELTA_TO_SESSION_OPTIMAL_LAP</td><td class="w">0</td></tr><tr><td>LapDeltaToSessionOptimalLap_DD</td><td>LAP_DELTA_TO_SESSION_OPTIMAL_LAP_DD</td><td class="w">0</td></tr><tr><td>LapDeltaToSessionOptimalLap_OK</td><td>LAP_DELTA_TO_SESSION_OPTIMAL_LAP_OK</td><td class="w">false</td></tr><tr><td>LapDist</td><td>LAP_DIST</td><td class="w">1230.1883544921875</td></tr><tr><td>LapDistPct</td><td>LAP_DIST_PCT</td><td class="w">0.21630483865737915</td></tr><tr><td>LapLasNLapSeq</td><td>LAP_LAS_N_LAP_SEQ</td><td class="w">0</td></tr><tr><td>LapLastLapTime</td><td>LAP_LAST_LAP_TIME</td><td class="w">0</td></tr><tr><td>LapLastNLapTime</td><td>LAP_LAST_N_LAP_TIME</td><td class="w">0</td></tr><tr><td>LatAccel</td><td>LAT_ACCEL</td><td class="w">-0.026335157454013824</td></tr><tr><td>LatAccel_ST</td><td>LAT_ACCEL_ST</td><td class="w"><b>0</b>:-0.025476358830928802  <b>1</b>:-0.025977235287427902  <b>2</b>:-0.025048289448022842  <b>3</b>:-0.02535378932952881  <b>4</b>:-0.0262688547372818  <b>5</b>:-0.026335157454013824</td></tr><tr><td>LeftTireSetsAvailable</td><td>LEFT_TIRE_SETS_AVAILABLE</td><td class="w">1</td></tr><tr><td>LeftTireSetsUsed</td><td>LEFT_TIRE_SETS_USED</td><td class="w">1</td></tr><tr><td>LoadNumTextures</td><td>LOAD_NUM_TEXTURES</td><td class="w">false</td></tr><tr><td>LongAccel</td><td>LONG_ACCEL</td><td class="w">-6.742483615875244</td></tr><tr><td>LongAccel_ST</td><td>LONG_ACCEL_ST</td><td class="w"><b>0</b>:-6.763343334197998  <b>1</b>:-6.766146659851074  <b>2</b>:-6.74367618560791  <b>3</b>:-6.746400833129883  <b>4</b>:-6.732100486755371  <b>5</b>:-6.742483615875244</td></tr><tr><td>ManifoldPress</td><td>MANIFOLD_PRESS</td><td class="w">0.49605342745780945</td></tr><tr><td>ManualBoost</td><td>MANUAL_BOOST</td><td class="w">false</td></tr><tr><td>ManualNoBoost</td><td>MANUAL_NO_BOOST</td><td class="w">false</td></tr><tr><td>MemPageFaultSec</td><td>MEM_PAGE_FAULT_SEC</td><td class="w">0</td></tr><tr><td>MemSoftPageFaultSec</td><td>MEM_SOFT_PAGE_FAULT_SEC</td><td class="w">0</td></tr><tr><td>OilLevel</td><td>OIL_LEVEL</td><td class="w">8</td></tr><tr><td>OilPress</td><td>OIL_PRESS</td><td class="w">3.8726351261138916</td></tr><tr><td>OilTemp</td><td>OIL_TEMP</td><td class="w">79.12989807128906</td></tr><tr><td>OkToReloadTextures</td><td>OK_TO_RELOAD_TEXTURES</td><td class="w">true</td></tr><tr><td>OnPitRoad</td><td>ON_PIT_ROAD</td><td class="w">false</td></tr><tr><td>P2P_Count</td><td>P2_P_COUNT</td><td class="w">0</td></tr><tr><td>P2P_Status</td><td>P2_P_STATUS</td><td class="w">false</td></tr><tr><td>PaceFormUp</td><td></td><td class="w">false</td></tr><tr><td>PaceMaintainSpeed</td><td></td><td class="w">false</td></tr><tr><td>PaceMode</td><td>PACE_MODE</td><td class="w">4</td></tr><tr><td>PaceSpeedSlowDown</td><td></td><td class="w">false</td></tr><tr><td>PaceStartZoneEnabled</td><td></td><td class="w">false</td></tr><tr><td>PitOptRepairLeft</td><td>PIT_OPT_REPAIR_LEFT</td><td class="w">0</td></tr><tr><td>PitRepairLeft</td><td>PIT_REPAIR_LEFT</td><td class="w">0</td></tr><tr><td>PitSvFlags</td><td>PIT_SV_FLAGS</td><td class="w">63</td></tr><tr><td>PitSvFuel</td><td>PIT_SV_FUEL</td><td class="w">75</td></tr><tr><td>PitSvLFP</td><td>PIT_SV_LFP</td><td class="w">151.6060028076172</td></tr><tr><td>PitSvLRP</td><td>PIT_SV_LRP</td><td class="w">151.6060028076172</td></tr><tr><td>PitSvRFP</td><td>PIT_SV_RFP</td><td class="w">151.6060028076172</td></tr><tr><td>PitSvRRP</td><td>PIT_SV_RRP</td><td class="w">151.6060028076172</td></tr><tr><td>PitSvTireCompound</td><td>PIT_SV_TIRE_COMPOUND</td><td class="w">0</td></tr><tr><td>Pitch</td><td>PITCH</td><td class="w">-0.0008399419602937996</td></tr><tr><td>PitchRate</td><td>PITCH_RATE</td><td class="w">-0.00037273523048497736</td></tr><tr><td>PitchRate_ST</td><td>PITCH_RATE_ST</td><td class="w"><b>0</b>:-0.00034732886706478894  <b>1</b>:-0.00036029084003530443  <b>2</b>:-0.0003495374694466591  <b>3</b>:-0.000371267378795892  <b>4</b>:-0.00036825655843131244  <b>5</b>:-0.00037273523048497736</td></tr><tr><td>PitsOpen</td><td>PITS_OPEN</td><td class="w">true</td></tr><tr><td>PitstopActive</td><td>PITSTOP_ACTIVE</td><td class="w">false</td></tr><tr><td>PlayerCarClass</td><td>PLAYER_CAR_CLASS</td><td class="w">0</td></tr><tr><td>PlayerCarClassPosition</td><td>PLAYER_CAR_CLASS_POSITION</td><td class="w">0</td></tr><tr><td>PlayerCarDriverIncidentCount</td><td>PLAYER_CAR_DRIVER_INCIDENT_COUNT</td><td class="w">0</td></tr><tr><td>PlayerCarDryTireSetLimit</td><td>PLAYER_CAR_DRY_TIRE_SET_LIMIT</td><td class="w">0</td></tr><tr><td>PlayerCarIdx</td><td>PLAYER_CAR_IDX</td><td class="w">0</td></tr><tr><td>PlayerCarInPitStall</td><td>PLAYER_CAR_IN_PIT_STALL</td><td class="w">false</td></tr><tr><td>PlayerCarMyIncidentCount</td><td>PLAYER_CAR_MY_INCIDENT_COUNT</td><td class="w">0</td></tr><tr><td>PlayerCarPitSvStatus</td><td>PLAYER_CAR_PIT_SV_STATUS</td><td class="w">0</td></tr><tr><td>PlayerCarPosition</td><td>PLAYER_CAR_POSITION</td><td class="w">0</td></tr><tr><td>PlayerCarPowerAdjust</td><td>PLAYER_CAR_POWER_ADJUST</td><td class="w">0</td></tr><tr><td>PlayerCarSLBlinkRPM</td><td>PLAYER_CAR_SL_BLINK_RPM</td><td class="w">7800</td></tr><tr><td>PlayerCarSLFirstRPM</td><td>PLAYER_CAR_SL_FIRST_RPM</td><td class="w">6800</td></tr><tr><td>PlayerCarSLLastRPM</td><td>PLAYER_CAR_SL_LAST_RPM</td><td class="w">7800</td></tr><tr><td>PlayerCarSLShiftRPM</td><td>PLAYER_CAR_SL_SHIFT_RPM</td><td class="w">7800</td></tr><tr><td>PlayerCarTeamIncidentCount</td><td>PLAYER_CAR_TEAM_INCIDENT_COUNT</td><td class="w">0</td></tr><tr><td>PlayerCarTowTime</td><td>PLAYER_CAR_TOW_TIME</td><td class="w">0</td></tr><tr><td>PlayerCarWeightPenalty</td><td>PLAYER_CAR_WEIGHT_PENALTY</td><td class="w">0</td></tr><tr><td>PlayerFastRepairsUsed</td><td>PLAYER_FAST_REPAIRS_USED</td><td class="w">0</td></tr><tr><td>PlayerIncidents</td><td>PLAYER_INCIDENTS</td><td class="w">0</td></tr><tr><td>PlayerTireCompound</td><td>PLAYER_TIRE_COMPOUND</td><td class="w">0</td></tr><tr><td>PlayerTrackSurface</td><td>PLAYER_TRACK_SURFACE</td><td class="w">3</td></tr><tr><td>PlayerTrackSurfaceMaterial</td><td>PLAYER_TRACK_SURFACE_MATERIAL</td><td class="w">2</td></tr><tr><td>Precipitation</td><td>PRECIPITATION</td><td class="w">0</td></tr><tr><td>PushToPass</td><td>PUSH_TO_PASS</td><td class="w">false</td></tr><tr><td>PushToTalk</td><td>PUSH_TO_TALK</td><td class="w">false</td></tr><tr><td>RFTiresAvailable</td><td>RF_TIRES_AVAILABLE</td><td class="w">1</td></tr><tr><td>RFTiresUsed</td><td>RF_TIRES_USED</td><td class="w">1</td></tr><tr><td>RFbrakeLinePress</td><td>R_FBRAKE_LINE_PRESS</td><td class="w">0</td></tr><tr><td>RFcoldPressure</td><td>R_FCOLD_PRESSURE</td><td class="w">151.6060028076172</td></tr><tr><td>RFodometer</td><td>R_FODOMETER</td><td class="w">900</td></tr><tr><td>RFshockDefl</td><td>R_FSHOCK_DEFL</td><td class="w">0.025934286415576935</td></tr><tr><td>RFshockDefl_ST</td><td>R_FSHOCK_DEFL_ST</td><td class="w"><b>0</b>:0.025960905477404594  <b>1</b>:0.025955582037568092  <b>2</b>:0.025949591770768166  <b>3</b>:0.02594444900751114  <b>4</b>:0.02593918703496456  <b>5</b>:0.025934286415576935</td></tr><tr><td>RFshockVel</td><td>R_FSHOCK_VEL</td><td class="w">-0.0019159463699907064</td></tr><tr><td>RFshockVel_ST</td><td>R_FSHOCK_VEL_ST</td><td class="w"><b>0</b>:-0.001976656960323453  <b>1</b>:-0.0021755576599389315  <b>2</b>:-0.00191775884013623  <b>3</b>:-0.0019454119028523564  <b>4</b>:-0.0018058965215459466  <b>5</b>:-0.0019159463699907064</td></tr><tr><td>RFtempCL</td><td>R_FTEMP_CL</td><td class="w">34.66448974609375</td></tr><tr><td>RFtempCM</td><td>R_FTEMP_CM</td><td class="w">34.66448974609375</td></tr><tr><td>RFtempCR</td><td>R_FTEMP_CR</td><td class="w">34.66448974609375</td></tr><tr><td>RFwearL</td><td>R_FWEAR_L</td><td class="w">1</td></tr><tr><td>RFwearM</td><td>R_FWEAR_M</td><td class="w">1</td></tr><tr><td>RFwearR</td><td>R_FWEAR_R</td><td class="w">1</td></tr><tr><td>RPM</td><td>RPM</td><td class="w">2213.568359375</td></tr><tr><td>RRTiresAvailable</td><td>RR_TIRES_AVAILABLE</td><td class="w">1</td></tr><tr><td>RRTiresUsed</td><td>RR_TIRES_USED</td><td class="w">1</td></tr><tr><td>RRbrakeLinePress</td><td>R_RBRAKE_LINE_PRESS</td><td class="w">0</td></tr><tr><td>RRcoldPressure</td><td>R_RCOLD_PRESSURE</td><td class="w">151.6060028076172</td></tr><tr><td>RRodometer</td><td>R_RODOMETER</td><td class="w">900</td></tr><tr><td>RRshockDefl</td><td>R_RSHOCK_DEFL</td><td class="w">0.020699365064501762</td></tr><tr><td>RRshockDefl_ST</td><td>R_RSHOCK_DEFL_ST</td><td class="w"><b>0</b>:0.02070608176290989  <b>1</b>:0.020704476162791252  <b>2</b>:0.020702868700027466  <b>3</b>:0.02070140838623047  <b>4</b>:0.02070053294301033  <b>5</b>:0.020699365064501762</td></tr><tr><td>RRshockVel</td><td>R_RSHOCK_VEL</td><td class="w">-0.00023950840113684535</td></tr><tr><td>RRshockVel_ST</td><td>R_RSHOCK_VEL_ST</td><td class="w"><b>0</b>:-0.0006035455735400319  <b>1</b>:-0.0005920811090618372  <b>2</b>:-0.0005306072998791933  <b>3</b>:-0.00041516366763971746  <b>4</b>:-0.00040137371979653835  <b>5</b>:-0.00023950840113684535</td></tr><tr><td>RRtempCL</td><td>R_RTEMP_CL</td><td class="w">34.665679931640625</td></tr><tr><td>RRtempCM</td><td>R_RTEMP_CM</td><td class="w">34.665679931640625</td></tr><tr><td>RRtempCR</td><td>R_RTEMP_CR</td><td class="w">34.665679931640625</td></tr><tr><td>RRwearL</td><td>R_RWEAR_L</td><td class="w">1</td></tr><tr><td>RRwearM</td><td>R_RWEAR_M</td><td class="w">1</td></tr><tr><td>RRwearR</td><td>R_RWEAR_R</td><td class="w">1</td></tr><tr><td>RaceLaps</td><td>RACE_LAPS</td><td class="w">0</td></tr><tr><td>RadioTransmitCarIdx</td><td>RADIO_TRANSMIT_CAR_IDX</td><td class="w">-1</td></tr><tr><td>RadioTransmitFrequencyIdx</td><td>RADIO_TRANSMIT_FREQUENCY_IDX</td><td class="w">0</td></tr><tr><td>RadioTransmitRadioIdx</td><td>RADIO_TRANSMIT_RADIO_IDX</td><td class="w">0</td></tr><tr><td>RearTireSetsAvailable</td><td>REAR_TIRE_SETS_AVAILABLE</td><td class="w">1</td></tr><tr><td>RearTireSetsUsed</td><td>REAR_TIRE_SETS_USED</td><td class="w">1</td></tr><tr><td>RelativeHumidity</td><td>RELATIVE_HUMIDITY</td><td class="w">0.44345730543136597</td></tr><tr><td>ReplayFrameNum</td><td>REPLAY_FRAME_NUM</td><td class="w">0</td></tr><tr><td>ReplayFrameNumEnd</td><td>REPLAY_FRAME_NUM_END</td><td class="w">3205</td></tr><tr><td>ReplayPlaySlowMotion</td><td>REPLAY_PLAY_SLOW_MOTION</td><td class="w">false</td></tr><tr><td>ReplayPlaySpeed</td><td>REPLAY_PLAY_SPEED</td><td class="w">1</td></tr><tr><td>ReplaySessionNum</td><td>REPLAY_SESSION_NUM</td><td class="w">-1</td></tr><tr><td>ReplaySessionTime</td><td>REPLAY_SESSION_TIME</td><td class="w">0</td></tr><tr><td>RightTireSetsAvailable</td><td>RIGHT_TIRE_SETS_AVAILABLE</td><td class="w">1</td></tr><tr><td>RightTireSetsUsed</td><td>RIGHT_TIRE_SETS_USED</td><td class="w">1</td></tr><tr><td>Roll</td><td>ROLL</td><td class="w">-0.004699752666056156</td></tr><tr><td>RollRate</td><td>ROLL_RATE</td><td class="w">-0.0008891132893040776</td></tr><tr><td>RollRate_ST</td><td>ROLL_RATE_ST</td><td class="w"><b>0</b>:-0.000714630528818816  <b>1</b>:-0.0007821806357242167  <b>2</b>:-0.00082850904436782  <b>3</b>:-0.0008154050447046757  <b>4</b>:-0.0008462828700430691  <b>5</b>:-0.0008891132893040776</td></tr><tr><td>SessionFlags</td><td>SESSION_FLAGS</td><td class="w">268698112</td></tr><tr><td>SessionJokerLapsRemain</td><td>SESSION_JOKER_LAPS_REMAIN</td><td class="w">0</td></tr><tr><td>SessionLapsRemain</td><td>SESSION_LAPS_REMAIN</td><td class="w">32767</td></tr><tr><td>SessionLapsRemainEx</td><td>SESSION_LAPS_REMAIN_EX</td><td class="w">32767</td></tr><tr><td>SessionLapsTotal</td><td>SESSION_LAPS_TOTAL</td><td class="w">32767</td></tr><tr><td>SessionNum</td><td>SESSION_NUM</td><td class="w">0</td></tr><tr><td>SessionOnJokerLap</td><td>SESSION_ON_JOKER_LAP</td><td class="w">false</td></tr><tr><td>SessionState</td><td>SESSION_STATE</td><td class="w">4</td></tr><tr><td>SessionTick</td><td>SESSION_TICK</td><td class="w">5319</td></tr><tr><td>SessionTime</td><td>SESSION_TIME</td><td class="w">86.9666664123504</td></tr><tr><td>SessionTimeOfDay</td><td>SESSION_TIME_OF_DAY</td><td class="w">33086</td></tr><tr><td>SessionTimeRemain</td><td>SESSION_TIME_REMAIN</td><td class="w">604800</td></tr><tr><td>SessionTimeTotal</td><td>SESSION_TIME_TOTAL</td><td class="w">604800</td></tr><tr><td>SessionUniqueID</td><td>SESSION_UNIQUE_ID</td><td class="w">1</td></tr><tr><td>ShiftGrindRPM</td><td>SHIFT_GRIND_RPM</td><td class="w">0</td></tr><tr><td>ShiftIndicatorPct</td><td>SHIFT_INDICATOR_PCT</td><td class="w">0</td></tr><tr><td>ShiftPowerPct</td><td>SHIFT_POWER_PCT</td><td class="w">0</td></tr><tr><td>Shifter</td><td>SHIFTER</td><td class="w">0</td></tr><tr><td>Skies</td><td>SKIES</td><td class="w">2</td></tr><tr><td>SolarAltitude</td><td>SOLAR_ALTITUDE</td><td class="w">0.4892951250076294</td></tr><tr><td>SolarAzimuth</td><td>SOLAR_AZIMUTH</td><td class="w">2.0750668048858643</td></tr><tr><td>Speed</td><td>SPEED</td><td class="w">3.299225330352783</td></tr><tr><td>SteeringFFBEnabled</td><td>STEERING_FFB_ENABLED</td><td class="w">true</td></tr><tr><td>SteeringWheelAngle</td><td>STEERING_WHEEL_ANGLE</td><td class="w">-0.02711712196469307</td></tr><tr><td>SteeringWheelAngleMax</td><td>STEERING_WHEEL_ANGLE_MAX</td><td class="w">9.507428169250488</td></tr><tr><td>SteeringWheelLimiter</td><td>STEERING_WHEEL_LIMITER</td><td class="w">0</td></tr><tr><td>SteeringWheelMaxForceNm</td><td>STEERING_WHEEL_MAX_FORCE_NM</td><td class="w">64.88549041748047</td></tr><tr><td>SteeringWheelPctDamper</td><td>STEERING_WHEEL_PCT_DAMPER</td><td class="w">0</td></tr><tr><td>SteeringWheelPctIntensity</td><td>STEERING_WHEEL_PCT_INTENSITY</td><td class="w">0.5</td></tr><tr><td>SteeringWheelPctSmoothing</td><td>STEERING_WHEEL_PCT_SMOOTHING</td><td class="w">0</td></tr><tr><td>SteeringWheelPctTorque</td><td>STEERING_WHEEL_PCT_TORQUE</td><td class="w">0.003627489088103175</td></tr><tr><td>SteeringWheelPctTorqueSign</td><td>STEERING_WHEEL_PCT_TORQUE_SIGN</td><td class="w">0.003627489088103175</td></tr><tr><td>SteeringWheelPctTorqueSignStops</td><td>STEERING_WHEEL_PCT_TORQUE_SIGN_STOPS</td><td class="w">0.003627489088103175</td></tr><tr><td>SteeringWheelPeakForceNm</td><td>STEERING_WHEEL_PEAK_FORCE_NM</td><td class="w">-1</td></tr><tr><td>SteeringWheelTorque</td><td>STEERING_WHEEL_TORQUE</td><td class="w">0.2353714108467102</td></tr><tr><td>SteeringWheelTorque_ST</td><td>STEERING_WHEEL_TORQUE_ST</td><td class="w"><b>0</b>:0.18659880757331848  <b>1</b>:0.2109411209821701  <b>2</b>:0.24650433659553528  <b>3</b>:0.2559468150138855  <b>4</b>:0.23892055451869965  <b>5</b>:0.2353714108467102</td></tr><tr><td>SteeringWheelUseLinear</td><td>STEERING_WHEEL_USE_LINEAR</td><td class="w">true</td></tr><tr><td>Throttle</td><td>THROTTLE</td><td class="w">0</td></tr><tr><td>ThrottleRaw</td><td>THROTTLE_RAW</td><td class="w">0</td></tr><tr><td>TireLF_RumblePitch</td><td>TIRE_LF_RUMBLE_PITCH</td><td class="w">0</td></tr><tr><td>TireLR_RumblePitch</td><td>TIRE_LR_RUMBLE_PITCH</td><td class="w">0</td></tr><tr><td>TireRF_RumblePitch</td><td>TIRE_RF_RUMBLE_PITCH</td><td class="w">0</td></tr><tr><td>TireRR_RumblePitch</td><td>TIRE_RR_RUMBLE_PITCH</td><td class="w">0</td></tr><tr><td>TireSetsAvailable</td><td>TIRE_SETS_AVAILABLE</td><td class="w">1</td></tr><tr><td>TireSetsUsed</td><td>TIRE_SETS_USED</td><td class="w">1</td></tr><tr><td>TrackTemp</td><td>TRACK_TEMP</td><td class="w">25.555572509765625</td></tr><tr><td>TrackTempCrew</td><td>TRACK_TEMP_CREW</td><td class="w">25.555572509765625</td></tr><tr><td>TrackWetness</td><td>TRACK_WETNESS</td><td class="w">1</td></tr><tr><td>VelocityX</td><td>VELOCITY_X</td><td class="w">3.2992236614227295</td></tr><tr><td>VelocityX_ST</td><td>VELOCITY_X_ST</td><td class="w"><b>0</b>:3.3930344581604004  <b>1</b>:3.3742165565490723  <b>2</b>:3.355461597442627  <b>3</b>:3.336698532104492  <b>4</b>:3.3179757595062256  <b>5</b>:3.2992236614227295</td></tr><tr><td>VelocityY</td><td>VELOCITY_Y</td><td class="w">-0.0032830149866640568</td></tr><tr><td>VelocityY_ST</td><td>VELOCITY_Y_ST</td><td class="w"><b>0</b>:-0.003683056216686964  <b>1</b>:-0.003603712422773242  <b>2</b>:-0.0035216407850384712  <b>3</b>:-0.00344042107462883  <b>4</b>:-0.0033616998698562384  <b>5</b>:-0.0032830149866640568</td></tr><tr><td>VelocityZ</td><td>VELOCITY_Z</td><td class="w">0.003701866138726473</td></tr><tr><td>VelocityZ_ST</td><td>VELOCITY_Z_ST</td><td class="w"><b>0</b>:0.004758364520967007  <b>1</b>:0.0045526535250246525  <b>2</b>:0.00432442594319582  <b>3</b>:0.004119166173040867  <b>4</b>:0.003909739665687084  <b>5</b>:0.003701866138726473</td></tr><tr><td>VertAccel</td><td>VERT_ACCEL</td><td class="w">9.73291301727295</td></tr><tr><td>VertAccel_ST</td><td>VERT_ACCEL_ST</td><td class="w"><b>0</b>:9.726239204406738  <b>1</b>:9.733668327331543  <b>2</b>:9.725595474243164  <b>3</b>:9.733833312988281  <b>4</b>:9.732400894165039  <b>5</b>:9.73291301727295</td></tr><tr><td>VidCapActive</td><td>VID_CAP_ACTIVE</td><td class="w">false</td></tr><tr><td>VidCapEnabled</td><td>VID_CAP_ENABLED</td><td class="w">false</td></tr><tr><td>Voltage</td><td>VOLTAGE</td><td class="w">13.40000057220459</td></tr><tr><td>WaterLevel</td><td>WATER_LEVEL</td><td class="w">7</td></tr><tr><td>WaterTemp</td><td>WATER_TEMP</td><td class="w">78.4691162109375</td></tr><tr><td>WeatherDeclaredWet</td><td>WEATHER_DECLARED_WET</td><td class="w">false</td></tr><tr><td>WindDir</td><td>WIND_DIR</td><td class="w">1.0796632766723633</td></tr><tr><td>WindVel</td><td>WIND_VEL</td><td class="w">2.4228830337524414</td></tr><tr><td>Yaw</td><td>YAW</td><td class="w">-0.03845622017979622</td></tr><tr><td>YawNorth</td><td>YAW_NORTH</td><td class="w">3.812668800354004</td></tr><tr><td>YawRate</td><td>YAW_RATE</td><td class="w">-0.0025935079902410507</td></tr><tr><td>YawRate_ST</td><td>YAW_RATE_ST</td><td class="w"><b>0</b>:-0.002508235163986683  <b>1</b>:-0.002530190395191312  <b>2</b>:-0.002548039657995105  <b>3</b>:-0.0025522939395159483  <b>4</b>:-0.00257498468272388  <b>5</b>:-0.0025935079902410507</td></tr><tr><td>dcBrakeBias</td><td>DC_BRAKE_BIAS</td><td class="w">56</td></tr><tr><td>dcDashPage</td><td></td><td class="w">0</td></tr><tr><td>dcHeadlightFlash</td><td></td><td class="w">false</td></tr><tr><td>dcLowFuelAccept</td><td></td><td class="w">false</td></tr><tr><td>dcPitSpeedLimiterToggle</td><td>DC_PIT_SPEED_LIMITER_TOGGLE</td><td class="w">false</td></tr><tr><td>dcPowerSteering</td><td></td><td class="w">3</td></tr><tr><td>dcStarter</td><td>DC_STARTER</td><td class="w">false</td></tr><tr><td>dcThrottleShape</td><td></td><td class="w">1</td></tr><tr><td>dcToggleWindshieldWipers</td><td>DC_TOGGLE_WINDSHIELD_WIPERS</td><td class="w">false</td></tr><tr><td>dcTractionControl</td><td>DC_TRACTION_CONTROL</td><td class="w">3</td></tr><tr><td>dcTractionControl2</td><td></td><td class="w">6</td></tr><tr><td>dcTractionControlToggle</td><td></td><td class="w">false</td></tr><tr><td>dcTriggerWindshieldWipers</td><td>DC_TRIGGER_WINDSHIELD_WIPERS</td><td class="w">false</td></tr><tr><td>dpFastRepair</td><td>DP_FAST_REPAIR</td><td class="w">0</td></tr><tr><td>dpFuelAddKg</td><td>DP_FUEL_ADD_KG</td><td class="w">75</td></tr><tr><td>dpFuelAutoFillActive</td><td>DP_FUEL_AUTO_FILL_ACTIVE</td><td class="w">0</td></tr><tr><td>dpFuelAutoFillEnabled</td><td>DP_FUEL_AUTO_FILL_ENABLED</td><td class="w">0</td></tr><tr><td>dpFuelFill</td><td>DP_FUEL_FILL</td><td class="w">1</td></tr><tr><td>dpLFTireChange</td><td>DP_LF_TIRE_CHANGE</td><td class="w">1</td></tr><tr><td>dpLFTireColdPress</td><td>DP_LF_TIRE_COLD_PRESS</td><td class="w">151.6060028076172</td></tr><tr><td>dpLRTireChange</td><td>DP_LR_TIRE_CHANGE</td><td class="w">1</td></tr><tr><td>dpLRTireColdPress</td><td>DP_LR_TIRE_COLD_PRESS</td><td class="w">151.6060028076172</td></tr><tr><td>dpRFTireChange</td><td>DP_RF_TIRE_CHANGE</td><td class="w">1</td></tr><tr><td>dpRFTireColdPress</td><td>DP_RF_TIRE_COLD_PRESS</td><td class="w">151.6060028076172</td></tr><tr><td>dpRRTireChange</td><td>DP_RR_TIRE_CHANGE</td><td class="w">1</td></tr><tr><td>dpRRTireColdPress</td><td>DP_RR_TIRE_COLD_PRESS</td><td class="w">151.6060028076172</td></tr><tr><td>dpWindshieldTearoff</td><td>DP_WINDSHIELD_TEAROFF</td><td class="w">1</td></tr></tbody></table></div></section>
+<section><h2>Session info</h2><details><summary>WeekendInfo</summary><pre>{
+  &quot;Encoding&quot;: &quot;UTF8&quot;,
+  &quot;Locale&quot;: &quot;en-US&quot;,
+  &quot;TrackName&quot;: &quot;daytona 2011 road&quot;,
+  &quot;TrackID&quot;: 192,
+  &quot;TrackLength&quot;: &quot;5.6873 km&quot;,
+  &quot;TrackLengthOfficial&quot;: &quot;5.73 km&quot;,
+  &quot;TrackDisplayName&quot;: &quot;Daytona International Speedway&quot;,
+  &quot;TrackDisplayShortName&quot;: &quot;Daytona&quot;,
+  &quot;TrackConfigName&quot;: &quot;Road Course&quot;,
+  &quot;TrackCity&quot;: &quot;Daytona Beach&quot;,
+  &quot;TrackState&quot;: &quot;FL&quot;,
+  &quot;TrackCountry&quot;: &quot;USA&quot;,
+  &quot;TrackAltitude&quot;: &quot;11.13 m&quot;,
+  &quot;TrackLatitude&quot;: &quot;29.187712 m&quot;,
+  &quot;TrackLongitude&quot;: &quot;-81.072798 m&quot;,
+  &quot;TrackNorthOffset&quot;: &quot;3.7742 rad&quot;,
+  &quot;TrackNumTurns&quot;: 12,
+  &quot;TrackPitSpeedLimit&quot;: &quot;88.51 kph&quot;,
+  &quot;TrackPaceSpeed&quot;: &quot;95.98 kph&quot;,
+  &quot;TrackNumPitStalls&quot;: 40,
+  &quot;TrackType&quot;: &quot;road course&quot;,
+  &quot;TrackDirection&quot;: &quot;neutral&quot;,
+  &quot;TrackWeatherType&quot;: &quot;Realistic&quot;,
+  &quot;TrackSkies&quot;: &quot;Dynamic&quot;,
+  &quot;TrackSurfaceTemp&quot;: &quot;30.39 C&quot;,
+  &quot;TrackSurfaceTempCrew&quot;: &quot;25.56 C&quot;,
+  &quot;TrackAirTemp&quot;: &quot;24.39 C&quot;,
+  &quot;TrackAirPressure&quot;: &quot;30.29 Hg&quot;,
+  &quot;TrackAirDensity&quot;: &quot;1.20 kg/m^3&quot;,
+  &quot;TrackWindVel&quot;: &quot;2.57 m/s&quot;,
+  &quot;TrackWindDir&quot;: &quot;1.13 rad&quot;,
+  &quot;TrackRelativeHumidity&quot;: &quot;44 %&quot;,
+  &quot;TrackFogLevel&quot;: &quot;0 %&quot;,
+  &quot;TrackPrecipitation&quot;: &quot;0 %&quot;,
+  &quot;TrackCleanup&quot;: 0,
+  &quot;TrackDynamicTrack&quot;: 1,
+  &quot;TrackVersion&quot;: &quot;2026.12.07.03&quot;,
+  &quot;SeriesID&quot;: 0,
+  &quot;SeasonID&quot;: 0,
+  &quot;SessionID&quot;: 0,
+  &quot;SubSessionID&quot;: 0,
+  &quot;LeagueID&quot;: 0,
+  &quot;LeagueSeasonID&quot;: 0,
+  &quot;Official&quot;: 0,
+  &quot;RaceWeek&quot;: 0,
+  &quot;EventType&quot;: &quot;Test&quot;,
+  &quot;Category&quot;: &quot;Road&quot;,
+  &quot;SimMode&quot;: &quot;full&quot;,
+  &quot;TeamRacing&quot;: 0,
+  &quot;MinDrivers&quot;: 0,
+  &quot;MaxDrivers&quot;: 0,
+  &quot;DCRuleSet&quot;: &quot;None&quot;,
+  &quot;QualifierMustStartRace&quot;: 0,
+  &quot;NumCarClasses&quot;: 1,
+  &quot;NumCarTypes&quot;: 1,
+  &quot;HeatRacing&quot;: 0,
+  &quot;AltAssetTag&quot;: &quot;IMSA&quot;,
+  &quot;BuildType&quot;: &quot;Release&quot;,
+  &quot;BuildTarget&quot;: &quot;Members&quot;,
+  &quot;BuildVersion&quot;: &quot;2026.12.08.01&quot;,
+  &quot;RaceFarm&quot;: &quot;&quot;,
+  &quot;WeekendOptions&quot;: {
+    &quot;NumStarters&quot;: 0,
+    &quot;StartingGrid&quot;: &quot;single file&quot;,
+    &quot;QualifyScoring&quot;: &quot;best lap&quot;,
+    &quot;CourseCautions&quot;: &quot;off&quot;,
+    &quot;StandingStart&quot;: 0,
+    &quot;ShortParadeLap&quot;: 0,
+    &quot;Restarts&quot;: &quot;single file&quot;,
+    &quot;WeatherType&quot;: &quot;Realistic&quot;,
+    &quot;Skies&quot;: &quot;Dynamic&quot;,
+    &quot;WindDirection&quot;: &quot;N&quot;,
+    &quot;WindSpeed&quot;: &quot;3.22 km/h&quot;,
+    &quot;WeatherTemp&quot;: &quot;25.56 C&quot;,
+    &quot;RelativeHumidity&quot;: &quot;45 %&quot;,
+    &quot;FogLevel&quot;: &quot;0 %&quot;,
+    &quot;TimeOfDay&quot;: &quot;9:10 am&quot;,
+    &quot;Date&quot;: &quot;2027-03-01T00:00:00.000Z&quot;,
+    &quot;EarthRotationSpeedupFactor&quot;: 1,
+    &quot;Unofficial&quot;: 1,
+    &quot;CommercialMode&quot;: &quot;consumer&quot;,
+    &quot;NightMode&quot;: &quot;variable&quot;,
+    &quot;IsFixedSetup&quot;: 0,
+    &quot;StrictLapsChecking&quot;: &quot;default&quot;,
+    &quot;HasOpenRegistration&quot;: 0,
+    &quot;HardcoreLevel&quot;: 1,
+    &quot;NumJokerLaps&quot;: 0,
+    &quot;IncidentLimit&quot;: &quot;unlimited&quot;,
+    &quot;IncidentWarningInitialLimit&quot;: &quot;unlimited&quot;,
+    &quot;IncidentWarningSubsequentLimit&quot;: &quot;unlimited&quot;,
+    &quot;FastRepairsLimit&quot;: &quot;unlimited&quot;,
+    &quot;GreenWhiteCheckeredLimit&quot;: 0
+  },
+  &quot;TelemetryOptions&quot;: {
+    &quot;TelemetryDiskFile&quot;: &quot;C:/Users/oppid/OneDrive/Documenti/iRacing/telemetry/dallarap217_daytona 2011 road 2026-12-10 14-13-48.ibt&quot;
+  }
+}</pre></details><details><summary>SessionInfo</summary><pre>{
+  &quot;CurrentSessionNum&quot;: 0,
+  &quot;Sessions&quot;: [
+    {
+      &quot;SessionNum&quot;: 0,
+      &quot;SessionLaps&quot;: &quot;unlimited&quot;,
+      &quot;SessionTime&quot;: &quot;unlimited&quot;,
+      &quot;SessionNumLapsToAvg&quot;: 0,
+      &quot;SessionType&quot;: &quot;Offline Testing&quot;,
+      &quot;SessionTrackRubberState&quot;: &quot;slight usage&quot;,
+      &quot;SessionName&quot;: &quot;TESTING&quot;,
+      &quot;SessionSubType&quot;: null,
+      &quot;SessionSkipped&quot;: 0,
+      &quot;SessionRunGroupsUsed&quot;: 0,
+      &quot;SessionEnforceTireCompoundChange&quot;: 0,
+      &quot;ResultsPositions&quot;: null,
+      &quot;ResultsFastestLap&quot;: [
+        {
+          &quot;CarIdx&quot;: 255,
+          &quot;FastestLap&quot;: 0,
+          &quot;FastestTime&quot;: -1
+        }
+      ],
+      &quot;ResultsAverageLapTime&quot;: -1,
+      &quot;ResultsNumCautionFlags&quot;: 0,
+      &quot;ResultsNumCautionLaps&quot;: 0,
+      &quot;ResultsNumLeadChanges&quot;: 0,
+      &quot;ResultsLapsComplete&quot;: -1,
+      &quot;ResultsOfficial&quot;: 0
+    }
+  ]
+}</pre></details><details><summary>CameraInfo</summary><pre>{
+  &quot;Groups&quot;: [
+    {
+      &quot;GroupNum&quot;: 1,
+      &quot;GroupName&quot;: &quot;Nose&quot;,
+      &quot;Cameras&quot;: [
+        {
+          &quot;CameraNum&quot;: 1,
+          &quot;CameraName&quot;: &quot;CamNose&quot;
+        }
+      ]
+    },
+    {
+      &quot;GroupNum&quot;: 2,
+      &quot;GroupName&quot;: &quot;Gearbox&quot;,
+      &quot;Cameras&quot;: [
+        {
+          &quot;CameraNum&quot;: 1,
+          &quot;CameraName&quot;: &quot;CamGearbox&quot;
+        }
+      ]
+    },
+    {
+      &quot;GroupNum&quot;: 3,
+      &quot;GroupName&quot;: &quot;Roll Bar&quot;,
+      &quot;Cameras&quot;: [
+        {
+          &quot;CameraNum&quot;: 1,
+          &quot;CameraName&quot;: &quot;CamRoll Bar&quot;
+        }
+      ]
+    },
+    {
+      &quot;GroupNum&quot;: 4,
+      &quot;GroupName&quot;: &quot;LF Susp&quot;,
+      &quot;Cameras&quot;: [
+        {
+          &quot;CameraNum&quot;: 1,
+          &quot;CameraName&quot;: &quot;CamLF Susp&quot;
+        }
+      ]
+    },
+    {
+      &quot;GroupNum&quot;: 5,
+      &quot;GroupName&quot;: &quot;LR Susp&quot;,
+      &quot;Cameras&quot;: [
+        {
+          &quot;CameraNum&quot;: 1,
+          &quot;CameraName&quot;: &quot;CamLR Susp&quot;
+        }
+      ]
+    },
+    {
+      &quot;GroupNum&quot;: 6,
+      &quot;GroupName&quot;: &quot;Gyro&quot;,
+      &quot;Cameras&quot;: [
+        {
+          &quot;CameraNum&quot;: 1,
+          &quot;CameraName&quot;: &quot;CamGyro&quot;
+        }
+      ]
+    },
+    {
+      &quot;GroupNum&quot;: 7,
+      &quot;GroupName&quot;: &quot;RF Susp&quot;,
+      &quot;Cameras&quot;: [
+        {
+          &quot;CameraNum&quot;: 1,
+          &quot;CameraName&quot;: &quot;CamRF Susp&quot;
+        }
+      ]
+    },
+    {
+      &quot;GroupNum&quot;: 8,
+      &quot;GroupName&quot;: &quot;RR Susp&quot;,
+      &quot;Cameras&quot;: [
+        {
+          &quot;CameraNum&quot;: 1,
+          &quot;CameraName&quot;: &quot;CamRR Susp&quot;
+        }
+      ]
+    },
+    {
+      &quot;GroupNum&quot;: 9,
+      &quot;GroupName&quot;: &quot;Cockpit&quot;,
+      &quot;Cameras&quot;: [
+        {
+          &quot;CameraNum&quot;: 1,
+          &quot;CameraName&quot;: &quot;CamCockpit&quot;
+        }
+      ]
+    },
+    {
+      &quot;GroupNum&quot;: 10,
+      &quot;GroupName&quot;: &quot;Scenic&quot;,
+      &quot;IsScenic&quot;: true,
+      &quot;Cameras&quot;: [
+        {
+          &quot;CameraNum&quot;: 1,
+          &quot;CameraName&quot;: &quot;Scenic_10&quot;
+        },
+        {
+          &quot;CameraNum&quot;: 2,
+          &quot;CameraName&quot;: &quot;Scenic_11&quot;
+        },
+        {
+          &quot;CameraNum&quot;: 3,
+          &quot;CameraName&quot;: &quot;Scenic_01&quot;
+        },
+        {
+          &quot;CameraNum&quot;: 4,
+          &quot;CameraName&quot;: &quot;Scenic_02&quot;
+        },
+        {
+          &quot;CameraNum&quot;: 5,
+          &quot;CameraName&quot;: &quot;Scenic_03&quot;
+        },
+        {
+          &quot;CameraNum&quot;: 6,
+          &quot;CameraName&quot;: &quot;Scenic_04&quot;
+        },
+        {
+          &quot;CameraNum&quot;: 7,
+          &quot;CameraName&quot;: &quot;Scenic_05&quot;
+        },
+        {
+          &quot;CameraNum&quot;: 8,
+          &quot;CameraName&quot;: &quot;Scenic_06&quot;
+        },
+        {
+          &quot;CameraNum&quot;: 9,
+          &quot;CameraName&quot;: &quot;Scenic_07&quot;
+        },
+        {
+          &quot;CameraNum&quot;: 10,
+          &quot;CameraName&quot;: &quot;Scenic_08&quot;
+        },
+        {
+          &quot;CameraNum&quot;: 11,
+          &quot;CameraName&quot;: &quot;Scenic_09&quot;
+        }
+      ]
+    },
+    {
+      &quot;GroupNum&quot;: 11,
+      &quot;GroupName&quot;: &quot;TV1&quot;,
+      &quot;Cameras&quot;: [
+        {
+          &quot;CameraNum&quot;: 1,
+          &quot;CameraName&quot;: &quot;CamTV1_00&quot;
+        },
+        {
+          &quot;CameraNum&quot;: 2,
+          &quot;CameraName&quot;: &quot;CamTV1_01&quot;
+        },
+        {
+          &quot;CameraNum&quot;: 3,
+          &quot;CameraName&quot;: &quot;CamTV1_02&quot;
+        },
+        {
+          &quot;CameraNum&quot;: 4,
+          &quot;CameraName&quot;: &quot;CamTV1_03&quot;
+        },
+        {
+          &quot;CameraNum&quot;: 5,
+          &quot;CameraName&quot;: &quot;CamTV1_04&quot;
+        },
+        {
+          &quot;CameraNum&quot;: 6,
+          &quot;CameraName&quot;: &quot;CamTV1_05&quot;
+        },
+        {
+          &quot;CameraNum&quot;: 7,
+          &quot;CameraName&quot;: &quot;CamTV1_06&quot;
+        },
+        {
+          &quot;CameraNum&quot;: 8,
+          &quot;CameraName&quot;: &quot;CamTV1_07&quot;
+        },
+        {
+          &quot;CameraNum&quot;: 9,
+          &quot;CameraName&quot;: &quot;CamTV1_08&quot;
+        },
+        {
+          &quot;CameraNum&quot;: 10,
+          &quot;CameraName&quot;: &quot;CamTV1_09&quot;
+        },
+        {
+          &quot;CameraNum&quot;: 11,
+          &quot;CameraName&quot;: &quot;CamTV1_10&quot;
+        },
+        {
+          &quot;CameraNum&quot;: 12,
+          &quot;CameraName&quot;: &quot;CamTV1_11&quot;
+        }
+      ]
+    },
+    {
+      &quot;GroupNum&quot;: 12,
+      &quot;GroupName&quot;: &quot;TV2&quot;,
+      &quot;Cameras&quot;: [
+        {
+          &quot;CameraNum&quot;: 1,
+          &quot;CameraName&quot;: &quot;CamTV2_00&quot;
+        },
+        {
+          &quot;CameraNum&quot;: 2,
+          &quot;CameraName&quot;: &quot;CamTV2_01&quot;
+        },
+        {
+          &quot;CameraNum&quot;: 3,
+          &quot;CameraName&quot;: &quot;CamTV2_02&quot;
+        },
+        {
+          &quot;CameraNum&quot;: 4,
+          &quot;CameraName&quot;: &quot;CamTV2_03&quot;
+        },
+        {
+          &quot;CameraNum&quot;: 5,
+          &quot;CameraName&quot;: &quot;CamTV2_04&quot;
+        },
+        {
+          &quot;CameraNum&quot;: 6,
+          &quot;CameraName&quot;: &quot;CamTV2_05&quot;
+        },
+        {
+          &quot;CameraNum&quot;: 7,
+          &quot;CameraName&quot;: &quot;CamTV2_06&quot;
+        },
+        {
+          &quot;CameraNum&quot;: 8,
+          &quot;CameraName&quot;: &quot;CamTV2_07&quot;
+        },
+        {
+          &quot;CameraNum&quot;: 9,
+          &quot;CameraName&quot;: &quot;CamTV2_08&quot;
+        },
+        {
+          &quot;CameraNum&quot;: 10,
+          &quot;CameraName&quot;: &quot;CamTV2_09&quot;
+        },
+        {
+          &quot;CameraNum&quot;: 11,
+          &quot;CameraName&quot;: &quot;CamTV2_10&quot;
+        },
+        {
+          &quot;CameraNum&quot;: 12,
+          &quot;CameraName&quot;: &quot;CamTV2_11&quot;
+        },
+        {
+          &quot;CameraNum&quot;: 13,
+          &quot;CameraName&quot;: &quot;CamTV2_12&quot;
+        }
+      ]
+    },
+    {
+      &quot;GroupNum&quot;: 13,
+      &quot;GroupName&quot;: &quot;TV3&quot;,
+      &quot;Cameras&quot;: [
+        {
+          &quot;CameraNum&quot;: 1,
+          &quot;CameraName&quot;: &quot;CamTV3_00&quot;
+        },
+        {
+          &quot;CameraNum&quot;: 2,
+          &quot;CameraName&quot;: &quot;CamTV3_01&quot;
+        },
+        {
+          &quot;CameraNum&quot;: 3,
+          &quot;CameraName&quot;: &quot;CamTV3_03&quot;
+        },
+        {
+          &quot;CameraNum&quot;: 4,
+          &quot;CameraName&quot;: &quot;CamTV3_02&quot;
+        },
+        {
+          &quot;CameraNum&quot;: 5,
+          &quot;CameraName&quot;: &quot;CamTV3_04&quot;
+        },
+        {
+          &quot;CameraNum&quot;: 6,
+          &quot;CameraName&quot;: &quot;CamTV3_05&quot;
+        },
+        {
+          &quot;CameraNum&quot;: 7,
+          &quot;CameraName&quot;: &quot;CamTV3_06&quot;
+        },
+        {
+          &quot;CameraNum&quot;: 8,
+          &quot;CameraName&quot;: &quot;CamTV3_07&quot;
+        },
+        {
+          &quot;CameraNum&quot;: 9,
+          &quot;CameraName&quot;: &quot;CamTV3_08&quot;
+        },
+        {
+          &quot;CameraNum&quot;: 10,
+          &quot;CameraName&quot;: &quot;CamTV3_09&quot;
+        }
+      ]
+    },
+    {
+      &quot;GroupNum&quot;: 14,
+      &quot;GroupName&quot;: &quot;Pit Lane&quot;,
+      &quot;Cameras&quot;: [
+        {
+          &quot;CameraNum&quot;: 1,
+          &quot;CameraName&quot;: &quot;CamPit Lane&quot;
+        }
+      ]
+    },
+    {
+      &quot;GroupNum&quot;: 15,
+      &quot;GroupName&quot;: &quot;Pit Lane 2&quot;,
+      &quot;Cameras&quot;: [
+        {
+          &quot;CameraNum&quot;: 1,
+          &quot;CameraName&quot;: &quot;CamPit Lane 2&quot;
+        }
+      ]
+    },
+    {
+      &quot;GroupNum&quot;: 16,
+      &quot;GroupName&quot;: &quot;Blimp&quot;,
+      &quot;Cameras&quot;: [
+        {
+          &quot;CameraNum&quot;: 1,
+          &quot;CameraName&quot;: &quot;CamBlimp&quot;
+        }
+      ]
+    },
+    {
+      &quot;GroupNum&quot;: 17,
+      &quot;GroupName&quot;: &quot;Chopper&quot;,
+      &quot;Cameras&quot;: [
+        {
+          &quot;CameraNum&quot;: 1,
+          &quot;CameraName&quot;: &quot;CamChopper&quot;
+        }
+      ]
+    },
+    {
+      &quot;GroupNum&quot;: 18,
+      &quot;GroupName&quot;: &quot;Chase&quot;,
+      &quot;Cameras&quot;: [
+        {
+          &quot;CameraNum&quot;: 1,
+          &quot;CameraName&quot;: &quot;CamChase&quot;
+        }
+      ]
+    },
+    {
+      &quot;GroupNum&quot;: 19,
+      &quot;GroupName&quot;: &quot;Far Chase&quot;,
+      &quot;Cameras&quot;: [
+        {
+          &quot;CameraNum&quot;: 1,
+          &quot;CameraName&quot;: &quot;CamFar Chase&quot;
+        }
+      ]
+    },
+    {
+      &quot;GroupNum&quot;: 20,
+      &quot;GroupName&quot;: &quot;Rear Chase&quot;,
+      &quot;Cameras&quot;: [
+        {
+          &quot;CameraNum&quot;: 1,
+          &quot;CameraName&quot;: &quot;CamRear Chase&quot;
+        }
+      ]
+    }
+  ]
+}</pre></details><details><summary>RadioInfo</summary><pre>{
+  &quot;SelectedRadioNum&quot;: 0,
+  &quot;Radios&quot;: [
+    {
+      &quot;RadioNum&quot;: 0,
+      &quot;HopCount&quot;: 2,
+      &quot;NumFrequencies&quot;: 6,
+      &quot;TunedToFrequencyNum&quot;: 0,
+      &quot;ScanningIsOn&quot;: 1,
+      &quot;Frequencies&quot;: [
+        {
+          &quot;FrequencyNum&quot;: 0,
+          &quot;FrequencyName&quot;: &quot;@ALLTEAMS&quot;,
+          &quot;Priority&quot;: 12,
+          &quot;CarIdx&quot;: -1,
+          &quot;EntryIdx&quot;: -1,
+          &quot;ClubID&quot;: 0,
+          &quot;CanScan&quot;: 1,
+          &quot;CanSquawk&quot;: 1,
+          &quot;Muted&quot;: 0,
+          &quot;IsMutable&quot;: 1,
+          &quot;IsDeletable&quot;: 0
+        },
+        {
+          &quot;FrequencyNum&quot;: 1,
+          &quot;FrequencyName&quot;: &quot;@DRIVERS&quot;,
+          &quot;Priority&quot;: 15,
+          &quot;CarIdx&quot;: -1,
+          &quot;EntryIdx&quot;: -1,
+          &quot;ClubID&quot;: 0,
+          &quot;CanScan&quot;: 1,
+          &quot;CanSquawk&quot;: 1,
+          &quot;Muted&quot;: 0,
+          &quot;IsMutable&quot;: 1,
+          &quot;IsDeletable&quot;: 0
+        },
+        {
+          &quot;FrequencyNum&quot;: 2,
+          &quot;FrequencyName&quot;: &quot;@TEAM&quot;,
+          &quot;Priority&quot;: 60,
+          &quot;CarIdx&quot;: 0,
+          &quot;EntryIdx&quot;: -1,
+          &quot;ClubID&quot;: 0,
+          &quot;CanScan&quot;: 1,
+          &quot;CanSquawk&quot;: 1,
+          &quot;Muted&quot;: 0,
+          &quot;IsMutable&quot;: 0,
+          &quot;IsDeletable&quot;: 0
+        },
+        {
+          &quot;FrequencyNum&quot;: 3,
+          &quot;FrequencyName&quot;: &quot;@ADMIN&quot;,
+          &quot;Priority&quot;: 90,
+          &quot;CarIdx&quot;: -1,
+          &quot;EntryIdx&quot;: -1,
+          &quot;ClubID&quot;: 0,
+          &quot;CanScan&quot;: 1,
+          &quot;CanSquawk&quot;: 1,
+          &quot;Muted&quot;: 0,
+          &quot;IsMutable&quot;: 0,
+          &quot;IsDeletable&quot;: 0
+        },
+        {
+          &quot;FrequencyNum&quot;: 4,
+          &quot;FrequencyName&quot;: &quot;@RACECONTROL&quot;,
+          &quot;Priority&quot;: 80,
+          &quot;CarIdx&quot;: -1,
+          &quot;EntryIdx&quot;: -1,
+          &quot;ClubID&quot;: 0,
+          &quot;CanScan&quot;: 1,
+          &quot;CanSquawk&quot;: 1,
+          &quot;Muted&quot;: 0,
+          &quot;IsMutable&quot;: 0,
+          &quot;IsDeletable&quot;: 0
+        },
+        {
+          &quot;FrequencyNum&quot;: 5,
+          &quot;FrequencyName&quot;: &quot;@PRIVATE&quot;,
+          &quot;Priority&quot;: 70,
+          &quot;CarIdx&quot;: -1,
+          &quot;EntryIdx&quot;: 0,
+          &quot;ClubID&quot;: 0,
+          &quot;CanScan&quot;: 1,
+          &quot;CanSquawk&quot;: 1,
+          &quot;Muted&quot;: 0,
+          &quot;IsMutable&quot;: 0,
+          &quot;IsDeletable&quot;: 0
+        }
+      ]
+    }
+  ]
+}</pre></details><details><summary>DriverInfo</summary><pre>{
+  &quot;DriverCarIdx&quot;: 0,
+  &quot;DriverUserID&quot;: 900937,
+  &quot;PaceCarIdx&quot;: -1,
+  &quot;DriverIsAdmin&quot;: 1,
+  &quot;DriverHeadPosX&quot;: 0.312,
+  &quot;DriverHeadPosY&quot;: 0.192,
+  &quot;DriverHeadPosZ&quot;: 0.434,
+  &quot;DriverCarIsElectric&quot;: 0,
+  &quot;DriverCarIdleRPM&quot;: 2400,
+  &quot;DriverCarRedLine&quot;: 8000,
+  &quot;DriverCarEngCylinderCount&quot;: 8,
+  &quot;DriverCarFuelKgPerLtr&quot;: 0.75,
+  &quot;DriverCarFuelMaxLtr&quot;: 75,
+  &quot;DriverCarMaxFuelPct&quot;: 1,
+  &quot;DriverCarGearNumForward&quot;: 6,
+  &quot;DriverCarGearNeutral&quot;: 1,
+  &quot;DriverCarGearReverse&quot;: 1,
+  &quot;DriverGearboxType&quot;: &quot;Sequential&quot;,
+  &quot;DriverGearboxControlType&quot;: &quot;Sequential&quot;,
+  &quot;DriverCarShiftAid&quot;: &quot;Antistall_Clutch_Throttle&quot;,
+  &quot;DriverCarSLFirstRPM&quot;: 6850,
+  &quot;DriverCarSLShiftRPM&quot;: 7850,
+  &quot;DriverCarSLLastRPM&quot;: 7850,
+  &quot;DriverCarSLBlinkRPM&quot;: 7850,
+  &quot;DriverCarVersion&quot;: &quot;2026.12.03.02&quot;,
+  &quot;DriverPitTrkPct&quot;: 0.04174,
+  &quot;DriverCarEstLapTime&quot;: 94.6589,
+  &quot;DriverSetupName&quot;: &quot;daytona.sto&quot;,
+  &quot;DriverSetupIsModified&quot;: 0,
+  &quot;DriverSetupLoadTypeName&quot;: &quot;user&quot;,
+  &quot;DriverSetupPassedTech&quot;: 1,
+  &quot;DriverIncidentCount&quot;: 0,
+  &quot;DriverBrakeCurvingFactor&quot;: 0.001,
+  &quot;DriverTires&quot;: [
+    {
+      &quot;TireIndex&quot;: 0,
+      &quot;TireCompoundType&quot;: &quot;Hard&quot;
+    },
+    {
+      &quot;TireIndex&quot;: 1,
+      &quot;TireCompoundType&quot;: &quot;Wet&quot;
+    }
+  ],
+  &quot;Drivers&quot;: [
+    {
+      &quot;CarIdx&quot;: 0,
+      &quot;UserName&quot;: &quot;\&quot;Emilio Spatola\&quot;&quot;,
+      &quot;AbbrevName&quot;: &quot;\&quot;Spatola\&quot;&quot;,
+      &quot;Initials&quot;: &quot;\&quot;\&quot;&quot;,
+      &quot;UserID&quot;: 900937,
+      &quot;TeamID&quot;: 0,
+      &quot;TeamName&quot;: &quot;\&quot;Emilio Spatola\&quot;&quot;,
+      &quot;CarNumber&quot;: &quot;64&quot;,
+      &quot;CarNumberRaw&quot;: 64,
+      &quot;CarPath&quot;: &quot;dallarap217&quot;,
+      &quot;CarClassID&quot;: 0,
+      &quot;CarID&quot;: 128,
+      &quot;CarIsPaceCar&quot;: 0,
+      &quot;CarIsAI&quot;: 0,
+      &quot;CarIsElectric&quot;: 0,
+      &quot;CarScreenName&quot;: &quot;Dallara P217 LMP2&quot;,
+      &quot;CarScreenNameShort&quot;: &quot;Dallara P217 LMP2&quot;,
+      &quot;CarCfg&quot;: -1,
+      &quot;CarCfgName&quot;: &quot;&quot;,
+      &quot;CarCfgCustomPaintExt&quot;: &quot;&quot;,
+      &quot;CarClassShortName&quot;: &quot;&quot;,
+      &quot;CarClassRelSpeed&quot;: 0,
+      &quot;CarClassLicenseLevel&quot;: 0,
+      &quot;CarClassMaxFuelPct&quot;: &quot;1.000 %&quot;,
+      &quot;CarClassWeightPenalty&quot;: &quot;0.000 kg&quot;,
+      &quot;CarClassPowerAdjust&quot;: &quot;0.000 %&quot;,
+      &quot;CarClassDryTireSetLimit&quot;: &quot;0 %&quot;,
+      &quot;CarClassColor&quot;: 16777215,
+      &quot;CarClassEstLapTime&quot;: 94.6589,
+      &quot;IRating&quot;: 1,
+      &quot;LicLevel&quot;: 1,
+      &quot;LicSubLevel&quot;: 1,
+      &quot;LicString&quot;: &quot;R 0.01&quot;,
+      &quot;LicColor&quot;: &quot;0xundefined&quot;,
+      &quot;IsSpectator&quot;: 0,
+      &quot;CarDesignStr&quot;: &quot;12,00FF10,FFFFFF,DBFF00&quot;,
+      &quot;HelmetDesignStr&quot;: &quot;23,32f500,001da5,ffd800&quot;,
+      &quot;SuitDesignStr&quot;: &quot;28,010101,000000,de0000&quot;,
+      &quot;BodyType&quot;: 0,
+      &quot;FaceType&quot;: 0,
+      &quot;HelmetType&quot;: 0,
+      &quot;CarNumberDesignStr&quot;: &quot;0,0,FFFFFF,777777,000000&quot;,
+      &quot;CarSponsor_1&quot;: 0,
+      &quot;CarSponsor_2&quot;: 0,
+      &quot;CurDriverIncidentCount&quot;: 0,
+      &quot;TeamIncidentCount&quot;: 0
+    }
+  ]
+}</pre></details><details><summary>SplitTimeInfo</summary><pre>{
+  &quot;Sectors&quot;: [
+    {
+      &quot;SectorNum&quot;: 0,
+      &quot;SectorStartPct&quot;: 0
+    },
+    {
+      &quot;SectorNum&quot;: 1,
+      &quot;SectorStartPct&quot;: 0.137196
+    },
+    {
+      &quot;SectorNum&quot;: 2,
+      &quot;SectorStartPct&quot;: 0.273519
+    },
+    {
+      &quot;SectorNum&quot;: 3,
+      &quot;SectorStartPct&quot;: 0.353413
+    },
+    {
+      &quot;SectorNum&quot;: 4,
+      &quot;SectorStartPct&quot;: 0.630555
+    }
+  ]
+}</pre></details><details><summary>CarSetupInfo</summary><pre>null</pre></details></section>
+</body>
+</html>

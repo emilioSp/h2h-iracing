@@ -67,6 +67,37 @@ describe('repository availability through broadcasting', () => {
     });
   });
 
+  it('given a Dallara P217 without an ABS setting when car telemetry is broadcast then the stream publishes null ABS and the available controls', async () => {
+    vi.useFakeTimers();
+    irsdkRepository.loadTelemetryFixture(
+      'tests/fixtures/telemetry-mock/car-telemetry/p217-no-abs-setting.json',
+    );
+
+    const get = IRSDKMock.prototype.get;
+    vi.spyOn(IRSDKMock.prototype, 'get').mockImplementation(function (this: IRSDKMock, key) {
+      if (key === VARS.DC_ABS) throw new Error(`Key ${key} not found in var headers`);
+
+      return get.call(this, key);
+    });
+
+    const client = { write: vi.fn<SSEClient['write']>(), close: vi.fn<SSEClient['close']>() };
+    broadcaster.addClient({ event: dashboardType.CAR, client });
+
+    await vi.advanceTimersByTimeAsync(100);
+
+    expect(client.write).toHaveBeenCalledExactlyOnceWith(
+      JSON.stringify({
+        data: {
+          abs: null,
+          tc: 3,
+          isAbsActive: false,
+          brakeBias: 56,
+          isPitSpeedLimiterActive: false,
+        },
+      }),
+    );
+  });
+
   it('given a connected SDK without a player and with stale weather when all dashboards are subscribed then every stream closes without publishing any payload', async () => {
     vi.useFakeTimers();
     irsdkRepository.loadTelemetryFixture(

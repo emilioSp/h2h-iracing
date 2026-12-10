@@ -175,7 +175,8 @@ Current track weather conditions.
 
 ### `GET /sse/car`
 
-Key car telemetry data.
+Key car telemetry data. Each field is `null` when iRacing does not expose that channel. The overlay displays `N/A` for unavailable settings. The ABS intervention signal
+is independent of the ABS setting.
 
 ```json
 {
@@ -276,7 +277,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-The command builds all six dashboards and starts one backend in development mock mode with the existing dump file.
+The command builds all six dashboards and uses the multiclass and Dallara P217 dumps to test the overlays without a running simulator.
 
 ## Documentation
 

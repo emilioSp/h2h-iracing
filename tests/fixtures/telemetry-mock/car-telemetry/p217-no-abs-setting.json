@@ -1,0 +1,9 @@
+{
+  "variables": {
+    "PlayerCarIdx": [0],
+    "dcTractionControl": [3],
+    "BrakeABSactive": [false],
+    "dcBrakeBias": [56],
+    "dcPitSpeedLimiterToggle": [false]
+  }
+}

@@ -6,6 +6,13 @@ import { logLevel } from '#common/constants/log-level.ts';
 
 const baseURL = 'http://127.0.0.1:4173';
 
+const overlayServerEnv = {
+  NODE_ENV: 'development',
+  DATA_MODE: dataMode.MOCK,
+  POLL_INTERVAL_MS: '100',
+  LOG_LEVEL: logLevel.INFO,
+};
+
 export default defineConfig({
   testDir: './tests/e2e',
   workers: 1,
@@ -31,12 +38,20 @@ export default defineConfig({
       reuseExistingServer: false,
       gracefulShutdown: { signal: 'SIGTERM', timeout: 5_000 },
       env: {
-        NODE_ENV: 'development',
-        DATA_MODE: dataMode.MOCK,
+        ...overlayServerEnv,
         DUMP_FILE_PATH: 'fixture/shared-memory_multiclass.bin',
-        POLL_INTERVAL_MS: '100',
         PORT: '4173',
-        LOG_LEVEL: logLevel.INFO,
+      },
+    },
+    {
+      command: 'node src/server/server.ts',
+      url: 'http://127.0.0.1:4175/car',
+      reuseExistingServer: false,
+      gracefulShutdown: { signal: 'SIGTERM', timeout: 5_000 },
+      env: {
+        ...overlayServerEnv,
+        DUMP_FILE_PATH: 'fixture/shared-memory_p217.bin',
+        PORT: '4175',
       },
     },
     {
