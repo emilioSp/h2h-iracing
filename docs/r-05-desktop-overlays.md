@@ -2,7 +2,7 @@
 
 The desktop app targets Windows 11 x64. macOS is for development with local Node and telemetry dumps, not for distribution.
 [MVP specification](../.specs/20261210-151116-r-05-desktop-app-code-layout/spec.md) ·
-[Single-stream server specification](../.specs/20261211-171642-replace-dashboard-routes-with-one-sse-endpoint/spec.md) ·
+[SSE architecture decision](adr/0005-multiplex-dashboard-updates-over-sse.md) ·
 [Selected manager prototype](../.specs/20261210-151116-r-05-desktop-app-code-layout/prototypes/index.html#sheet).
 
 ## Driver workflow
