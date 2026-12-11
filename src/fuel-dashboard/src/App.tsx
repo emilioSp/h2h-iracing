@@ -1,8 +1,8 @@
 // Renders the fuel overlay when its dashboard page is open.
 import { Activity, Clock, Fuel, Gauge, RotateCw } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { useEffect, useState } from 'react';
 
+import { useDashboardData } from '#common/useDashboardData.ts';
 import { WelcomePage800x480 } from '#common/WelcomePage800x480.tsx';
 import type { FuelRefill } from '#schema/fuel.schema.ts';
 
@@ -140,37 +140,9 @@ const RefillCell = ({ label, sublabel, value, color }: RefillCellProps) => (
 );
 
 export const App = () => {
-  const [fuel, setFuel] = useState<FuelRefill | null>(null);
+  const { data: fuel, showWelcome } = useDashboardData<FuelRefill>('fuel');
 
-  useEffect(() => {
-    let es: EventSource;
-    let retryTimeout: ReturnType<typeof setTimeout>;
-
-    const connect = () => {
-      es = new EventSource('/sse/fuel');
-      es.onmessage = (e) => {
-        // JUSTIFICATION: This local SSE endpoint sends the server's FuelRefill payload wrapped in { data }.
-        const parsed = JSON.parse(e.data) as { data: FuelRefill };
-        setFuel(parsed.data);
-      };
-
-      es.onerror = () => {
-        es.close();
-        setFuel(null);
-        clearTimeout(retryTimeout);
-        retryTimeout = setTimeout(connect, 10_000);
-      };
-    };
-
-    connect();
-
-    return () => {
-      clearTimeout(retryTimeout);
-      es?.close();
-    };
-  }, []);
-
-  if (!fuel) return <WelcomePage800x480 subtitle="Fuel Calculator" />;
+  if (!fuel) return showWelcome ? <WelcomePage800x480 subtitle="Fuel Calculator" /> : null;
 
   return (
     <div className="grid grid-rows-[140px_1fr_1fr] h-full bg-bg text-white font-mono">

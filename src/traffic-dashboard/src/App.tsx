@@ -1,7 +1,7 @@
 // Renders the traffic overlay when its dashboard page is open.
-import { useEffect, useState } from 'react';
 
 import { TRAFFIC_WINDOW_SECONDS } from '#common/constants/traffic.ts';
+import { useDashboardData } from '#common/useDashboardData.ts';
 import { WelcomePage500x200 } from '#common/WelcomePage500x200.tsx';
 import type { Traffic, TrafficCar } from '#schema/traffic.schema.ts';
 import { licenseColor } from '#traffic-dashboard/utils/license-color.ts';
@@ -52,39 +52,9 @@ const Row = ({ car, zIndex }: RowProps) => (
 );
 
 export const App = () => {
-  const [traffic, setTraffic] = useState<Traffic | null>(null);
+  const { data: traffic, showWelcome } = useDashboardData<Traffic>('traffic');
 
-  useEffect(() => {
-    let es: EventSource;
-    let retryTimeout: ReturnType<typeof setTimeout>;
-
-    const connect = () => {
-      es = new EventSource('/sse/traffic');
-      es.onmessage = (e) => {
-        // JUSTIFICATION: This local SSE endpoint sends the server's Traffic payload wrapped in { data }.
-        const parsed = JSON.parse(e.data) as { data: Traffic };
-        setTraffic(parsed.data);
-      };
-
-      es.onerror = (error) => {
-        console.log('error', error);
-        console.log('Connection lost, retrying in 10 seconds...');
-        es.close();
-        setTraffic(null);
-        clearTimeout(retryTimeout);
-        retryTimeout = setTimeout(connect, 10_000);
-      };
-    };
-
-    connect();
-
-    return () => {
-      clearTimeout(retryTimeout);
-      es?.close();
-    };
-  }, []);
-
-  if (!traffic) return <WelcomePage500x200 subtitle="Traffic" />;
+  if (!traffic) return showWelcome ? <WelcomePage500x200 subtitle="Traffic" /> : null;
 
   if (traffic.cars.length === 0) return null;
 

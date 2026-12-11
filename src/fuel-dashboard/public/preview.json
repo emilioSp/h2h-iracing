@@ -1,0 +1,14 @@
+{
+  "data": {
+    "fuelRefillNoMarginLap": null,
+    "fuelRefillForHalfMarginLap": null,
+    "fuelRefillFor1MarginLap": null,
+    "estimatedTimeRemaining": null,
+    "lapsRemaining": null,
+    "medianFuelPerLap": null,
+    "fuelLevel": 42.5,
+    "fuelLastLap": null,
+    "lastLapNumber": 0,
+    "timeRemaining": 453.23333282463005
+  }
+}

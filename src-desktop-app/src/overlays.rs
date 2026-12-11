@@ -1,12 +1,15 @@
-// Opens, locks and positions only the native windows for the existing dashboards.
-use crate::layout::{Layout, Overlay, Placement, Position, Scale};
+// Opens hidden dashboard windows and switches their content without losing their geometry.
+use crate::layout::{Overlay, Placement, Position, Scale};
 use tauri::{AppHandle, LogicalSize, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 
-fn open(app: &AppHandle, port: u16, overlay: Overlay, placement: Placement) -> tauri::Result<()> {
-    let url = format!("http://127.0.0.1:{port}/{}", overlay.page_path())
-        .parse::<tauri::Url>()
-        .expect("valid loopback dashboard URL");
-    let dashboard_url = url.clone();
+fn open(
+    app: &AppHandle,
+    overlay: Overlay,
+    placement: Placement,
+    url: tauri::Url,
+) -> tauri::Result<WebviewWindow> {
+    let mut dashboard_url = url.clone();
+    dashboard_url.set_query(None);
     let (width, height) = overlay.scaled_size(placement.scale);
     let transparent = matches!(overlay, Overlay::Spotter | Overlay::Traffic);
     let mut builder = WebviewWindowBuilder::new(app, overlay.label(), WebviewUrl::External(url))
@@ -22,59 +25,60 @@ fn open(app: &AppHandle, port: u16, overlay: Overlay, placement: Placement) -> t
         .focused(false)
         .accept_first_mouse(true)
         .visible(false)
-        .on_navigation(move |url| url == &dashboard_url);
+        .on_navigation(move |url| {
+            let mut page = url.clone();
+            page.set_query(None);
+            page == dashboard_url
+        });
     if let Some(Position { x, y }) = placement.position {
         builder = builder.position(f64::from(x), f64::from(y));
     }
 
     let window = builder.build()?;
-    let show = || {
-        window.set_zoom(placement.scale.factor())?;
-        lock(&window)?;
-        window.show()
-    };
-    if let Err(error) = show() {
-        let _ = window.destroy();
-        return Err(error);
-    }
-    Ok(())
+    window.set_zoom(placement.scale.factor())?;
+    Ok(window)
 }
 
-pub(crate) fn display(app: &AppHandle, port: Option<u16>, layout: Layout) -> tauri::Result<()> {
-    let Some(port) = port else { return Ok(()) };
-    for overlay in Overlay::ALL {
-        let placement = layout.placement(overlay);
-        match (app.get_webview_window(overlay.label()), placement.enabled) {
-            (Some(window), true) => lock(&window)?,
-            (Some(window), false) => window.destroy()?,
-            (None, true) => open(app, port, overlay, *placement)?,
-            (None, false) => {}
-        }
+pub(crate) fn display(
+    app: &AppHandle,
+    port: u16,
+    overlay: Overlay,
+    placement: Placement,
+    editing: bool,
+) -> tauri::Result<()> {
+    let window = app.get_webview_window(overlay.label());
+    if !placement.enabled {
+        return match window {
+            Some(window) => window.destroy(),
+            None => Ok(()),
+        };
     }
-    Ok(())
+
+    let mut url = format!("http://127.0.0.1:{port}/{}", overlay.page_path())
+        .parse::<tauri::Url>()
+        .expect("valid loopback dashboard URL");
+    if editing {
+        url.query_pairs_mut().append_pair("mock", "1");
+    }
+
+    let window = if let Some(window) = window {
+        if window.url()? == url {
+            return Ok(());
+        }
+        window.hide()?;
+        window.navigate(url)?;
+        window
+    } else {
+        open(app, overlay, placement, url)?
+    };
+    window.set_focusable(editing)?;
+    window.set_ignore_cursor_events(!editing)
 }
 
 pub(crate) fn resize(window: &WebviewWindow, overlay: Overlay, scale: Scale) -> tauri::Result<()> {
     let (width, height) = overlay.scaled_size(scale);
     window.set_size(LogicalSize::new(width, height))?;
     window.set_zoom(scale.factor())
-}
-
-fn lock(window: &WebviewWindow) -> tauri::Result<()> {
-    window.set_ignore_cursor_events(true)?;
-    window.set_focusable(false)?;
-    window.eval("document.documentElement?.removeAttribute('data-h2h-edit-layout')")
-}
-
-pub(crate) fn unlock_visible(app: &AppHandle) -> tauri::Result<()> {
-    for overlay in Overlay::ALL {
-        if let Some(window) = app.get_webview_window(overlay.label()) {
-            window.set_focusable(true)?;
-            window.set_ignore_cursor_events(false)?;
-            window.eval("document.documentElement?.setAttribute('data-h2h-edit-layout', '')")?;
-        }
-    }
-    Ok(())
 }
 
 pub(crate) fn positions(app: &AppHandle) -> tauri::Result<Vec<(Overlay, Position)>> {

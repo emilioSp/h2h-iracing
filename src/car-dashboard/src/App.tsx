@@ -1,7 +1,7 @@
 // Renders the car overlay when its dashboard page is open.
 import { Banana, Gauge, ShieldCog, Snail } from 'lucide-react';
-import { useEffect, useState } from 'react';
 
+import { useDashboardData } from '#common/useDashboardData.ts';
 import { WelcomePage800x480 } from '#common/WelcomePage800x480.tsx';
 import type { CarTelemetry } from '#schema/car-telemetry.schema.ts';
 
@@ -76,39 +76,9 @@ const MetricCell = ({
 );
 
 export const App = () => {
-  const [car, setCar] = useState<CarTelemetry | null>(null);
+  const { data: car, showWelcome } = useDashboardData<CarTelemetry>('car');
 
-  useEffect(() => {
-    let es: EventSource;
-    let retryTimeout: ReturnType<typeof setTimeout>;
-
-    const connect = () => {
-      es = new EventSource('/sse/car');
-      es.onmessage = (e) => {
-        // JUSTIFICATION: This local SSE endpoint sends the server's CarTelemetry payload wrapped in { data }.
-        const parsed = JSON.parse(e.data) as { data: CarTelemetry };
-        setCar(parsed.data);
-      };
-
-      es.onerror = (error) => {
-        console.log('error', error);
-        console.log('Connection lost, retrying in 10 seconds...');
-        es.close();
-        setCar(null);
-        clearTimeout(retryTimeout);
-        retryTimeout = setTimeout(connect, 10_000);
-      };
-    };
-
-    connect();
-
-    return () => {
-      clearTimeout(retryTimeout);
-      es?.close();
-    };
-  }, []);
-
-  if (!car) return <WelcomePage800x480 subtitle="Car Telemetry" />;
+  if (!car) return showWelcome ? <WelcomePage800x480 subtitle="Car Telemetry" /> : null;
 
   const pitLimiter = car.isPitSpeedLimiterActive;
 

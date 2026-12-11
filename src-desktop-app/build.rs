@@ -7,6 +7,7 @@ fn main() {
             "edit_layout",
             "preview_overlay_scale",
             "save_layout",
+            "set_overlay_visibility",
         ]),
     ))
     .expect("build Tauri app metadata");

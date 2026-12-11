@@ -1,0 +1,10 @@
+{
+  "data": {
+    "left": null,
+    "right": {
+      "overlapStartPct": 30,
+      "overlapEndPct": 85
+    },
+    "isThreeWide": false
+  }
+}
