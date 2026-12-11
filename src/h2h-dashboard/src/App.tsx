@@ -1,7 +1,6 @@
 // Renders the h2h overlay when its dashboard page is open.
 
 import { useDashboardData } from '#common/useDashboardData.ts';
-import { WelcomePage800x480 } from '#common/WelcomePage800x480.tsx';
 import { CarCard } from '#h2h-dashboard/CarCard.tsx';
 import { carVariant } from '#h2h-dashboard/constants/car-variant.ts';
 import type { Head2Head } from '#schema/head2head.schema.ts';
@@ -9,9 +8,9 @@ import type { Head2Head } from '#schema/head2head.schema.ts';
 import '#h2h-dashboard/styles.css';
 
 export const App = () => {
-  const { data: h2h, showWelcome } = useDashboardData<Head2Head>('h2h');
+  const { data: h2h } = useDashboardData<Head2Head>('h2h');
 
-  if (!h2h) return showWelcome ? <WelcomePage800x480 subtitle="Head to Head" /> : null;
+  if (!h2h) return null;
 
   return (
     <div className="grid grid-rows-[120px_240px_120px] h-full bg-bg text-white">

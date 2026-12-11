@@ -11,9 +11,4 @@ export default defineConfig({
     outDir: '../../dist/car-dashboard',
     emptyOutDir: true,
   },
-  server: {
-    proxy: {
-      '/sse/car': 'http://localhost:3000',
-    },
-  },
 });

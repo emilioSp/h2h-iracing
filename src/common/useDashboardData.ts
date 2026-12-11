@@ -40,5 +40,5 @@ export const useDashboardData = <T>(dashboard: DashboardType) => {
     void invoke<void>('set_overlay_visibility', { hasData }).catch(console.error);
   }, [desktop, hasData]);
 
-  return { data, preview, showWelcome: !desktop && !preview };
+  return { data, preview };
 };

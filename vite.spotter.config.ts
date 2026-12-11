@@ -11,9 +11,4 @@ export default defineConfig({
     outDir: '../../dist/spotter-dashboard',
     emptyOutDir: true,
   },
-  server: {
-    proxy: {
-      '/sse/spotter': 'http://localhost:3000',
-    },
-  },
 });

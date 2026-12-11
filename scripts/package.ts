@@ -12,13 +12,9 @@ import {
 } from 'node:fs';
 import { join, resolve } from 'node:path';
 
-import { Data, NtExecutable, NtExecutableResource, Resource } from 'resedit';
-
 const NODE_VERSION = '26.12.1';
 
 const PROJECT_ROOT = resolve(import.meta.dirname, '..');
-
-const SCRIPTS_DIR = join(PROJECT_ROOT, 'scripts');
 
 const NODE_MODULES = join(PROJECT_ROOT, 'node_modules');
 
@@ -35,8 +31,6 @@ const DESKTOP_EXE = 'h2h-iracing-app.exe';
 const CACHED_NODE = join(CACHE_DIR, 'node.exe');
 
 const CACHED_NODE_VERSION = join(CACHE_DIR, 'node.exe.version');
-
-const SIMHUB_DASHIE_DIR = join(PROJECT_ROOT, 'simhub_dashies');
 
 const VERSION = process.env.npm_package_version;
 
@@ -106,52 +100,6 @@ execSync('npm run traffic:build', {
   stdio: 'inherit',
 });
 
-console.log('Building launcher exe...');
-
-execSync(
-  `node_modules/.bin/pkg scripts/launcher.cjs --targets node24-win-x64 --output ${join(BUILD_DIR, 'h2h-iracing.exe')}`,
-  { cwd: PROJECT_ROOT, stdio: 'inherit' },
-);
-
-const icoPath = join(SCRIPTS_DIR, 'h2h.ico');
-
-if (existsSync(icoPath)) {
-  console.log('Embedding icon and version info...');
-  const exePath = join(BUILD_DIR, 'h2h-iracing.exe');
-  const exe = NtExecutable.from(readFileSync(exePath), { ignoreCert: true });
-  const res = NtExecutableResource.from(exe);
-
-  // Parse the .ico file into individual icon images, then replace icon group ID 1 in the PE resource table with them
-  const iconFile = Data.IconFile.from(readFileSync(icoPath));
-  Resource.IconGroupEntry.replaceIconsForResource(
-    res.entries,
-    1,
-    1033, // ID for en-US
-    iconFile.icons.map((i) => i.data),
-  );
-
-  const version = VERSION ?? '0.0.0';
-  const [major, minor, patch] = version.split('.').map(Number);
-  const versionInfos = Resource.VersionInfo.fromEntries(res.entries);
-  const vi = versionInfos.length > 0 ? versionInfos[0] : Resource.VersionInfo.createEmpty();
-  vi.setFileVersion(major, minor, patch, 0);
-  vi.setProductVersion(major, minor, patch, 0);
-  vi.setStringValues(
-    { lang: 1033, codepage: 1200 },
-    {
-      FileDescription: 'H2H iRacing Overlay',
-      ProductName: 'H2H iRacing',
-      FileVersion: version,
-      ProductVersion: version,
-    },
-  );
-  vi.outputToResourceEntries(res.entries);
-  res.outputResource(exe);
-  writeFileSync(exePath, Buffer.from(exe.generate()));
-} else {
-  console.log('Warning: scripts/h2h.ico not found — skipping icon embedding.');
-}
-
 console.log('Building desktop app exe...');
 
 execSync('npm run desktop:build:windows', {
@@ -168,16 +116,10 @@ console.log('Assembling distribution...');
 
 cpSync(CACHED_NODE, join(DIST_DIR, 'node.exe'));
 
-cpSync(join(BUILD_DIR, 'h2h-iracing.exe'), join(DIST_DIR, 'h2h-iracing.exe'));
-
 cpSync(
   join(DESKTOP_TARGET_DIR, 'x86_64-pc-windows-msvc', 'release', DESKTOP_EXE),
   join(DIST_DIR, DESKTOP_EXE),
 );
-
-for (const dashie of globSync('*.simhubdash', { cwd: SIMHUB_DASHIE_DIR })) {
-  cpSync(join(SIMHUB_DASHIE_DIR, dashie), join(DIST_DIR, dashie));
-}
 
 cpSync(join(PROJECT_ROOT, '.env'), join(DIST_DIR, '.env'));
 
@@ -240,7 +182,7 @@ console.log('\n=== Build complete ===');
 
 console.log(`Output: ${ZIP_FILE} (${sizeMB} MB)`);
 
-console.log(`Extract the ZIP and open ${DESKTOP_EXE}, or h2h-iracing.exe for SimHub/OBS.\n`);
+console.log(`Extract the ZIP and open ${DESKTOP_EXE}.\n`);
 
 cpSync(ZIP_FILE, join(PROJECT_ROOT, `h2h-iracing-${VERSION}.zip`));
 

@@ -11,9 +11,4 @@ export default defineConfig({
     outDir: '../../dist/h2h-dashboard',
     emptyOutDir: true,
   },
-  server: {
-    proxy: {
-      '/sse/h2h': 'http://localhost:3000',
-    },
-  },
 });

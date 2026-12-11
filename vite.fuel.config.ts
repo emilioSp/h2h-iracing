@@ -11,9 +11,4 @@ export default defineConfig({
     outDir: '../../dist/fuel-dashboard',
     emptyOutDir: true,
   },
-  server: {
-    proxy: {
-      '/sse/fuel': 'http://localhost:3000',
-    },
-  },
 });
