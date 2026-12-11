@@ -1,0 +1,47 @@
+{
+  "status": "done",
+  "summary": "Replaced the six dashboard SSE routes with one validated GET /sse endpoint. Each connection receives named events for its selected dashboards, with unchanged payloads and shared demand-driven polling. Removed browser tests that required the retired routes and kept offline preview coverage. npm run check passed (213 Vitest, 21 Playwright, and 5 Rust tests); git diff --check passed.",
+  "acceptanceCriteria": [
+    {
+      "id": "AC1",
+      "probe": "npm run check (Vitest: src/server/app.test.ts) opened real Hono responses on valid race telemetry and advanced one poll. Weather + Fuel emitted exactly weather and fuel, duplicate Car emitted exactly car, and H2H + Spotter + Traffic emitted exactly h2h, spotter, and traffic. All three returned HTTP 200 text/event-stream with JSON data envelopes. The preserved all-dashboard case in src/server/broadcaster.integration.test.ts also confirmed exact normal payloads for all six dashboards.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC2",
+      "probe": "npm run check (Vitest: src/server/app.test.ts) called /sse with no query, an empty ID, weather plus unknown, and uppercase FUEL. Each returned 400 JSON with a code and message; omission reported that a dashboard is required and the other three reported an invalid ID.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC3",
+      "probe": "npm run check (Vitest: src/server/app.test.ts) requested /sse/h2h, /sse/weather, /sse/car, /sse/fuel, /sse/spotter, and /sse/traffic separately with a usable race fixture. Each returned 404.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC4",
+      "probe": "npm run check (Vitest: src/server/app.test.ts) subscribed one Hono client to Weather + Fuel and another to Weather, then advanced one poll with spies calling the real dashboard computations. Weather and Fuel ran once each; H2H, Car, Spotter, and Traffic ran zero times. Both responses contained only their requested events.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC5",
+      "probe": "npm run check (Vitest: src/server/app.test.ts) read both updates on the sole Weather + Fuel response, canceled its response reader, and advanced three poll intervals. The telemetry refresh count stayed at one. src/server/broadcaster.test.ts also confirmed polling restarts on a new subscription. Inspected @hono/node-server/dist/index.mjs writeFromReadableStreamDefaultReader to confirm Node response close cancels the reader.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC6",
+      "probe": "npm run check (Vitest: src/server/app.test.ts) read initial updates on Weather + Fuel and Car responses, switched to the disconnected SDK fixture, and confirmed both streams ended at the next poll without more chunks. A separate Weather + Fuel response also ended without additional events when the connected SDK reported player index -1.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC7",
+      "probe": "npm run check (Vitest: src/server/app.test.ts) subscribed to Weather + Fuel, verified fuel samples of 50 L and 48 L, a 91-second median from 90 s and 92 s lap times, and a stored reference lap. Overrode only the SDK player index to -1 and advanced one poll. Verified zero fuel samples, no lap-time median, and no active or stored reference lap.",
+      "probeStatus": "passed"
+    }
+  ],
+  "notes": [
+    "The existing overlay pages and offline previews still load, but live telemetry in those pages is intentionally unavailable until the separate client migration."
+  ],
+  "escalations": [],
+  "version": "1.0.0",
+  "specId": "20261211-171642-replace-dashboard-routes-with-one-sse-endpoint"
+}

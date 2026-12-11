@@ -53,11 +53,14 @@ describe('addClient', () => {
     irsdkRepository.loadTelemetryFixture('tests/fixtures/telemetry-mock/connection/connected.json');
     vi.mocked(weatherService.computeWeather).mockResolvedValue(broadcastWeather);
     const client = createClient();
-    broadcaster.addClient({ event: dashboardType.WEATHER, client });
+    broadcaster.addClient({ dashboards: new Set([dashboardType.WEATHER]), client });
 
     await vi.advanceTimersByTimeAsync(100);
 
-    expect(client.write).toHaveBeenCalledWith(JSON.stringify({ data: broadcastWeather }));
+    expect(client.write).toHaveBeenCalledWith(
+      dashboardType.WEATHER,
+      JSON.stringify({ data: broadcastWeather }),
+    );
   });
 
   it('given connected iRacing when two weather clients connect then weather data is sent to both clients', async () => {
@@ -65,8 +68,8 @@ describe('addClient', () => {
     vi.mocked(weatherService.computeWeather).mockResolvedValue(broadcastWeather);
     const firstClient = createClient();
     const secondClient = createClient();
-    broadcaster.addClient({ event: dashboardType.WEATHER, client: firstClient });
-    broadcaster.addClient({ event: dashboardType.WEATHER, client: secondClient });
+    broadcaster.addClient({ dashboards: new Set([dashboardType.WEATHER]), client: firstClient });
+    broadcaster.addClient({ dashboards: new Set([dashboardType.WEATHER]), client: secondClient });
 
     await vi.advanceTimersByTimeAsync(100);
 
@@ -78,7 +81,7 @@ describe('addClient', () => {
     irsdkRepository.loadTelemetryFixture('tests/fixtures/telemetry-mock/connection/connected.json');
     vi.mocked(weatherService.computeWeather).mockResolvedValue(broadcastWeather);
     const client = createClient();
-    broadcaster.addClient({ event: dashboardType.WEATHER, client });
+    broadcaster.addClient({ dashboards: new Set([dashboardType.WEATHER]), client });
 
     await vi.advanceTimersByTimeAsync(100);
 
@@ -91,11 +94,11 @@ describe('addClient', () => {
     irsdkRepository.loadTelemetryFixture('tests/fixtures/telemetry-mock/connection/connected.json');
     vi.mocked(weatherService.computeWeather).mockResolvedValue(broadcastWeather);
     const firstClient = createClient();
-    broadcaster.addClient({ event: dashboardType.WEATHER, client: firstClient });
-    broadcaster.removeClient({ event: dashboardType.WEATHER, client: firstClient });
+    broadcaster.addClient({ dashboards: new Set([dashboardType.WEATHER]), client: firstClient });
+    broadcaster.removeClient(firstClient);
 
     const secondClient = createClient();
-    broadcaster.addClient({ event: dashboardType.WEATHER, client: secondClient });
+    broadcaster.addClient({ dashboards: new Set([dashboardType.WEATHER]), client: secondClient });
 
     await vi.advanceTimersByTimeAsync(100);
 
@@ -108,8 +111,8 @@ describe('removeClient', () => {
     irsdkRepository.loadTelemetryFixture('tests/fixtures/telemetry-mock/connection/connected.json');
     vi.mocked(weatherService.computeWeather).mockResolvedValue(broadcastWeather);
     const client = createClient();
-    broadcaster.addClient({ event: dashboardType.WEATHER, client });
-    broadcaster.removeClient({ event: dashboardType.WEATHER, client });
+    broadcaster.addClient({ dashboards: new Set([dashboardType.WEATHER]), client });
+    broadcaster.removeClient(client);
 
     await vi.advanceTimersByTimeAsync(100);
 
@@ -121,10 +124,13 @@ describe('removeClient', () => {
     vi.mocked(weatherService.computeWeather).mockResolvedValue(broadcastWeather);
     const removedClient = createClient();
     const remainingClient = createClient();
-    broadcaster.addClient({ event: dashboardType.WEATHER, client: removedClient });
-    broadcaster.addClient({ event: dashboardType.WEATHER, client: remainingClient });
+    broadcaster.addClient({ dashboards: new Set([dashboardType.WEATHER]), client: removedClient });
+    broadcaster.addClient({
+      dashboards: new Set([dashboardType.WEATHER]),
+      client: remainingClient,
+    });
 
-    broadcaster.removeClient({ event: dashboardType.WEATHER, client: removedClient });
+    broadcaster.removeClient(removedClient);
     await vi.advanceTimersByTimeAsync(100);
 
     expect(remainingClient.write).toHaveBeenCalledOnce();
@@ -139,7 +145,7 @@ describe('broadcast tick', () => {
     );
     vi.mocked(weatherService.computeWeather).mockResolvedValue(broadcastWeather);
     const client = createClient();
-    broadcaster.addClient({ event: dashboardType.WEATHER, client });
+    broadcaster.addClient({ dashboards: new Set([dashboardType.WEATHER]), client });
 
     await vi.advanceTimersByTimeAsync(200);
 
@@ -157,8 +163,8 @@ describe('broadcast tick', () => {
     };
 
     const healthyClient = createClient();
-    broadcaster.addClient({ event: dashboardType.WEATHER, client: failingClient });
-    broadcaster.addClient({ event: dashboardType.WEATHER, client: healthyClient });
+    broadcaster.addClient({ dashboards: new Set([dashboardType.WEATHER]), client: failingClient });
+    broadcaster.addClient({ dashboards: new Set([dashboardType.WEATHER]), client: healthyClient });
 
     await vi.advanceTimersByTimeAsync(200);
 
@@ -173,8 +179,8 @@ describe('broadcast tick', () => {
     vi.mocked(weatherService.computeWeather).mockResolvedValue(broadcastWeather);
     const weatherClient = createClient();
     const carClient = createClient();
-    broadcaster.addClient({ event: dashboardType.WEATHER, client: weatherClient });
-    broadcaster.addClient({ event: dashboardType.CAR, client: carClient });
+    broadcaster.addClient({ dashboards: new Set([dashboardType.WEATHER]), client: weatherClient });
+    broadcaster.addClient({ dashboards: new Set([dashboardType.CAR]), client: carClient });
 
     await vi.advanceTimersByTimeAsync(100);
 
@@ -187,8 +193,8 @@ describe('stopBroadcasting', () => {
   it('given registered clients when broadcasting stops then every client closes and in-memory state resets', () => {
     const weatherClient = createClient();
     const h2hClient = createClient();
-    broadcaster.addClient({ event: dashboardType.WEATHER, client: weatherClient });
-    broadcaster.addClient({ event: dashboardType.H2H, client: h2hClient });
+    broadcaster.addClient({ dashboards: new Set([dashboardType.WEATHER]), client: weatherClient });
+    broadcaster.addClient({ dashboards: new Set([dashboardType.H2H]), client: h2hClient });
 
     broadcaster.stopBroadcasting();
 

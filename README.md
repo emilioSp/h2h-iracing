@@ -4,7 +4,10 @@
 
 # h2h-iracing
 
-A collection of dashboards / overlays for iRacing, built with Node.js and TypeScript. Ready to be used within SimHub or OBS for live streaming.
+A collection of dashboards / overlays for iRacing, built with Node.js and TypeScript.
+
+The current source still serves the overlay pages, but they do not receive live telemetry until the client migrates to the new SSE endpoint. The SimHub and OBS
+instructions below apply to releases that still use the old endpoints.
 
 - Real-time head-to-head battle overlay for iRacing: Tracks your position relative to the cars immediately ahead and behind you, showing gaps, deltas, and driver info.
 - Weather overlay: Displays current track weather conditions and wind direction/speed relative to the car direction.
@@ -107,7 +110,7 @@ npm run desktop:dev
 Use a free `PORT`. The app starts its own server in mock mode and stops it when you close the manager. Enable Car Dashboard or H2H, choose **Edit Layout**, drag the
 overlays, then choose **Save Layout** to lock them and let clicks pass through. The layout is saved to `overlay-layout.json` beside the development executable. If you
 close the manager without saving, the previous positions are kept, but changes to which overlays are enabled are saved immediately. This launcher is for macOS
-development; it does not change the SimHub or OBS workflow.
+development. Edit Layout still uses bundled preview data while the live client migration is pending.
 
 ## Folder Structure
 
@@ -136,9 +139,19 @@ src-desktop-app/      # Native macOS development launcher
 
 ## API
 
-All endpoints use Server-Sent Events (SSE) and push updates at every poll interval.
+### `GET /sse`
 
-### `GET /sse/h2h`
+Repeat the lowercase `dashboard` query parameter to select multiple dashboards:
+
+```bash
+curl -N 'http://127.0.0.1:3000/sse?dashboard=weather&dashboard=fuel'
+```
+
+Each poll sends a separate named Server-Sent Event for each distinct requested dashboard. The event name is the ID and its JSON payload uses the `{ "data": ... }`
+envelope shown below. Event order is not guaranteed. Missing or invalid selections return HTTP 400 with a JSON `error` object containing `code` and `message`. The stream
+ends if iRacing disconnects or there is no valid player car. The old `/sse/<dashboard>` routes are no longer available.
+
+#### `h2h` event
 
 Head-to-head state relative to the cars immediately ahead and behind.
 
@@ -165,7 +178,7 @@ Head-to-head state relative to the cars immediately ahead and behind.
 
 `ahead` and `behind` are `null` when there is no car in that position. `gapAhead` and `gapBehind` are `null` accordingly. The `unit` field can be `"seconds"` or `"laps"`.
 
-### `GET /sse/weather`
+#### `weather` event
 
 Current track weather conditions.
 
@@ -189,7 +202,7 @@ Current track weather conditions.
 }
 ```
 
-### `GET /sse/car`
+#### `car` event
 
 Key car telemetry data. Each field is `null` when iRacing does not expose that channel. The overlay displays `N/A` for unavailable settings. The ABS intervention signal
 is independent of the ABS setting.
@@ -206,7 +219,7 @@ is independent of the ABS setting.
 }
 ```
 
-### `GET /sse/fuel`
+#### `fuel` event
 
 Fuel consumption and pit stop refill amounts.
 
@@ -230,7 +243,7 @@ Fuel consumption and pit stop refill amounts.
 All `fuelRefill*` fields are `null` in practice/qualifying sessions or before enough laps have been completed to compute a median. `lapsRemaining` is fractional — it
 represents the exact lap-distance still to cover.
 
-### `GET /sse/spotter`
+#### `spotter` event
 
 Cars alongside, and how much they overlap your car.
 
@@ -249,7 +262,7 @@ nose. `isThreeWide` is `true` when iRacing reports cars on both sides, two cars 
 not identify the car indexes. The overlay fills both bars full height and blinks red/yellow instead. The overlay shows the welcome page until a session starts, then
 renders nothing while both sides are `null` and `isThreeWide` is `false`. See [How the spotter overlap is computed](docs/spotter-overlap.md).
 
-### `GET /sse/traffic`
+#### `traffic` event
 
 Faster-class cars closing from behind, nearest first.
 

@@ -50,17 +50,6 @@ export default defineConfig({
       },
     },
     {
-      command: 'node src/server/server.ts',
-      url: 'http://127.0.0.1:4175/car',
-      reuseExistingServer: false,
-      gracefulShutdown: { signal: 'SIGTERM', timeout: 5_000 },
-      env: {
-        ...overlayServerEnv,
-        DUMP_FILE_PATH: 'fixture/shared-memory_p217.bin',
-        PORT: '4175',
-      },
-    },
-    {
       command: 'npm run site:build -- --serve --port=4174',
       url: 'http://127.0.0.1:4174/h2h-iracing/',
       reuseExistingServer: false,

@@ -10,12 +10,12 @@ const mockEventSource = () => {
     close: vi.fn<() => void>(),
   };
 
-  const connect = vi.fn<(url: string) => void>();
+  const connect = vi.fn<() => void>();
   vi.stubGlobal(
     'EventSource',
     class {
-      constructor(url: string) {
-        connect(url);
+      constructor() {
+        connect();
 
         return connection;
       }
@@ -44,7 +44,7 @@ test('given Weather received telemetry when the stream disconnects then it clear
   vi.advanceTimersByTime(4_999);
   expect(connect).toHaveBeenCalledOnce();
   vi.advanceTimersByTime(1);
-  expect(connect.mock.calls).toEqual([['/sse/weather'], ['/sse/weather']]);
+  expect(connect).toHaveBeenCalledTimes(2);
 });
 
 test('given Fuel has a pending reconnect when leaving the normal page then it does not reconnect', () => {
@@ -56,5 +56,5 @@ test('given Fuel has a pending reconnect when leaving the normal page then it do
   unsubscribe();
   vi.advanceTimersByTime(5_000);
 
-  expect(connect).toHaveBeenCalledExactlyOnceWith('/sse/fuel');
+  expect(connect).toHaveBeenCalledOnce();
 });
