@@ -7,8 +7,8 @@ The desktop app targets Windows 11 x64. macOS is for development with local Node
 ## Driver workflow
 
 Open the desktop launcher or use the [macOS development launcher](../README.md#macos-desktop-development-app). Enabled overlays show live data when iRacing reports a
-valid player car. **Edit Layout** pauses live telemetry and shows fixed previews, even when iRacing is closed. Drag the previews or use **Scale** to resize them from 25%
-to 150%. **Save Layout** stores positions and scales, resumes live mode, and lets clicks pass through again.
+valid player car. **Edit Layout** pauses live telemetry and shows fixed previews, even when the telemetry reader is stopped or iRacing is closed. Drag the previews or use
+**Scale** to resize them from 25% to 150%. **Save Layout** stores positions and scales, resumes live mode, and lets clicks pass through again.
 
 ## Integration and compatibility
 
@@ -21,14 +21,14 @@ immediately, but does not save pending position or scale changes.
 `overlay-layout.json` lives beside the executable and requires a `scale` for every overlay (`1.0` means 100%). Older development files without scales are not supported.
 To start over at 100%, close the app and move the old layout file out of that folder.
 
-The launcher starts Node as a separate process: local Node on macOS, bundled `node.exe` on Windows. The separate server-only launcher does not share the desktop
-launcher's server. Node still serves the dashboard pages, but only desktop overlay windows receive live data. If telemetry is lost, the overlays hide and resume when
-telemetry returns. Dashboard pages opened directly in a browser, SimHub, or OBS do not receive live data.
+The launcher starts Node as a separate process: local Node on macOS, bundled `node.exe` on Windows. The manager reports whether that reader is listening or stopped, not
+whether iRacing is connected. If iRacing disconnects, the live overlays hide and can resume when telemetry returns. If the reader stops, reopen the desktop app to start
+it again. The server does not host overlay pages for browsers, SimHub, or OBS.
 
 ## Windows packaging
 
-Run `npm run package` on macOS with Homebrew LLVM and LLD, the Rust target `x86_64-pc-windows-msvc` and `cargo-xwin`. It adds the desktop executable to the same ZIP as
-the server-only launcher. The first cross-build downloads the Windows build libraries. Windows 11 provides WebView2; the ZIP does not include an installer.
+Run `npm run package` on macOS with Homebrew LLVM and LLD, the Rust target `x86_64-pc-windows-msvc` and `cargo-xwin`. It assembles the desktop executable and the
+telemetry reader into one ZIP. The first cross-build downloads the Windows build libraries. Windows 11 provides WebView2; the ZIP does not include an installer.
 
 ## Implementation order
 

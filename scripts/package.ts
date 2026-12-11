@@ -68,38 +68,6 @@ if (existsSync(BUILD_DIR)) {
 
 mkdirSync(DIST_DIR, { recursive: true });
 
-console.log('Building dashboards...');
-
-execSync('npm run h2h:build', {
-  cwd: PROJECT_ROOT,
-  stdio: 'inherit',
-});
-
-execSync('npm run weather:build', {
-  cwd: PROJECT_ROOT,
-  stdio: 'inherit',
-});
-
-execSync('npm run car:build', {
-  cwd: PROJECT_ROOT,
-  stdio: 'inherit',
-});
-
-execSync('npm run fuel:build', {
-  cwd: PROJECT_ROOT,
-  stdio: 'inherit',
-});
-
-execSync('npm run spotter:build', {
-  cwd: PROJECT_ROOT,
-  stdio: 'inherit',
-});
-
-execSync('npm run traffic:build', {
-  cwd: PROJECT_ROOT,
-  stdio: 'inherit',
-});
-
 console.log('Building desktop app exe...');
 
 execSync('npm run desktop:build:windows', {
@@ -133,30 +101,6 @@ cpSync(join(PROJECT_ROOT, 'src/server'), join(DIST_DIR, 'src/server'), {
 cpSync(join(PROJECT_ROOT, 'src/common'), join(DIST_DIR, 'src/common'), {
   recursive: true,
   filter: (src) => statSync(src).isDirectory() || src.endsWith('.ts'),
-});
-
-cpSync(join(PROJECT_ROOT, 'dist/h2h-dashboard'), join(DIST_DIR, 'dist/h2h-dashboard'), {
-  recursive: true,
-});
-
-cpSync(join(PROJECT_ROOT, 'dist/weather-dashboard'), join(DIST_DIR, 'dist/weather-dashboard'), {
-  recursive: true,
-});
-
-cpSync(join(PROJECT_ROOT, 'dist/car-dashboard'), join(DIST_DIR, 'dist/car-dashboard'), {
-  recursive: true,
-});
-
-cpSync(join(PROJECT_ROOT, 'dist/fuel-dashboard'), join(DIST_DIR, 'dist/fuel-dashboard'), {
-  recursive: true,
-});
-
-cpSync(join(PROJECT_ROOT, 'dist/spotter-dashboard'), join(DIST_DIR, 'dist/spotter-dashboard'), {
-  recursive: true,
-});
-
-cpSync(join(PROJECT_ROOT, 'dist/traffic-dashboard'), join(DIST_DIR, 'dist/traffic-dashboard'), {
-  recursive: true,
 });
 
 console.log('Copying node_modules (production)...');

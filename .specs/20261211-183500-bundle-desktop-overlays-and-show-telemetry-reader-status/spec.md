@@ -2,6 +2,10 @@
 
 See [proposal.md](proposal.md) for scope and [design.md](design.md) for architecture.
 
+## Assumptions
+
+- Windows remains the release target. The workflow checks the desktop behavior on the native macOS app with simulated telemetry where needed. Windows runtime and real iRacing smoke checks are deferred to the owner after the workflow.
+
 ## Requirements
 
 ### REQ1: Tauri MUST open the manager without waiting for the telemetry reader
@@ -20,7 +24,7 @@ Verified by: [AC1](#ac1-manager-opens-without-reader-readiness)
 
 | Reader at launch | User action | Manager outcome |
 | --- | --- | --- |
-| `node.exe` is missing from the Windows distribution | Open the desktop app | The manager shows the overlay controls and lets the user enable Weather |
+| Node is unavailable to the macOS app | Open the desktop app | The manager shows the overlay controls and lets the user enable Weather |
 | Node has started but is still waiting to listen | Open the desktop app | The manager lets the user enable Weather before Node starts listening |
 
 ### REQ2: Tauri MUST load each overlay from its own bundled page
@@ -37,7 +41,7 @@ Verified by: [AC2](#ac2-all-six-preview-windows-render-without-node), [AC3](#ac3
 - WHEN the user enters Edit Layout
 - THEN each enabled overlay shows its own bundled preview in a separate window
 
-Example: Launch the Windows app without `node.exe` and with iRacing closed. With all six overlays enabled, select Edit Layout. Car, H2H, Weather, Fuel, Spotter, and Traffic each render a preview in their own window.
+Example: Launch the macOS app with Node unavailable and no telemetry source. With all six overlays enabled, select Edit Layout. Car, H2H, Weather, Fuel, Spotter, and Traffic each render a preview in their own window.
 
 #### AC3: Offline layout changes are saved
 
@@ -92,9 +96,9 @@ Verified by: [AC5](#ac5-started-after-reader-readiness), [AC6](#ac6-stopped-afte
 - WHEN the user launches the desktop app
 - THEN the manager displays "Telemetry reader stopped"
 
-| Windows distribution | User action | Status text |
+| macOS reader availability | User action | Status text |
 | --- | --- | --- |
-| `node.exe` is missing | Open the desktop app | Telemetry reader stopped |
+| Node is unavailable to the app | Open the desktop app | Telemetry reader stopped |
 
 #### AC7: Stopped after reader exit
 
@@ -104,7 +108,7 @@ Verified by: [AC5](#ac5-started-after-reader-readiness), [AC6](#ac6-stopped-afte
 
 | Current status | Process action | Updated status |
 | --- | --- | --- |
-| Telemetry reader started | End the managed `node.exe` process | Telemetry reader stopped |
+| Telemetry reader started | End the managed Node process on macOS | Telemetry reader stopped |
 
 #### AC8: Simulator disconnection does not change reader status
 
@@ -112,9 +116,9 @@ Verified by: [AC5](#ac5-started-after-reader-readiness), [AC6](#ac6-stopped-afte
 - WHEN iRacing disconnects but Node stays running
 - THEN the manager continues to display "Telemetry reader started"
 
-| Live app state | Simulator action | Status text |
+| Live macOS app state | Simulated disconnect | Status text |
 | --- | --- | --- |
-| Weather is receiving live updates and Node is listening | Close iRacing without stopping Node | Telemetry reader started |
+| Weather is receiving simulated telemetry and the managed reader is listening | Simulate iRacing losing its connection so the stream closes while the reader stays listening | Telemetry reader started |
 
 ### REQ5: The manager MUST subscribe to live telemetry only while the reader is ready
 
