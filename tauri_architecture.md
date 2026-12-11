@@ -1,6 +1,6 @@
 # Tauri desktop architecture
 
-Status: proposed design. This document describes the target architecture, not the current implementation.
+Status: partially implemented. The single SSE endpoint and Tauri event forwarding are implemented. Bundling the overlay UI with Tauri is still pending.
 
 ## Goal
 
@@ -93,7 +93,7 @@ browser, OBS or SimHub is no longer supported by this design. Support for those 
 - This task changes only the backend. The desktop overlays are expected to stop receiving live data until task 2.
 - **Verify:** one connection receives events for two requested dashboards, and an unrequested dashboard is not computed.
 
-### 2. Tauri: connect the React manager and overlays through events
+### 2. Tauri: connect the React manager and overlays through events (Done)
 
 - Move the only `EventSource` to the manager. Subscribe to enabled dashboards and forward each update to its matching overlay through Tauri events.
 - Remove direct SSE subscriptions from the overlays, with no fallback. When the stream closes, hide the live overlays and retry every five seconds. Do not open a stream
