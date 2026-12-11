@@ -1,12 +1,14 @@
 // Loads fixed Edit Layout data or subscribes to normal telemetry for each dashboard.
 import { invoke, isTauri } from '@tauri-apps/api/core';
+import { listen } from '@tauri-apps/api/event';
 import { useEffect, useState } from 'react';
 
+import { DASHBOARD_TELEMETRY_EVENT } from '#common/constants/dashboard-telemetry-event.ts';
+import type { DashboardType } from '#common/constants/dashboard-type.ts';
 import { isDashboardPreview } from '#common/utils/is-dashboard-preview.ts';
 import { loadDashboardPreview } from '#common/utils/load-dashboard-preview.ts';
-import { subscribeDashboardStream } from '#common/utils/subscribe-dashboard-stream.ts';
 
-export const useDashboardData = <T>(dashboard: string) => {
+export const useDashboardData = <T>(dashboard: DashboardType) => {
   const preview = isDashboardPreview();
   const desktop = isTauri();
   const [data, setData] = useState<T | null>(null);
@@ -14,8 +16,23 @@ export const useDashboardData = <T>(dashboard: string) => {
   useEffect(() => {
     if (preview) return loadDashboardPreview<T>({ onData: setData });
 
-    return subscribeDashboardStream<T>({ dashboard, onData: setData });
-  }, [dashboard, preview]);
+    if (!desktop) return;
+
+    let listening = true;
+
+    const subscription = listen<T | null>(
+      DASHBOARD_TELEMETRY_EVENT,
+      ({ payload }) => {
+        if (listening) setData(payload);
+      },
+      { target: dashboard },
+    ).catch(console.error);
+
+    return () => {
+      listening = false;
+      void subscription.then((unlisten) => unlisten?.()).catch(console.error);
+    };
+  }, [dashboard, desktop, preview]);
 
   const hasData = data !== null;
   useEffect(() => {

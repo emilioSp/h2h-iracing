@@ -1,0 +1,73 @@
+{
+  "version": "1.0.0",
+  "specId": "20261211-175609-route-desktop-overlay-telemetry-through-the-react-manager",
+  "summary": "Verified all 12 criteria against the live candidate. The manager owns the only frontend EventSource. Targeted updates, stream loss, and retry behavior matched the specified examples.",
+  "acceptanceCriteria": [
+    {
+      "id": "AC1",
+      "probe": "Ran npm run check, including both startup cases in tests/e2e/desktop-live-telemetry.test.ts. Chromium opened exactly one stream for weather,fuel and, separately, exactly one for car,h2h,weather,fuel,spotter,traffic without visible alerts. OverlayManager.tsx derives its query from enabled flags, not visibility or scale.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC2",
+      "probe": "Ran the two disable cases in desktop-live-telemetry.test.ts via npm run check. Observed open weather,fuel → close → open weather on disabling Fuel, and open weather → close on disabling the final Weather overlay.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC3",
+      "probe": "Ran the Weather edit/save case via npm run check. Edit Layout closed Weather without a replacement; Save Layout opened one new Weather connection. Inspected the editing guard in OverlayManager.tsx.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC4",
+      "probe": "Ran the selection case via npm run check: Fuel became selected after Weather, and the connection history remained a single open weather,fuel. Inspected the subscription effect dependencies: only port and query.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC5",
+      "probe": "Ran the null-port case via npm run check: Weather was enabled but EventSource was never constructed. Traced server.rs listening-port parsing through lib.rs ManagerView and the manager effect's port guard.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC6",
+      "probe": "Ran the named Weather event case via npm run check: with both pages listening, 24.5°C appeared on Weather and the only IPC target was weather. Inspected emitTo, the overlay listen target, native window labels, Tauri AnyLabel filtering, and the manager/overlay capability files.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC7",
+      "probe": "Code inspection only. Searched production src for EventSource and /sse; traced weather-dashboard/src/main.tsx through App.tsx and useDashboardData.ts. Outside Edit Layout the desktop page only listens to Tauri; the standalone page returns without a subscription. Neither path opens SSE.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC8",
+      "probe": "Ran both idle-to-alert cases via npm run check. Without changing either enabled flag, blank Spotter rendered a left-side overlap segment and blank Traffic rendered the faster car with a 1.0-second gap. Inspected transparent native windows and both dashboards' idle render branches.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC9",
+      "probe": "Ran src/server/app.test.ts and desktop-live-telemetry.test.ts via npm run check. The real Hono response carried 24.5°C and 12.5 L then ended on player index -1. In Chromium, EOF after those same values cleared both page roots and requested native hide for both. Checked lib.rs maps the visibility command to window.hide().",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC10",
+      "probe": "Ran the controlled-clock Weather/Fuel failure case via npm run check. The original source closed, no new request existed at 4,999 ms, and one replacement requesting both dashboards opened at 5,000 ms.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC11",
+      "probe": "Ran both cancellation cases via npm run check. At 2,000 ms, disabled Weather in the Weather-only case and entered Edit Layout in the Weather/Fuel case. Neither case issued a request at 5,000 ms. Inspected clearTimeout in the effect cleanup.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC12",
+      "probe": "Ran the Weather recovery case via npm run check. After displaying 24.5°C and requesting hide on EOF, Weather received a fresh 26°C payload on the five-second replacement stream, displayed 26.0°C and requested show without user action.",
+      "probeStatus": "passed"
+    }
+  ],
+  "findings": [],
+  "notes": [
+    "npm run check: typecheck, formatting, lint, 217 Vitest tests, 36 Playwright tests and 5 Rust tests succeeded. cargo fmt --check and git diff --check also succeeded.",
+    "Browser probes used real HTTP EventSource with simulated Tauri IPC. Native routing and permissions were inspected; no packaged Windows/iRacing run was performed.",
+    "Restored test cache changes and compared project contents with the pre-check backup before removing it."
+  ]
+}

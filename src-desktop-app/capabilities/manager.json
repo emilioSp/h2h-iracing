@@ -6,6 +6,7 @@
     "allow-set-overlay-enabled",
     "allow-edit-layout",
     "allow-preview-overlay-scale",
-    "allow-save-layout"
+    "allow-save-layout",
+    "core:event:allow-emit-to"
   ]
 }

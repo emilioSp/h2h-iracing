@@ -1,0 +1,7 @@
+{
+  "variables": {
+    "PlayerCarIdx": [0],
+    "AirTemp": [24.5],
+    "FuelLevel": [12.5]
+  }
+}

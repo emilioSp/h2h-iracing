@@ -106,6 +106,34 @@ it.each([
   },
 );
 
+it.each([
+  {
+    label: 'Vite development manager',
+    origin: 'http://127.0.0.1:4176',
+    allowed: 'http://127.0.0.1:4176',
+  },
+  {
+    label: 'packaged Windows manager',
+    origin: 'http://tauri.localhost',
+    allowed: 'http://tauri.localhost',
+  },
+  { label: 'packaged macOS manager', origin: 'tauri://localhost', allowed: 'tauri://localhost' },
+  { label: 'arbitrary web page', origin: 'https://example.com', allowed: null },
+  { label: 'other loopback site', origin: 'http://127.0.0.1:8080', allowed: null },
+  { label: 'opaque origin', origin: 'null', allowed: null },
+])(
+  'given a dashboard subscription when requested by $label then it grants CORS access only to a manager origin',
+  async ({ origin, allowed }) => {
+    irsdkRepository.loadTelemetryFixture(raceFixture);
+    const response = await app.request(weatherAndFuel, { headers: { Origin: origin } });
+
+    expect(response.headers.get('Content-Type')).toBe('text/event-stream');
+    expect(response.headers.get('Access-Control-Allow-Origin')).toBe(allowed);
+    expect(response.headers.get('Vary')).toBe('Origin');
+    await response.body?.cancel();
+  },
+);
+
 it.each(Object.values(dashboardType))(
   'given valid race telemetry when requesting the retired %s route then it returns HTTP 404',
   async (dashboard) => {
@@ -175,16 +203,29 @@ it('given weather and fuel and car connections have sent updates when iRacing di
   expect((await car.read()).done).toBe(true);
 });
 
-it('given weather and fuel have sent updates when the connected SDK reports player index -1 then the stream ends without further events', async () => {
+it('given Weather reports 24.5°C and Fuel reports 12.5 L when iRacing loses the player car then their shared stream ends', async () => {
   vi.useFakeTimers();
-  irsdkRepository.loadTelemetryFixture(raceFixture);
+  irsdkRepository.loadTelemetryFixture(
+    'tests/fixtures/telemetry-mock/connection/weather-and-fuel-with-player.json',
+  );
   const reader = (await app.request(weatherAndFuel)).body?.getReader();
 
   if (!reader) throw new Error('Expected an SSE response body');
 
   await vi.advanceTimersByTimeAsync(100);
-  expect((await reader.read()).done).toBe(false);
-  expect((await reader.read()).done).toBe(false);
+  const decoder = new TextDecoder();
+
+  const firstUpdates = [
+    decoder.decode((await reader.read()).value),
+    decoder.decode((await reader.read()).value),
+  ];
+
+  expect(firstUpdates).toEqual(
+    expect.arrayContaining([
+      expect.stringMatching(/^event: weather\ndata: .*"airTemperatureC":24\.5/),
+      expect.stringMatching(/^event: fuel\ndata: .*"fuelLevel":12\.5/),
+    ]),
+  );
   irsdkRepository.loadTelemetryFixture(
     'tests/fixtures/telemetry-mock/connection/negative-player.json',
   );

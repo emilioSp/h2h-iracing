@@ -2,10 +2,12 @@
 import { invoke } from '@tauri-apps/api/core';
 import { useEffect, useRef, useState } from 'react';
 
+import { dashboardType } from '#common/constants/dashboard-type.ts';
 import { OverlaySelector } from '#overlay-manager/components/OverlaySelector.tsx';
 import { OverlayListLayout } from '#overlay-manager/layouts/OverlayListLayout.tsx';
 import { OverlayManagerHeader } from '#overlay-manager/layouts/OverlayManagerHeader.tsx';
 import { OverlayPreviewLayout } from '#overlay-manager/layouts/OverlayPreviewLayout.tsx';
+import { subscribeOverlayTelemetry } from '#overlay-manager/utils/subscribe-overlay-telemetry.ts';
 
 import carPreview from '../../../docs/H2H_car_telemetry_dashboard.jpg';
 import h2hPreview from '../../../docs/H2H_dashboard.jpg';
@@ -15,12 +17,12 @@ import spotterPreview from '../../../docs/H2H_spotter_dashboard.png';
 import weatherPreview from '../../../docs/H2H_weather_dashboard.jpg';
 
 const overlays = [
-  { id: 'car', title: 'Car Dashboard', preview: carPreview },
-  { id: 'h2h', title: 'H2H', preview: h2hPreview },
-  { id: 'weather', title: 'Weather', preview: weatherPreview },
-  { id: 'fuel', title: 'Fuel', preview: fuelPreview },
-  { id: 'spotter', title: 'Spotter', preview: spotterPreview },
-  { id: 'traffic', title: 'Traffic', preview: trafficPreview },
+  { id: dashboardType.CAR, title: 'Car Dashboard', preview: carPreview },
+  { id: dashboardType.H2H, title: 'H2H', preview: h2hPreview },
+  { id: dashboardType.WEATHER, title: 'Weather', preview: weatherPreview },
+  { id: dashboardType.FUEL, title: 'Fuel', preview: fuelPreview },
+  { id: dashboardType.SPOTTER, title: 'Spotter', preview: spotterPreview },
+  { id: dashboardType.TRAFFIC, title: 'Traffic', preview: trafficPreview },
 ] as const;
 
 type Overlay = (typeof overlays)[number];
@@ -34,6 +36,7 @@ type OverlayView = {
 };
 
 type ManagerView = {
+  port: number | null;
   overlays: Record<OverlayId, OverlayView>;
   editing: boolean;
   scale_range: [number, number];
@@ -51,6 +54,22 @@ export const OverlayManager = () => {
   useEffect(() => {
     void invoke<ManagerView>('get_manager').then(setView, (cause) => setError(String(cause)));
   }, []);
+
+  const port = view?.port;
+
+  const liveQuery =
+    view && !view.editing
+      ? overlays
+          .filter(({ id }) => view.overlays[id].enabled)
+          .map(({ id }) => `dashboard=${id}`)
+          .join('&')
+      : '';
+
+  useEffect(() => {
+    if (!port || !liveQuery) return;
+
+    return subscribeOverlayTelemetry({ port, query: liveQuery });
+  }, [port, liveQuery]);
 
   const run = async (operation: () => Promise<ManagerView>) => {
     setPending(true);
