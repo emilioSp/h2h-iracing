@@ -19,4 +19,5 @@ overlay.
 
 ## Consequences
 
-The existing overlay pages still load but do not receive live telemetry until the client migrates. Offline previews still work.
+The desktop manager uses one stream for all enabled overlays and forwards each update only to the matching window. The Node-hosted pages do not open streams of their own,
+so standalone pages do not display live telemetry. Edit Layout still works with fixed previews.

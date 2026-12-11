@@ -1,16 +1,14 @@
 # R-05: Desktop overlays without SimHub — technical design
 
 The desktop app targets Windows 11 x64. macOS is for development with local Node and telemetry dumps, not for distribution.
-[MVP specification](../.specs/20261210-151116-r-05-desktop-app-code-layout/spec.md) ·
-[SSE architecture decision](adr/0005-multiplex-dashboard-updates-over-sse.md) ·
+[MVP specification](../.specs/20261210-151116-r-05-desktop-app-code-layout/spec.md) · [SSE architecture decision](adr/0005-multiplex-dashboard-updates-over-sse.md) ·
 [Selected manager prototype](../.specs/20261210-151116-r-05-desktop-app-code-layout/prototypes/index.html#sheet).
 
 ## Driver workflow
 
-Open the desktop launcher or use the [macOS development launcher](../README.md#macos-desktop-development-app). Live overlays are unavailable until the desktop client
-migrates to the new SSE endpoint. **Edit Layout** shows fixed previews for enabled overlays, even when iRacing is closed. Drag the labeled previews to move them, or
-select one in the manager and use **Scale** to resize it from 25% to 150%. **Save Layout** stores positions and scales, exits preview mode, and lets clicks pass through
-again.
+Open the desktop launcher or use the [macOS development launcher](../README.md#macos-desktop-development-app). Enabled overlays show live data when iRacing reports a
+valid player car. **Edit Layout** pauses live telemetry and shows fixed previews, even when iRacing is closed. Drag the previews or use **Scale** to resize them from 25%
+to 150%. **Save Layout** stores positions and scales, resumes live mode, and lets clicks pass through again.
 
 ## Integration and compatibility
 
@@ -24,8 +22,8 @@ immediately, but does not save pending position or scale changes.
 To start over at 100%, close the app and move the old layout file out of that folder.
 
 The launcher starts Node as a separate process: local Node on macOS, bundled `node.exe` on Windows. The separate server-only launcher does not share the desktop
-launcher's server. Node still serves the dashboard pages, but the old SSE routes are gone. Live telemetry is unavailable in those pages in Tauri, SimHub, and OBS until
-their clients support the [new SSE endpoint](../README.md#api).
+launcher's server. Node still serves the dashboard pages, but only desktop overlay windows receive live data. If telemetry is lost, the overlays hide and resume when
+telemetry returns. Dashboard pages opened directly in a browser, SimHub, or OBS do not receive live data.
 
 ## Windows packaging
 

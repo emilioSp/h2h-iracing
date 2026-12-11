@@ -29,6 +29,7 @@ struct OverlayView {
 
 #[derive(Serialize)]
 struct ManagerView {
+    port: Option<u16>,
     overlays: BTreeMap<&'static str, OverlayView>,
     editing: bool,
     scale_range: (u8, u8),
@@ -37,6 +38,7 @@ struct ManagerView {
 impl Desktop {
     fn view(&self) -> ManagerView {
         ManagerView {
+            port: self.port,
             overlays: Overlay::ALL
                 .into_iter()
                 .map(|overlay| {

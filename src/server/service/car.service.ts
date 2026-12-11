@@ -15,7 +15,7 @@ export type ComputeCarInput = {
 export const computeCar = async ({ carIdx, standings }: ComputeCarInput): Promise<Car> => {
   const carStanding = standings.find((s) => s.carIdx === carIdx);
 
-  // biome-ignore lint/style/noNonNullAssertion: we assume the driver info is always available for valid carIdx
+  // A valid car index is expected to have driver info.
   const driver = driverRepository.getDriverInfo(carIdx)!;
 
   const lapsCompleted = await irsdkRepository.getLapsCompleted();

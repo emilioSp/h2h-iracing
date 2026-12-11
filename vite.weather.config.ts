@@ -11,9 +11,4 @@ export default defineConfig({
     outDir: '../../dist/weather-dashboard',
     emptyOutDir: true,
   },
-  server: {
-    proxy: {
-      '/sse/weather': 'http://localhost:3000',
-    },
-  },
 });

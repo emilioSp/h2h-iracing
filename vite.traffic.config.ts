@@ -11,9 +11,4 @@ export default defineConfig({
     outDir: '../../dist/traffic-dashboard',
     emptyOutDir: true,
   },
-  server: {
-    proxy: {
-      '/sse/traffic': 'http://localhost:3000',
-    },
-  },
 });
