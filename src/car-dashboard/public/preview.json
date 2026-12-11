@@ -1,0 +1,9 @@
+{
+  "data": {
+    "abs": 7,
+    "tc": 3,
+    "isAbsActive": false,
+    "brakeBias": 51.09002685546875,
+    "isPitSpeedLimiterActive": false
+  }
+}

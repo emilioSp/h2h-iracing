@@ -1,0 +1,64 @@
+{
+  "status": "done",
+  "summary": "Desktop windows follow usable dashboard telemetry in normal mode. Edit Layout uses fixed, packaged previews while preserving the editing window set and saved geometry. All dashboards share the five-second SSE retry.",
+  "acceptanceCriteria": [
+    {
+      "id": "AC1",
+      "probe": "Temporary native macOS Tauri probe: invoked set_overlay_enabled for initially disabled Weather while the controlled SSE route closed without data. Waited for page load and verified the native window was hidden and #root had no welcome content.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC2",
+      "probe": "Native Tauri probe: switched the Weather route to 23.9°C while Weather was enabled but hidden; verified it appeared without another manager action at (120, 80), 600×360. Enabled Car Dashboard against the actual development server in mock mode with the multiclass dump and verified the native window displayed ABS 4. The Weather session-entry example used a controlled stream on macOS, not Windows iRacing.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC3",
+      "probe": "Native Tauri probe: verified Weather displayed 23.9°C, then closed its usable SSE stream. Verified the window became hidden and Enabled remained on. This exercised the stream closure boundary on macOS; Windows iRacing session exit remains the owner check.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC4",
+      "probe": "Native Tauri probe: enabled only Spotter and Traffic with both normal streams unavailable, then invoked edit_layout and verified both native windows showed their alerts (one yellow alongside segment and three approaching cars). Playwright desktop-dashboard-data.test.ts also passed both offline preview cases.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC5",
+      "probe": "Native Tauri probe: entered Edit Layout with Weather showing 23.9°C, observed fixed 34.4°C, and confirmed it stayed at 34.4°C after the normal value changed to 28.1°C. Playwright verified the preview fetches exactly one JSON asset and opens no SSE request.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC6",
+      "probe": "Native Tauri probe: invoked save_layout from the Weather preview with a usable stream and verified normal 28.1°C replaced preview 34.4°C; repeated while disconnected and verified the native window stayed hidden. Both data-source transitions also passed in Playwright.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC7",
+      "probe": "Vitest subscribe-dashboard-stream.test.ts verified no retry at 4,999 ms and a retry at 5,000 ms. The native Weather probe observed a retry about 5,104 ms after closing the stream; a temporary Chromium probe aborted the initial Fuel request, measured the next request at 5,005 ms, and observed Fuel render after reconnecting.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC8",
+      "probe": "Native Tauri probe: entered Edit Layout with Weather alone enabled, enabled Fuel, and disabled Weather. Verified Weather remained the only visible preview before saving. Existing overlay-manager Playwright toggle regressions passed.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC9",
+      "probe": "Native Tauri probe: after Save Layout, sent usable Spotter telemetry with both sides null and isThreeWide false and usable Traffic telemetry with an empty cars list. Both render roots stayed empty with no warning. The controlled streams exercised the Windows examples at the dashboard boundary on macOS.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC10",
+      "probe": "Native Tauri probe: moved the Spotter preview window to (120, 80) through the native position API and invoked preview_overlay_scale with 0.83. After Save Layout and a normal alongside warning, verified the warning rendered at (120, 80) in a 664×166 native window. Existing Rust layout persistence tests passed.",
+      "probeStatus": "passed"
+    }
+  ],
+  "notes": [
+    "npm run check passed: TypeScript, formatting, lint, 197 Vitest tests with coverage, 28 Playwright tests, and five Rust tests. cargo fmt --manifest-path src-desktop-app/Cargo.toml -- --check and git diff --check passed.",
+    "Captured the six fixed payloads from the existing development SSE path (multiclass dump, with practice dump for Weather so it differs from the verification session). Verified each Vite build copied its JSON byte-for-byte, and Chromium loaded each served preview with rendered content and no SSE. The existing Windows packager copies these dashboard directories and does not copy the telemetry dump.",
+    "The offline Windows cross-build passed. Per the approved verification boundary, the owner still checks the packaged Windows app with iRacing for native visibility, previews, and saved geometry. The temporary native/Chromium probes were removed."
+  ],
+  "escalations": [],
+  "version": "1.0.0",
+  "specId": "20261211-115800-desktop-overlay-visibility-and-edit-layout-previews"
+}

@@ -1,0 +1,62 @@
+{
+  "version": "1.0.0",
+  "specId": "20261211-115800-desktop-overlay-visibility-and-edit-layout-previews",
+  "summary": "Verified all ten criteria at the approved code and dashboard boundaries. All repository checks completed. Native Windows behavior remains the separate owner check.",
+  "acceptanceCriteria": [
+    {
+      "id": "AC1",
+      "probe": "Traced Weather enable through set_overlay_enabled and overlays::open: the native window starts invisible. Playwright with the Weather SSE route unavailable observed a false visibility report and empty root; set_overlay_visibility maps false to hide without changing Enabled.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC2",
+      "probe": "In Chromium with a controlled SSE connection, Weather changed from a false visibility report to true and displayed 23.9°C on receiving the first payload, without manager input. Inspected overlays.rs and layout.rs: the hidden window starts at the saved (120,80), with 800×480 scaled by 0.75 to 600×360, and show() reuses it. car.spec.ts displayed ABS 4 from the actual macOS multiclass development stream; Car uses the same visibility path. Windows native placement was not measured.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC3",
+      "probe": "Closed the controlled Weather HTTP stream after Chromium displayed 23.9°C. Observed the visibility report change to false and the root become empty. Traced that report to window.hide() in lib.rs; broadcaster disconnect tests also ran. This checks the session-exit stream boundary, not a live Windows session.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC4",
+      "probe": "Ran desktop-dashboard-data.test.ts with Spotter and Traffic SSE unavailable: the yellow alongside segment and an approaching-car row were visible. A separate Chromium probe loaded all six previews without any SSE requests. Traced edit_layout's enabled snapshot through display: with only Spotter and Traffic enabled these are the only two preview windows.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC5",
+      "probe": "desktop-dashboard-data.test.ts rendered normal Weather at 23.9°C, then the preview at 34.4°C; only preview.json was requested for data. Inspected useDashboardData: the preview branch returns before subscribing, so subsequent changes to live temperature cannot replace the packaged value.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC6",
+      "probe": "Ran both save transitions in desktop-dashboard-data.test.ts: Weather changed from preview 34.4°C to normal 23.9°C and reported true with telemetry; with the route unavailable the root was empty and it reported false. Inspected save_layout and display: saving clears the draft, hides the old page, navigates without mock=1, and rejects reports from the old revision.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC7",
+      "probe": "Ran subscribe-dashboard-stream.test.ts: no Weather retry at 4,999 ms, a second request at 5,000 ms. Independent Chromium Weather probe measured 5,003 ms between closure and the next request. Inspected all six dashboard subscriptions: both Tauri Weather and browser Fuel use the same host-independent 5,000 ms timer, scheduling 12:00:05 after a 12:00:00 error.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC8",
+      "probe": "Traced Weather-only entry through edit_layout in lib.rs: draft copies saved placement. Fuel on and Weather off write only the saved layout and skip display_overlay while draft exists. Visibility checks the draft, keeping Weather alone visible until Save. Related toggle regressions in overlay-manager.test.ts ran.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC9",
+      "probe": "Sent normal SSE payloads to the built pages in Chromium: Spotter with null sides and isThreeWide=false, and Traffic with cars=[]. Both reported usable data but rendered empty roots. Verified both native overlays are transparent with shadows disabled, transparent page backgrounds, and no edit frame in normal mode. Not a Windows compositor test.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC10",
+      "probe": "Traced Spotter's drag region, preview_overlay_scale, positions, save_geometry and display in the live TSX/Rust source. At 0.83 the resize uses 800×200 × 0.83 = 664×166; save records the moved logical (120,80) and draft scale, then navigates the same window without resizing or repositioning. Normal alongside rendering passed spotter.spec.ts and Rust persistence tests ran. Exact native Windows geometry remains the owner check.",
+      "probeStatus": "passed"
+    }
+  ],
+  "findings": [],
+  "notes": [
+    "Ran npm run check on an isolated copy of the live files to contain formatter, lint, test and build writes: 197 Vitest, 28 Playwright and five Rust tests passed. Compared source and tests after the check; no automatic repairs. Removed the temporary copy.",
+    "Compared all six built preview assets byte-for-byte to their source files and inspected the distribution copy paths. No Windows/iRacing run or new native macOS window measurement is claimed."
+  ]
+}

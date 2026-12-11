@@ -1,0 +1,17 @@
+{
+  "data": {
+    "airTemperatureC": 27.548370361328125,
+    "trackTemperatureC": 34.4444580078125,
+    "relativeHumidityPct": 70.4,
+    "precipitationPct": 0,
+    "trackWetness": "Dry",
+    "windDirectionRad": 3.139694929122925,
+    "windDirectionDeg": 179.89126839736974,
+    "windRelativeDirectionRad": 2.891704797744751,
+    "windRelativeDirectionDeg": 165.68248050850556,
+    "windVelocityMs": 2.3519232273101807,
+    "yawNorthDirectionRad": 0.24799013137817383,
+    "yawNorthDirectionDeg": 14.208787888864165,
+    "sessionSecondsAfterMidnight": 58578
+  }
+}

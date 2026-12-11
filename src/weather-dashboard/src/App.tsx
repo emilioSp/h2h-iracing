@@ -1,8 +1,9 @@
 // Renders the weather overlay when its dashboard page is open.
 import { Clock, CloudRain, Droplets, Flag, Road, Sun, Waves, Wind } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { COMPASS_LABELS } from '#common/constants/compass.ts';
+import { useDashboardData } from '#common/useDashboardData.ts';
 import { WelcomePage800x480 } from '#common/WelcomePage800x480.tsx';
 import type { Weather } from '#schema/weather.schema.ts';
 import { CompassRose } from '#weather-dashboard/CompassRose.tsx';
@@ -38,47 +39,17 @@ const MetricChip = ({ value, icon }: MetricChipProps) => (
 );
 
 export const App = () => {
-  const [weather, setWeather] = useState<Weather | null>(null);
+  const { data: weather, preview, showWelcome } = useDashboardData<Weather>('weather');
   const [localTime, setLocalTime] = useState(() => new Date());
-  const localTimerRef = useRef<ReturnType<typeof setInterval>>(undefined);
 
   useEffect(() => {
-    localTimerRef.current = setInterval(() => setLocalTime(new Date()), 1000);
+    if (preview) return;
+    const timer = setInterval(() => setLocalTime(new Date()), 1000);
 
-    return () => clearInterval(localTimerRef.current);
-  }, []);
+    return () => clearInterval(timer);
+  }, [preview]);
 
-  useEffect(() => {
-    let es: EventSource;
-    let retryTimeout: ReturnType<typeof setTimeout>;
-
-    const connect = () => {
-      es = new EventSource('/sse/weather');
-      es.onmessage = (e) => {
-        // JUSTIFICATION: This local SSE endpoint sends the server's Weather payload wrapped in { data }.
-        const parsed = JSON.parse(e.data) as { data: Weather };
-        setWeather(parsed.data);
-      };
-
-      es.onerror = (error) => {
-        console.log('error', error);
-        console.log('Connection lost, retrying in 10 seconds...');
-        es.close();
-        setWeather(null);
-        clearTimeout(retryTimeout);
-        retryTimeout = setTimeout(connect, 10_000);
-      };
-    };
-
-    connect();
-
-    return () => {
-      clearTimeout(retryTimeout);
-      es?.close();
-    };
-  }, []);
-
-  if (!weather) return <WelcomePage800x480 subtitle="Weather" />;
+  if (!weather) return showWelcome ? <WelcomePage800x480 subtitle="Weather" /> : null;
 
   const kmh = (weather.windVelocityMs * 3.6).toFixed(1);
   const windLabel = COMPASS_LABELS[compassIndex(weather.windDirectionDeg)];

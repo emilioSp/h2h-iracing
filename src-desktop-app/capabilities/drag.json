@@ -13,5 +13,5 @@
     ]
   },
   "windows": ["car", "h2h", "weather", "fuel", "spotter", "traffic"],
-  "permissions": ["core:window:allow-start-dragging"]
+  "permissions": ["core:window:allow-start-dragging", "allow-set-overlay-visibility"]
 }

@@ -1,0 +1,60 @@
+{
+  "data": {
+    "sessionTime": 228.45000050870334,
+    "player": {
+      "driver": {
+        "carIdx": 0,
+        "name": "Alex Morgan",
+        "carNumber": "64",
+        "car": "Ferrari 296 GT3",
+        "iRating": 1,
+        "license": "R 0.01",
+        "classEstLapTime": 103.1952
+      },
+      "position": 5,
+      "lastLapTime": null,
+      "bestLapTime": null,
+      "lap": 0
+    },
+    "ahead": {
+      "driver": {
+        "carIdx": 1,
+        "name": "Otto Szebeni",
+        "carNumber": "1",
+        "car": "Acura ARX-06",
+        "iRating": 0,
+        "license": "R 0.00",
+        "classEstLapTime": 91.9327
+      },
+      "position": 4,
+      "lastLapTime": null,
+      "bestLapTime": null,
+      "lap": 0
+    },
+    "behind": {
+      "driver": {
+        "carIdx": 10,
+        "name": "Sam Carter",
+        "carNumber": "6",
+        "car": "Dallara P217 LMP2",
+        "iRating": 0,
+        "license": "R 0.00",
+        "classEstLapTime": 94.5768
+      },
+      "position": 6,
+      "lastLapTime": null,
+      "bestLapTime": null,
+      "lap": 0
+    },
+    "gapAhead": {
+      "value": 0.0803770587444319,
+      "unit": "seconds"
+    },
+    "gapBehind": {
+      "value": 0.14015106900930263,
+      "unit": "seconds"
+    },
+    "deltaAhead": null,
+    "deltaBehind": null
+  }
+}
