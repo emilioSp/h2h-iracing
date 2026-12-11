@@ -3,6 +3,7 @@ fn main() {
     tauri_build::try_build(tauri_build::Attributes::new().app_manifest(
         tauri_build::AppManifest::new().commands(&[
             "get_manager",
+            "get_telemetry_reader_port",
             "set_overlay_enabled",
             "edit_layout",
             "preview_overlay_scale",

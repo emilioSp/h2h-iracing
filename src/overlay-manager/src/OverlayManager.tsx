@@ -8,6 +8,7 @@ import { OverlayListLayout } from '#overlay-manager/layouts/OverlayListLayout.ts
 import { OverlayManagerHeader } from '#overlay-manager/layouts/OverlayManagerHeader.tsx';
 import { OverlayPreviewLayout } from '#overlay-manager/layouts/OverlayPreviewLayout.tsx';
 import { subscribeOverlayTelemetry } from '#overlay-manager/utils/subscribe-overlay-telemetry.ts';
+import { watchTelemetryReader } from '#overlay-manager/utils/watch-telemetry-reader.ts';
 
 import carPreview from '../../../docs/H2H_car_telemetry_dashboard.jpg';
 import h2hPreview from '../../../docs/H2H_dashboard.jpg';
@@ -36,7 +37,6 @@ type OverlayView = {
 };
 
 type ManagerView = {
-  port: number | null;
   overlays: Record<OverlayId, OverlayView>;
   editing: boolean;
   scale_range: [number, number];
@@ -45,6 +45,7 @@ type ManagerView = {
 export const OverlayManager = () => {
   const [selected, setSelected] = useState<Overlay>(overlays[0]);
   const [view, setView] = useState<ManagerView>();
+  const [port, setPort] = useState<number | null>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
   const [previewScales, setPreviewScales] = useState<Partial<Record<OverlayId, number>>>({});
@@ -55,7 +56,7 @@ export const OverlayManager = () => {
     void invoke<ManagerView>('get_manager').then(setView, (cause) => setError(String(cause)));
   }, []);
 
-  const port = view?.port;
+  useEffect(() => watchTelemetryReader(setPort), []);
 
   const liveQuery =
     view && !view.editing
@@ -66,7 +67,7 @@ export const OverlayManager = () => {
       : '';
 
   useEffect(() => {
-    if (!port || !liveQuery) return;
+    if (!liveQuery) return;
 
     return subscribeOverlayTelemetry({ port, query: liveQuery });
   }, [port, liveQuery]);
@@ -137,6 +138,9 @@ export const OverlayManager = () => {
         }
         onLayoutAction={() => void run(changeLayoutMode)}
       />
+      <p role="status" className="border-b border-rule px-3.5 py-2 text-sm">
+        {port === null ? 'Telemetry reader stopped' : 'Telemetry reader started'}
+      </p>
       {error && (
         <p role="alert" className="border-b border-rule px-3.5 py-2">
           {error}
