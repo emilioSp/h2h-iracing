@@ -1,6 +1,6 @@
 # Tauri desktop architecture
 
-Status: partially implemented. The single SSE endpoint and Tauri event forwarding are implemented. Bundling the overlay UI with Tauri is still pending.
+Status: implemented.
 
 ## Goal
 
@@ -101,7 +101,7 @@ browser, OBS or SimHub is no longer supported by this design. Support for those 
 - **Verify:** all six overlays share one SSE connection, hide on telemetry loss, and receive updates again after reconnection. Spotter and Traffic continue to receive
   updates while hidden so they can reappear when needed.
 
-### 3. Tauri: bundle the overlay UI
+### 3. Tauri: bundle the overlay UI (Done)
 
 - Bundle the overlay pages and preview data with Tauri. Keep one page and one window per dashboard.
 - Remove static file serving from Node. The manager and Edit Layout must not wait for Node to be ready.
