@@ -85,7 +85,7 @@ browser, OBS or SimHub is no longer supported by this design. Support for those 
 
 ## Implementation plan
 
-### 1. Node: replace dashboard routes with one SSE endpoint
+### 1. Node: replace dashboard routes with one SSE endpoint (Done)
 
 - Replace `/sse/<dashboard>` with `GET /sse`. Accept one or more dashboard IDs and send a named event for each update.
 - Compute each dashboard payload once per tick only if a client requested it. Preserve stream closure and history reset when iRacing disconnects or there is no valid
