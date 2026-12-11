@@ -22,9 +22,6 @@
     "#spotter-dashboard/*": "./src/spotter-dashboard/src/*",
     "#traffic-dashboard/*": "./src/traffic-dashboard/src/*",
     "#overlay-manager/*": "./src/overlay-manager/src/*",
-    "#overlay-logo": "./site/assets/h2h-logo-square.svg",
-    "#car-preview": "./docs/H2H_car_telemetry_dashboard.jpg",
-    "#h2h-preview": "./docs/H2H_dashboard.jpg",
     "#fixtures/*": "./tests/fixtures/*"
   },
   "scripts": {

@@ -20,13 +20,14 @@ fn open(
     overlay: Overlay,
     position: Option<Position>,
 ) -> tauri::Result<()> {
-    let url = format!("http://127.0.0.1:{port}/{}", overlay.label())
+    let url = format!("http://127.0.0.1:{port}/{}", overlay.page_path())
         .parse::<tauri::Url>()
         .expect("valid loopback dashboard URL");
     let dashboard_url = url.clone();
+    let (width, height) = overlay.size();
     let mut builder = WebviewWindowBuilder::new(app, overlay.label(), WebviewUrl::External(url))
         .title(overlay.title())
-        .inner_size(800.0, 480.0)
+        .inner_size(width, height)
         .decorations(false)
         .resizable(false)
         .maximizable(false)

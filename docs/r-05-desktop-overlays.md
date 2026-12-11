@@ -11,9 +11,12 @@ telemetry, the overlay welcome pages make positioning possible before entering a
 
 ## Integration and compatibility
 
-Tauri v2 hosts the manager and the two existing dashboard pages. The React manager controls selection and actions; the native container owns window movement,
-click-through and persistence. Enabled flags are independent of position edits. During editing, the visible windows are those enabled at entry; saving returns control to
-the current flags. The JSON lives next to the executable so the layout travels with the extracted folder.
+Tauri v2 hosts the manager and all six dashboard pages. Car Dashboard, H2H, Weather and Fuel use 800×480 windows, Spotter uses 800×200, and Traffic uses 500×200. Existing
+Car Dashboard and H2H layouts are preserved, and the newly available overlays start disabled. Spotter and Traffic do not yet have transparent desktop windows.
+
+The React manager controls selection and actions; the native container owns window movement, click-through and persistence. Enabled flags are independent of position
+edits. During editing, the visible windows are those enabled at entry; saving returns control to the current flags. The JSON lives next to the executable so the layout
+travels with the extracted folder.
 
 The launcher starts Node as a separate process: local Node on macOS, bundled `node.exe` on Windows. Dashboard URLs, SSE and the telemetry pipeline stay unchanged. The
 separate server-only launcher remains available for SimHub and OBS. The two launchers do not share a server.
@@ -32,5 +35,5 @@ The original macOS MVP covered steps 1–3. Steps 4–5 cover Windows packaging 
 3. Connect edit/save, click-through and JSON restore; check the complete flow on macOS with local Node and the repository telemetry dumps. Use another window to check
    click-through.
 4. Add the Windows desktop executable to the existing ZIP alongside the server-only launcher. Reuse its bundled Node runtime and server files.
-5. On the owner's PC, start from the ZIP, position both welcome pages without telemetry, then focus borderless iRacing. Check stacking, input and restart placement.
-   Choose default sizes after viewing both dashboards there; browser or macOS checks cannot establish the Windows result.
+5. On the owner's PC, start from the ZIP, position the enabled overlays without telemetry, then focus borderless iRacing. Check stacking, input and restart placement.
+   Browser or macOS checks cannot establish the Windows result.

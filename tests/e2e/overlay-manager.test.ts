@@ -4,16 +4,26 @@ import type { Page } from '@playwright/test';
 
 const managerUrl = 'http://127.0.0.1:4177';
 
-type Overlay = 'car' | 'h2h';
+type Overlay = 'car' | 'h2h' | 'weather' | 'fuel' | 'spotter' | 'traffic';
 
 type EnabledStates = Record<Overlay, boolean>;
 
 type OpenManagerInput = {
   page: Page;
-  enabled: EnabledStates;
+  enabled: Partial<EnabledStates>;
 };
 
 const openManager = async ({ page, enabled }: OpenManagerInput) => {
+  const initialStates: EnabledStates = {
+    car: false,
+    h2h: false,
+    weather: false,
+    fuel: false,
+    spotter: false,
+    traffic: false,
+    ...enabled,
+  };
+
   await page.addInitScript((initial) => {
     const view = { ...initial, editing: false };
     Object.defineProperty(window, '__TAURI_INTERNALS__', {
@@ -40,7 +50,7 @@ const openManager = async ({ page, enabled }: OpenManagerInput) => {
         },
       },
     });
-  }, enabled);
+  }, initialStates);
 
   await page.goto(managerUrl);
   await expect(page.getByRole('switch', { name: 'Enabled' })).toBeVisible();
@@ -92,7 +102,28 @@ test('given Car Dashboard is on and H2H is off when H2H is selected then both ac
   await expect(page.getByRole('button', { name: 'H2H Off', pressed: true })).toBeVisible();
 });
 
-test('given both overlays are off when the timing sheet opens then Edit Layout is visible but disabled', async ({
+const newPreviews = [
+  { title: 'Weather', src: /H2H_weather_dashboard/, width: 1596 },
+  { title: 'Fuel', src: /H2H_fuel_dashboard/, width: 616 },
+  { title: 'Spotter', src: /H2H_spotter_dashboard/, width: 1258 },
+  { title: 'Traffic', src: /H2H_multiclass_traffic_dashboard/, width: 957 },
+];
+
+for (const { title, src, width } of newPreviews) {
+  test(`given ${title} is off when its row is selected then its preview loads`, async ({
+    page,
+  }) => {
+    await openManager({ page, enabled: {} });
+
+    await page.getByRole('button', { name: `${title} Off` }).click();
+
+    const preview = page.getByRole('img', { name: `${title} preview` });
+    await expect(preview).toHaveAttribute('src', src);
+    await expect(preview).toHaveJSProperty('naturalWidth', width);
+  });
+}
+
+test('given all overlays are off when the timing sheet opens then Edit Layout is visible but disabled', async ({
   page,
 }) => {
   await openManager({ page, enabled: { car: false, h2h: false } });
@@ -104,15 +135,15 @@ test('given both overlays are off when the timing sheet opens then Edit Layout i
 
 const availabilityCases = [
   {
-    initial: 'both off',
-    enabled: { car: false, h2h: false },
-    row: 'H2H Off',
-    updatedRow: 'H2H On',
-    action: 'H2H turns on',
+    initial: 'all overlays off',
+    enabled: {},
+    row: 'Traffic Off',
+    updatedRow: 'Traffic On',
+    action: 'Traffic turns on',
     available: true,
   },
   {
-    initial: 'both on',
+    initial: 'Car Dashboard and H2H on',
     enabled: { car: true, h2h: true },
     row: 'H2H On',
     updatedRow: 'H2H Off',
@@ -174,7 +205,7 @@ test('given only H2H is on when Car Dashboard is enabled while editing then it r
   await expect(page.getByRole('switch', { name: 'Enabled' })).toBeChecked();
 });
 
-test('given both overlays are off when Car Dashboard is enabled in normal mode then the timing sheet shows it on', async ({
+test('given all overlays are off when Car Dashboard is enabled in normal mode then the timing sheet shows it on', async ({
   page,
 }) => {
   await openManager({ page, enabled: { car: false, h2h: false } });
