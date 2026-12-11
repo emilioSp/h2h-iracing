@@ -2,8 +2,10 @@
 type: ADR
 id: 'ADR-002'
 title: 'Push SSE updates with demand-driven polling'
-status: active
+status: superseded
 ---
+
+Superseded by [ADR-005](0005-multiplex-dashboard-updates-over-sse.md).
 
 ## Context
 
