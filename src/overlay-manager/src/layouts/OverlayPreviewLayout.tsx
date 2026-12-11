@@ -4,6 +4,7 @@ import { OverlayPreview } from '#overlay-manager/components/OverlayPreview.tsx';
 type Props = {
   title: string;
   preview: string;
+  url: string | null;
   enabled: boolean;
   disabled: boolean;
   scale: number | undefined;
@@ -15,6 +16,7 @@ type Props = {
 export const OverlayPreviewLayout = ({
   title,
   preview,
+  url,
   enabled,
   disabled,
   scale,
@@ -59,5 +61,6 @@ export const OverlayPreviewLayout = ({
       </label>
     )}
     <OverlayPreview title={title} src={preview} />
+    {url && <p className="mt-2 text-sm wrap-anywhere select-text">{url}</p>}
   </section>
 );

@@ -1,4 +1,5 @@
 // Assembles the HTTP app for the local server and request-level tests.
+import { serveStatic } from '@hono/node-server/serve-static';
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 
@@ -16,3 +17,5 @@ app.use(
 );
 
 app.get('/sse', sseRouter);
+
+app.use('*', serveStatic({ root: './dist/desktop' }));

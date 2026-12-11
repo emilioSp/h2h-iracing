@@ -49,6 +49,61 @@ test('given Car Dashboard is on and H2H is off when H2H is selected then both ac
   await expect(page.getByRole('button', { name: 'H2H Off', pressed: true })).toBeVisible();
 });
 
+for (const { port, row, title, url } of [
+  {
+    port: 3210,
+    row: 'Weather On',
+    title: 'Weather',
+    url: 'http://localhost:3210/weather-dashboard/',
+  },
+  { port: 49152, row: 'Fuel Off', title: 'Fuel', url: 'http://localhost:49152/fuel-dashboard/' },
+]) {
+  test(`given reader port ${port} when selecting ${row} then its URL is selectable below the preview`, async ({
+    page,
+  }) => {
+    await openManager({ page, enabled: { weather: true }, port });
+
+    await page.getByRole('button', { name: row }).click();
+
+    const address = page.getByText(url, { exact: true });
+    await expect(address).toHaveCSS('user-select', 'text');
+    await expect(page.getByRole('link', { name: url })).toHaveCount(0);
+    const preview = page.getByRole('img', { name: `${title} preview` });
+    await expect(preview).toBeVisible();
+    const imageBox = await preview.boundingBox();
+    const textBox = await address.boundingBox();
+
+    if (!imageBox || !textBox) throw new Error('Expected a visible preview and URL');
+    expect(textBox.y).toBeGreaterThan(imageBox.y + imageBox.height);
+  });
+}
+
+test('given the reader has never started when selecting Weather then no local URL appears', async ({
+  page,
+}) => {
+  await openManager({ page, enabled: {} });
+  await page.getByRole('button', { name: 'Weather Off' }).click();
+
+  await expect(page.getByRole('region', { name: 'Weather' })).not.toContainText(
+    'http://localhost:',
+  );
+});
+
+test('given the Weather URL is visible when the reader stops then the URL disappears', async ({
+  page,
+}) => {
+  await openManager({ page, enabled: {}, port: 3210 });
+  await page.getByRole('button', { name: 'Weather Off' }).click();
+  const address = page.getByText('http://localhost:3210/weather-dashboard/', { exact: true });
+  await expect(address).toBeVisible();
+
+  await page.evaluate(() => {
+    window.dispatchEvent(new CustomEvent('telemetry-reader-port', { detail: null }));
+  });
+
+  await expect(address).toHaveCount(0);
+});
+
 const newPreviews = [
   { title: 'Weather', src: /H2H_weather_dashboard/, width: 1596 },
   { title: 'Fuel', src: /H2H_fuel_dashboard/, width: 616 },

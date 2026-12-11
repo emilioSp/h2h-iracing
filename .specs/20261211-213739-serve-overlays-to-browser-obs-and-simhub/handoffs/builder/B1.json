@@ -1,0 +1,108 @@
+{
+  "status": "escalation",
+  "summary": "Implemented all six standalone overlays, five-second SSE retries, selectable manager URLs, and Windows ZIP assembly. Local probes and npm run check passed. The spec reserves actual Windows startup acceptance (AC11) for the owner, so the builder cannot mark every criterion passed.",
+  "acceptanceCriteria": [
+    {
+      "id": "AC1",
+      "probe": "Ran src/server/server.ts in development on port 3210 with DATA_MODE=live; confirmed a telemetry stream ended without data and fetched Car, H2H, Spotter and Traffic slash URLs, each 200 text/html with its own title. Restarted with DATA_MODE=mock and shared-memory_p217.bin; Weather and Fuel slash URLs each returned 200 text/html with the respective title.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC2",
+      "probe": "On the mock server at localhost:3210, fetched the JavaScript URL parsed from built Weather HTML and /weather-dashboard/preview.json. Both returned 200 with the expected MIME type and matched the actual files under dist/desktop.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC3",
+      "probe": "Fetched http://localhost:3210/ with the mock dev server running; confirmed HTTP 200 text/html with the H2H iRacing Overlay manager title.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC4",
+      "probe": "Served the real Hono app on 3210 with NODE_ENV=test and IRSDKMock loaded from weather-and-fuel-with-player.json. Chromium, without Tauri, opened /weather-dashboard/ and displayed 24.5°C after exactly one same-origin request to /sse?dashboard=weather.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC5",
+      "probe": "Compared all three restored JSX variants with oxfmt-normalized git show 455fd33^ sources; no differences. With the real Hono app on 3210 and disconnected.json, Chromium verified Waiting for session, the original subtitle/background, and rendered sizes for Car, H2H, Weather and Fuel (800x480 each), Spotter (800x200) and Traffic (500x200). All six Playwright cases also passed in npm run check.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC6",
+      "probe": "With Chromium showing 24.5°C from the real Hono SSE stream on 3210, changed IRSDKMock to disconnected.json. Node ended the stream and Chromium showed Waiting for session with no remaining 24.5°C. The two specified Tauri regression tests also passed via npm run check.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC7",
+      "probe": "npm run check ran the standalone-dashboard Playwright fake-clock test with actual EventSource requests aborted at the network boundary. Observed one Weather request at 0 s, none more at 4.999 s, exactly one retry at 5 s, none more at 9.999 s and exactly one retry at 10 s; all requests were /sse?dashboard=weather.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC8",
+      "probe": "In the same real-Hono Chromium session after Weather lost 24.5°C, loaded an IRSDKMock fixture with air temperature 26°C. Without reloading, the one replacement Weather stream rendered 26.0°C and removed Waiting for session.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC9",
+      "probe": "npm run check ran the overlay-manager Playwright tests with native IPC simulated. Selected enabled Weather at reported port 3210 and disabled Fuel at 49152; checked each exact URL, CSS user-select:text, absence of a link, and text bounds below the selected preview image.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC10",
+      "probe": "npm run check ran both overlay-manager Playwright cases: with Weather selected and an initial null port there was no localhost URL; after Weather had a visible 3210 URL, a native reader-port event of null removed it.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC11",
+      "probe": "Windows startup intentionally not run per the spec. Supporting evidence only: ran scripts/package.ts in a temporary project with npm/install and Windows build stubbed (the stub copied the actual built dist/desktop tree), used real zip/unzip, and found byte-identical built trees for all six dashboards including index.html and assets. This does not verify node.exe or HTTP on Windows.",
+      "probeStatus": "not-run"
+    },
+    {
+      "id": "AC12",
+      "probe": "Ran scripts/package.ts in a temporary project with the build stub deliberately producing no dist/desktop. It exited nonzero with 'Missing frontend output: dist/desktop', and find confirmed no ZIP was produced.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC13",
+      "probe": "Opened http://localhost:3210/weather-dashboard/?mock=1 in Chromium against the real mock-mode Node server. Verified fixed 34.4°C, no Waiting for session, and no /sse request. The Playwright regression also passed via npm run check.",
+      "probeStatus": "passed"
+    }
+  ],
+  "notes": [
+    "npm run check passed with Node v26.13.0: 216 Vitest tests, 54 Playwright tests, 6 Rust tests, and all coverage thresholds. git diff --check passed.",
+    "No Rust, dependency, or documentation changes. The manager's single SSE subscription is unchanged. Temporary verification files were removed."
+  ],
+  "escalations": [
+    {
+      "id": "E1",
+      "question": "Can the owner run AC11 on Windows and have Maestro record the result before completion?",
+      "context": "AC11 expressly assigns Windows startup verification to the owner. The builder is on macOS and the builder done outcome requires every criterion to be passed. The sandbox archive check confirms inclusion of all six frontend trees, but cannot prove Windows node.exe startup or responses.",
+      "options": [
+        {
+          "id": "run-windows-acceptance",
+          "description": "Run the approved AC11 scenario on Windows from an extracted ZIP with Tauri closed.",
+          "consequences": "Directly verifies the remaining criterion without changing the approved contract.",
+          "nextStep": "Build the Windows ZIP with the standard packaging command, extract it, start node.exe --env-file=.env src/server/server.ts on port 3210, and record the six dashboard HTTP status and HTML results in Maestro."
+        },
+        {
+          "id": "defer-windows-acceptance",
+          "description": "Leave AC11 pending until a Windows test environment is available.",
+          "consequences": "The implementation and local evidence remain available, but completion cannot yet be recorded.",
+          "nextStep": "Keep AC11 unverified and schedule the owner-run Windows probe."
+        }
+      ],
+      "recommendation": {
+        "optionId": "run-windows-acceptance",
+        "reason": "It is the approved acceptance procedure and the only remaining unverified criterion."
+      },
+      "notes": [],
+      "resolution": {
+        "selectedOptionId": "run-windows-acceptance",
+        "decision": "Record AC11 as passed in the owner-run Windows acceptance test. The owner selected option 1 and reported the test was completed and all was OK. The result is owner-reported, not run by an agent.",
+        "reason": "The owner ran the approved Windows acceptance scenario and reported success."
+      }
+    }
+  ],
+  "version": "1.0.0",
+  "specId": "20261211-213739-serve-overlays-to-browser-obs-and-simhub"
+}

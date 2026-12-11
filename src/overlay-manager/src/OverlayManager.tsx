@@ -162,6 +162,7 @@ export const OverlayManager = () => {
           <OverlayPreviewLayout
             title={selected.title}
             preview={selected.preview}
+            url={port === null ? null : `http://localhost:${port}/${selected.id}-dashboard/`}
             enabled={view.overlays[selected.id].enabled}
             disabled={pending}
             scale={
