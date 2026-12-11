@@ -7,12 +7,14 @@ The desktop app targets Windows 11 x64. macOS is for development with local Node
 ## Driver workflow
 
 Open the [Windows desktop launcher](../README.md#download--installation) or use the [macOS development launcher](../README.md#macos-desktop-development-app). With no
-telemetry, the overlay welcome pages make positioning possible before entering a session.
+telemetry, the overlay welcome pages make positioning possible before entering a session. **Edit Layout** outlines and labels each visible overlay. **Save Layout**
+removes the outlines and labels and lets clicks pass through again.
 
 ## Integration and compatibility
 
 Tauri v2 hosts the manager and all six dashboard pages. Car Dashboard, H2H, Weather and Fuel use 800×480 windows, Spotter uses 800×200, and Traffic uses 500×200. Existing
-Car Dashboard and H2H layouts are preserved, and the newly available overlays start disabled. Spotter and Traffic do not yet have transparent desktop windows.
+Car Dashboard and H2H layouts are preserved, and the newly available overlays start disabled. During a session, Spotter and Traffic let the game show through wherever
+there is no warning on screen.
 
 The React manager controls selection and actions; the native container owns window movement, click-through and persistence. Enabled flags are independent of position
 edits. During editing, the visible windows are those enabled at entry; saving returns control to the current flags. The JSON lives next to the executable so the layout
