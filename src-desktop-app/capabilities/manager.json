@@ -5,6 +5,7 @@
     "allow-get-manager",
     "allow-set-overlay-enabled",
     "allow-edit-layout",
+    "allow-preview-overlay-scale",
     "allow-save-layout"
   ]
 }

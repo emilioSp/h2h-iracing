@@ -7,18 +7,20 @@ The desktop app targets Windows 11 x64. macOS is for development with local Node
 ## Driver workflow
 
 Open the [Windows desktop launcher](../README.md#download--installation) or use the [macOS development launcher](../README.md#macos-desktop-development-app). With no
-telemetry, the overlay welcome pages make positioning possible before entering a session. **Edit Layout** outlines and labels each visible overlay. **Save Layout**
-removes the outlines and labels and lets clicks pass through again.
+telemetry, the overlay welcome pages make positioning possible before entering a session. In **Edit Layout**, drag the labeled overlays to move them, or select one in the
+manager and use **Scale** to resize it from 25% to 150% without changing its proportions. **Save Layout** stores positions and scales, hides the outlines and labels, and
+lets clicks pass through again.
 
 ## Integration and compatibility
 
-Tauri v2 hosts the manager and all six dashboard pages. Car Dashboard, H2H, Weather and Fuel use 800×480 windows, Spotter uses 800×200, and Traffic uses 500×200. Existing
-Car Dashboard and H2H layouts are preserved, and the newly available overlays start disabled. During a session, Spotter and Traffic let the game show through wherever
-there is no warning on screen.
+At 100%, Car Dashboard, H2H, Weather and Fuel use 800×480 windows, Spotter uses 800×200, and Traffic uses 500×200. During a session, Spotter and Traffic let the game show
+through wherever there is no warning on screen.
 
-The React manager controls selection and actions; the native container owns window movement, click-through and persistence. Enabled flags are independent of position
-edits. During editing, the visible windows are those enabled at entry; saving returns control to the current flags. The JSON lives next to the executable so the layout
-travels with the extracted folder.
+During editing, the visible windows are those enabled at entry; saving returns control to the current enabled flags. Enabling or disabling an overlay saves that choice
+immediately, but does not save pending position or scale changes.
+
+`overlay-layout.json` lives beside the executable and requires a `scale` for every overlay (`1.0` means 100%). Older development files without scales are not supported.
+To start over at 100%, close the app and move the old layout file out of that folder.
 
 The launcher starts Node as a separate process: local Node on macOS, bundled `node.exe` on Windows. Dashboard URLs, SSE and the telemetry pipeline stay unchanged. The
 separate server-only launcher remains available for SimHub and OBS. The two launchers do not share a server.

@@ -1,4 +1,4 @@
-// Owns the portable JSON layout; only explicit saves write window positions.
+// Owns the portable JSON layout; only explicit saves write window positions and scales.
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::io;
@@ -43,12 +43,13 @@ impl Overlay {
         }
     }
 
-    pub(crate) fn size(self) -> (f64, f64) {
-        match self {
+    pub(crate) fn scaled_size(self, scale: Scale) -> (f64, f64) {
+        let (width, height) = match self {
             Self::Spotter => (800.0, 200.0),
             Self::Traffic => (500.0, 200.0),
             _ => (800.0, 480.0),
-        }
+        };
+        (width * scale.factor(), height * scale.factor())
     }
 
     pub(crate) fn title(self) -> &'static str {
@@ -69,24 +70,54 @@ pub(crate) struct Position {
     pub(crate) y: i32,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Deserialize, Serialize)]
+#[serde(try_from = "f64")]
+pub(crate) struct Scale(f64);
+
+impl Scale {
+    pub(crate) const MIN_PERCENT: u8 = 25;
+    pub(crate) const MAX_PERCENT: u8 = 150;
+
+    pub(crate) fn factor(self) -> f64 {
+        self.0
+    }
+}
+
+impl Default for Scale {
+    fn default() -> Self {
+        Self(1.0)
+    }
+}
+
+impl TryFrom<f64> for Scale {
+    type Error = &'static str;
+
+    fn try_from(value: f64) -> Result<Self, Self::Error> {
+        let min = f64::from(Self::MIN_PERCENT) / 100.0;
+        let max = f64::from(Self::MAX_PERCENT) / 100.0;
+        if (min..=max).contains(&value) {
+            Ok(Self(value))
+        } else {
+            Err("Overlay scale is outside the supported range")
+        }
+    }
+}
+
 #[derive(Clone, Copy, Default, Deserialize, Serialize)]
 pub(crate) struct Placement {
     pub(crate) enabled: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) position: Option<Position>,
+    pub(crate) scale: Scale,
 }
 
 #[derive(Clone, Copy, Default, Deserialize, Serialize)]
 pub(crate) struct Layout {
-    pub(crate) car: Placement,
-    pub(crate) h2h: Placement,
-    #[serde(default)]
+    car: Placement,
+    h2h: Placement,
     weather: Placement,
-    #[serde(default)]
     fuel: Placement,
-    #[serde(default)]
     spotter: Placement,
-    #[serde(default)]
     traffic: Placement,
 }
 
@@ -145,13 +176,16 @@ impl LayoutFile {
         self.write(next)
     }
 
-    pub(crate) fn save_positions(
+    pub(crate) fn save_geometry(
         &mut self,
         positions: impl IntoIterator<Item = (Overlay, Position)>,
+        draft: Layout,
     ) -> io::Result<()> {
         let mut next = self.saved;
         for (overlay, position) in positions {
-            next.placement_mut(overlay).position = Some(position);
+            let placement = next.placement_mut(overlay);
+            placement.position = Some(position);
+            placement.scale = draft.placement(overlay).scale;
         }
         self.write(next)
     }
@@ -206,7 +240,7 @@ mod tests {
     }
 
     #[test]
-    fn given_no_layout_when_opened_then_all_overlays_are_off_without_positions() {
+    fn given_no_layout_when_opened_then_all_overlays_are_off_at_original_size() {
         let directory = TestDirectory::new();
         let layout = LayoutFile::open(directory.layout_path()).unwrap().saved;
 
@@ -219,93 +253,79 @@ mod tests {
                 "{} should have no position",
                 overlay.label()
             );
+            assert_eq!(
+                placement.scale.factor(),
+                1.0,
+                "{} should use 100%",
+                overlay.label()
+            );
         }
     }
 
     #[test]
-    fn given_a_legacy_layout_when_opened_then_new_overlays_are_off_and_h2h_is_unchanged() {
+    fn given_a_layout_without_traffic_scale_when_opened_then_it_is_rejected() {
         let directory = TestDirectory::new();
         let path = directory.layout_path();
         fs::write(
             &path,
-            r#"{"car":{"enabled":false},"h2h":{"enabled":true,"position":{"x":100,"y":80}}}"#,
+            r#"{
+                "car": {"enabled": false, "scale": 1.0},
+                "h2h": {"enabled": false, "scale": 1.0},
+                "weather": {"enabled": false, "scale": 1.0},
+                "fuel": {"enabled": false, "scale": 1.0},
+                "spotter": {"enabled": false, "scale": 1.0},
+                "traffic": {"enabled": false}
+            }"#,
         )
         .unwrap();
 
-        let saved = LayoutFile::open(path).unwrap().saved;
+        let error = LayoutFile::open(path).err().unwrap();
 
-        for overlay in [
-            Overlay::Weather,
-            Overlay::Fuel,
-            Overlay::Spotter,
-            Overlay::Traffic,
-        ] {
-            let placement = saved.placement(overlay);
-            assert!(!placement.enabled, "{} should be off", overlay.label());
-            assert_eq!(
-                placement.position,
-                None,
-                "{} should have no position",
-                overlay.label()
-            );
-        }
-        assert!(saved.h2h.enabled);
-        assert_eq!(saved.h2h.position, Some(Position { x: 100, y: 80 }));
+        assert!(error.to_string().contains("missing field `scale`"));
     }
 
     #[test]
-    fn given_traffic_is_enabled_and_positioned_when_the_layout_reopens_then_traffic_is_restored() {
+    fn given_spotter_at_twenty_five_percent_when_sized_then_it_is_200_by_50() {
+        let scale = Scale::try_from(0.25).unwrap();
+        assert_eq!(Overlay::Spotter.scaled_size(scale), (200.0, 50.0));
+    }
+
+    #[test]
+    fn given_traffic_is_enabled_when_its_geometry_is_saved_then_its_position_and_scale_are_restored()
+     {
         let directory = TestDirectory::new();
         let path = directory.layout_path();
         let mut file = LayoutFile::open(path.clone()).unwrap();
         file.set_enabled(Overlay::Traffic, true).unwrap();
-        file.save_positions([(Overlay::Traffic, Position { x: 50, y: 120 })])
+        let mut draft = file.saved;
+        draft.traffic.scale = Scale(0.83);
+
+        file.save_geometry([(Overlay::Traffic, Position { x: 50, y: 120 })], draft)
             .unwrap();
 
         let saved = LayoutFile::open(path).unwrap().saved;
-
         assert!(saved.traffic.enabled);
         assert_eq!(saved.traffic.position, Some(Position { x: 50, y: 120 }));
+        assert_eq!(saved.traffic.scale, Scale(0.83));
     }
 
     #[test]
-    fn given_h2h_at_100_80_when_saved_at_350_220_then_the_file_reopens_at_350_220() {
+    fn given_saved_geometry_when_h2h_is_disabled_then_its_position_and_scale_stay_unchanged() {
         let directory = TestDirectory::new();
         let path = directory.layout_path();
-        fs::write(
-            &path,
-            r#"{"car":{"enabled":false},"h2h":{"enabled":true,"position":{"x":100,"y":80}}}"#,
-        )
-        .unwrap();
         let mut file = LayoutFile::open(path.clone()).unwrap();
-
-        file.save_positions([(Overlay::H2h, Position { x: 350, y: 220 })])
-            .unwrap();
-
-        let saved = LayoutFile::open(path).unwrap().saved;
-        assert_eq!(saved.h2h.position, Some(Position { x: 350, y: 220 }));
-        assert!(saved.h2h.enabled);
-        assert!(saved.car.position.is_none());
-    }
-
-    #[test]
-    fn given_saved_positions_when_toggles_change_then_flags_persist_without_moving_overlays() {
-        let directory = TestDirectory::new();
-        let path = directory.layout_path();
-        fs::write(
-            &path,
-            r#"{"car":{"enabled":false},"h2h":{"enabled":true,"position":{"x":100,"y":80}}}"#,
-        )
-        .unwrap();
-        let mut file = LayoutFile::open(path.clone()).unwrap();
+        file.saved.h2h = Placement {
+            enabled: true,
+            position: Some(Position { x: 100, y: 80 }),
+            scale: Scale(0.85),
+        };
+        file.write(file.saved).unwrap();
 
         file.set_enabled(Overlay::H2h, false).unwrap();
-        assert!(!LayoutFile::open(path.clone()).unwrap().saved.h2h.enabled);
 
-        file.set_enabled(Overlay::Car, true).unwrap();
         let saved = LayoutFile::open(path).unwrap().saved;
-        assert!(saved.car.enabled);
+        assert!(!saved.h2h.enabled);
         assert_eq!(saved.h2h.position, Some(Position { x: 100, y: 80 }));
-        assert!(saved.car.position.is_none());
+        assert_eq!(saved.h2h.scale, Scale(0.85));
     }
 }
