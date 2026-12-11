@@ -3,7 +3,7 @@
   "productName": "H2H iRacing Overlay",
   "identifier": "com.emiliosp.h2h-iracing",
   "build": {
-    "beforeDevCommand": "npm run car:build && npm run h2h:build && npm run desktop:manager",
+    "beforeDevCommand": "npm run car:build && npm run h2h:build && npm run weather:build && npm run fuel:build && npm run spotter:build && npm run traffic:build && npm run desktop:manager",
     "devUrl": "http://127.0.0.1:4176",
     "beforeBuildCommand": "npm run desktop:manager:build",
     "frontendDist": "../dist/overlay-manager"

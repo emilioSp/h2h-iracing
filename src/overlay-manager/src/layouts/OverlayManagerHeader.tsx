@@ -1,5 +1,5 @@
 // Shows the overlay manager title and layout action.
-import logo from '#overlay-logo';
+import logo from '../../../../site/assets/h2h-logo-square.svg';
 
 type Props = {
   editing: boolean;

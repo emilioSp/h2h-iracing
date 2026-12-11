@@ -14,6 +14,7 @@
   },
   "include": [
     "src",
+    "tests/e2e/desktop-drag-surface.test.ts",
     "tests/e2e/overlay-manager.test.ts",
     "vite.overlay-manager.config.ts",
     "playwright.config.ts"

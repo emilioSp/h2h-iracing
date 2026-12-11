@@ -2,32 +2,24 @@
 use crate::layout::{Layout, Overlay, Position};
 use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 
-// The dashboard itself stays unchanged. A drag surface is reachable only
-// when the native window is accepting mouse events in edit mode. Tauri's IPC
-// can report only the loopback origin, so the drag capability also matches `/`.
-const DRAG_SURFACE: &str = r#"
-    document.addEventListener('DOMContentLoaded', () => {
-        const surface = document.createElement('div');
-        surface.setAttribute('data-tauri-drag-region', '');
-        surface.style.cssText = 'position:fixed;inset:0;z-index:2147483647;cursor:move';
-        document.body.append(surface);
-    }, { once: true });
-"#;
-
 fn open(
     app: &AppHandle,
     port: u16,
     overlay: Overlay,
     position: Option<Position>,
 ) -> tauri::Result<()> {
-    let url = format!("http://127.0.0.1:{port}/{}", overlay.label())
+    let url = format!("http://127.0.0.1:{port}/{}", overlay.page_path())
         .parse::<tauri::Url>()
         .expect("valid loopback dashboard URL");
     let dashboard_url = url.clone();
+    let (width, height) = overlay.size();
+    let transparent = matches!(overlay, Overlay::Spotter | Overlay::Traffic);
     let mut builder = WebviewWindowBuilder::new(app, overlay.label(), WebviewUrl::External(url))
         .title(overlay.title())
-        .inner_size(800.0, 480.0)
+        .inner_size(width, height)
         .decorations(false)
+        .transparent(transparent)
+        .shadow(!transparent)
         .resizable(false)
         .maximizable(false)
         .closable(false)
@@ -35,7 +27,6 @@ fn open(
         .focused(false)
         .accept_first_mouse(true)
         .visible(false)
-        .initialization_script(DRAG_SURFACE)
         .on_navigation(move |url| url == &dashboard_url);
     if let Some(Position { x, y }) = position {
         builder = builder.position(f64::from(x), f64::from(y));
@@ -65,7 +56,8 @@ pub(crate) fn display(app: &AppHandle, port: Option<u16>, layout: Layout) -> tau
 
 fn lock(window: &WebviewWindow) -> tauri::Result<()> {
     window.set_ignore_cursor_events(true)?;
-    window.set_focusable(false)
+    window.set_focusable(false)?;
+    window.eval("document.documentElement?.removeAttribute('data-h2h-edit-layout')")
 }
 
 pub(crate) fn unlock_visible(app: &AppHandle) -> tauri::Result<()> {
@@ -73,6 +65,7 @@ pub(crate) fn unlock_visible(app: &AppHandle) -> tauri::Result<()> {
         if let Some(window) = app.get_webview_window(overlay.label()) {
             window.set_focusable(true)?;
             window.set_ignore_cursor_events(false)?;
+            window.eval("document.documentElement?.setAttribute('data-h2h-edit-layout', '')")?;
         }
     }
     Ok(())

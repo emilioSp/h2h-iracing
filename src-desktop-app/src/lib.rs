@@ -6,6 +6,7 @@ mod server;
 use crate::layout::{LayoutFile, Overlay};
 use crate::server::Server;
 use serde::Serialize;
+use std::collections::BTreeMap;
 use std::sync::Mutex;
 use tauri::{AppHandle, Manager, RunEvent, State, WebviewWindowBuilder, WindowEvent};
 
@@ -19,16 +20,23 @@ struct Desktop {
 
 #[derive(Serialize)]
 struct ManagerView {
-    car: bool,
-    h2h: bool,
+    #[serde(flatten)]
+    enabled: BTreeMap<&'static str, bool>,
     editing: bool,
 }
 
 impl Desktop {
     fn view(&self) -> ManagerView {
         ManagerView {
-            car: self.layout.saved.car.enabled,
-            h2h: self.layout.saved.h2h.enabled,
+            enabled: Overlay::ALL
+                .into_iter()
+                .map(|overlay| {
+                    (
+                        overlay.label(),
+                        self.layout.saved.placement(overlay).enabled,
+                    )
+                })
+                .collect(),
             editing: self.editing,
         }
     }
@@ -69,7 +77,7 @@ fn set_overlay_enabled(
 #[tauri::command(async)]
 fn edit_layout(app: AppHandle, state: DesktopState<'_>) -> Result<ManagerView, String> {
     let mut desktop = state.lock().expect("desktop state");
-    if desktop.layout.saved.car.enabled || desktop.layout.saved.h2h.enabled {
+    if desktop.layout.saved.has_enabled_overlays() {
         crate::overlays::unlock_visible(&app).map_err(|error| error.to_string())?;
         desktop.editing = true;
     }

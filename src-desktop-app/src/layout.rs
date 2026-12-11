@@ -9,15 +9,45 @@ use std::path::{Path, PathBuf};
 pub(crate) enum Overlay {
     Car,
     H2h,
+    Weather,
+    Fuel,
+    Spotter,
+    Traffic,
 }
 
 impl Overlay {
-    pub(crate) const ALL: [Self; 2] = [Self::Car, Self::H2h];
+    pub(crate) const ALL: [Self; 6] = [
+        Self::Car,
+        Self::H2h,
+        Self::Weather,
+        Self::Fuel,
+        Self::Spotter,
+        Self::Traffic,
+    ];
 
     pub(crate) fn label(self) -> &'static str {
         match self {
             Self::Car => "car",
             Self::H2h => "h2h",
+            Self::Weather => "weather",
+            Self::Fuel => "fuel",
+            Self::Spotter => "spotter",
+            Self::Traffic => "traffic",
+        }
+    }
+
+    pub(crate) fn page_path(self) -> &'static str {
+        match self {
+            Self::Weather => "weather-dashboard/",
+            _ => self.label(),
+        }
+    }
+
+    pub(crate) fn size(self) -> (f64, f64) {
+        match self {
+            Self::Spotter => (800.0, 200.0),
+            Self::Traffic => (500.0, 200.0),
+            _ => (800.0, 480.0),
         }
     }
 
@@ -25,6 +55,10 @@ impl Overlay {
         match self {
             Self::Car => "Car Dashboard",
             Self::H2h => "H2H",
+            Self::Weather => "Weather",
+            Self::Fuel => "Fuel",
+            Self::Spotter => "Spotter",
+            Self::Traffic => "Traffic",
         }
     }
 }
@@ -46,13 +80,31 @@ pub(crate) struct Placement {
 pub(crate) struct Layout {
     pub(crate) car: Placement,
     pub(crate) h2h: Placement,
+    #[serde(default)]
+    weather: Placement,
+    #[serde(default)]
+    fuel: Placement,
+    #[serde(default)]
+    spotter: Placement,
+    #[serde(default)]
+    traffic: Placement,
 }
 
 impl Layout {
+    pub(crate) fn has_enabled_overlays(&self) -> bool {
+        Overlay::ALL
+            .into_iter()
+            .any(|overlay| self.placement(overlay).enabled)
+    }
+
     pub(crate) fn placement(&self, overlay: Overlay) -> &Placement {
         match overlay {
             Overlay::Car => &self.car,
             Overlay::H2h => &self.h2h,
+            Overlay::Weather => &self.weather,
+            Overlay::Fuel => &self.fuel,
+            Overlay::Spotter => &self.spotter,
+            Overlay::Traffic => &self.traffic,
         }
     }
 
@@ -60,6 +112,10 @@ impl Layout {
         match overlay {
             Overlay::Car => &mut self.car,
             Overlay::H2h => &mut self.h2h,
+            Overlay::Weather => &mut self.weather,
+            Overlay::Fuel => &mut self.fuel,
+            Overlay::Spotter => &mut self.spotter,
+            Overlay::Traffic => &mut self.traffic,
         }
     }
 }
@@ -150,11 +206,66 @@ mod tests {
     }
 
     #[test]
-    fn given_no_layout_when_opened_then_both_overlays_are_off_without_positions() {
+    fn given_no_layout_when_opened_then_all_overlays_are_off_without_positions() {
         let directory = TestDirectory::new();
         let layout = LayoutFile::open(directory.layout_path()).unwrap().saved;
-        assert!(!layout.car.enabled && !layout.h2h.enabled);
-        assert!(layout.car.position.is_none() && layout.h2h.position.is_none());
+
+        for overlay in Overlay::ALL {
+            let placement = layout.placement(overlay);
+            assert!(!placement.enabled, "{} should be off", overlay.label());
+            assert_eq!(
+                placement.position,
+                None,
+                "{} should have no position",
+                overlay.label()
+            );
+        }
+    }
+
+    #[test]
+    fn given_a_legacy_layout_when_opened_then_new_overlays_are_off_and_h2h_is_unchanged() {
+        let directory = TestDirectory::new();
+        let path = directory.layout_path();
+        fs::write(
+            &path,
+            r#"{"car":{"enabled":false},"h2h":{"enabled":true,"position":{"x":100,"y":80}}}"#,
+        )
+        .unwrap();
+
+        let saved = LayoutFile::open(path).unwrap().saved;
+
+        for overlay in [
+            Overlay::Weather,
+            Overlay::Fuel,
+            Overlay::Spotter,
+            Overlay::Traffic,
+        ] {
+            let placement = saved.placement(overlay);
+            assert!(!placement.enabled, "{} should be off", overlay.label());
+            assert_eq!(
+                placement.position,
+                None,
+                "{} should have no position",
+                overlay.label()
+            );
+        }
+        assert!(saved.h2h.enabled);
+        assert_eq!(saved.h2h.position, Some(Position { x: 100, y: 80 }));
+    }
+
+    #[test]
+    fn given_traffic_is_enabled_and_positioned_when_the_layout_reopens_then_traffic_is_restored() {
+        let directory = TestDirectory::new();
+        let path = directory.layout_path();
+        let mut file = LayoutFile::open(path.clone()).unwrap();
+        file.set_enabled(Overlay::Traffic, true).unwrap();
+        file.save_positions([(Overlay::Traffic, Position { x: 50, y: 120 })])
+            .unwrap();
+
+        let saved = LayoutFile::open(path).unwrap().saved;
+
+        assert!(saved.traffic.enabled);
+        assert_eq!(saved.traffic.position, Some(Position { x: 50, y: 120 }));
     }
 
     #[test]
