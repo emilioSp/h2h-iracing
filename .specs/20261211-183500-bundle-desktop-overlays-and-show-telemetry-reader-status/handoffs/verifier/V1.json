@@ -1,0 +1,73 @@
+{
+  "version": "1.0.0",
+  "specId": "20261211-183500-bundle-desktop-overlays-and-show-telemetry-reader-status",
+  "summary": "Verified all 12 criteria in native macOS Tauri sessions and both standalone stream regressions in Playwright. No findings.",
+  "acceptanceCriteria": [
+    {
+      "id": "AC1",
+      "probe": "Launched the native app with a fresh layout twice: first with PATH=/usr/bin:/bin, then with the actual managed Node child gated before bind by a preload. Clicked Weather and Enabled in each manager; both showed Weather On while loopback port 4173 was still closed.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC2",
+      "probe": "With Node unavailable, enabled all six overlays and clicked Edit Layout. Queried each separately labeled native window: all six were visible at their own tauri://localhost/<id>-dashboard/index.html?mock=1 page. Observed Car ABS, H2H Morgan, Weather 34.4°C, Fuel 42.5, Spotter's yellow segment and Traffic Sam Carter.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC3",
+      "probe": "In offline native Edit Layout, confirmed Weather's slider was 100%, moved the native window to (214,176), set the slider to 110%, and clicked Save Layout. The saved JSON contained that position and scale 1.1. On reopening Edit Layout, the visible window retained the same bounds (214,176,881,528) and the slider showed 110%.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC4",
+      "probe": "Sent Python urllib GETs to the managed reader on 127.0.0.1:4173. Both /car and /weather-dashboard/preview.json returned HTTP 404. Inspected src/server/app.ts: only GET /sse is registered.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC5",
+      "probe": "With disconnected.json loaded and Weather enabled, confirmed the native manager showed stopped and TCP 4173 was closed. Released the managed Node preload; TCP connected and the original manager showed Telemetry reader started. Its page marker survived the lifecycle transitions.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC6",
+      "probe": "Launched native Tauri with Node excluded from PATH. Rust logged executable-not-found; the manager's status element read Telemetry reader stopped and its controls remained usable.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC7",
+      "probe": "After the native manager showed started, identified the managed child with pgrep -P and sent it SIGKILL. The same manager showed Telemetry reader stopped without losing its page marker.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC8",
+      "probe": "Observed live Weather at 24.5°C, then switched the reader's IRSDKMock from weather-and-fuel-with-player.json to disconnected.json. Weather hid on stream loss, the reader still accepted TCP connections, and the manager still displayed Telemetry reader started. Restoring the fixture allowed live data again.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC9",
+      "probe": "Enabled only Weather and Fuel before releasing the managed child's startup gate. Recorded actual HTTP request URLs in Node and EventSource construction in the manager. Late readiness produced exactly one request: /sse?dashboard=weather&dashboard=fuel.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC10",
+      "probe": "Switched the managed reader to weather-and-fuel-with-player.json. Queried the visible native tauri://localhost/weather-dashboard/index.html window and observed 24.5°C from the live SSE update, not the 34.4°C preview.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC11",
+      "probe": "With the Weather-only subscription active, confirmed Weather showed 24.5°C and its native window was visible. Killed the managed Node child and polled the native window's is_visible(): it became false.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC12",
+      "probe": "Observed the native Weather-only EventSource on port 4173, killed its managed child, and waited for stopped. The manager's EventSource history was unchanged 5.6 seconds later. The Playwright retry regression also verified zero new HTTP requests after stream closure, a Rust stop notification and 5,001 ms.",
+      "probeStatus": "passed"
+    }
+  ],
+  "findings": [],
+  "notes": [
+    "Ran npm run check in an isolated copy of the live files to contain formatter, lint and build writes: 219 Vitest, 42 Playwright and 6 Rust tests passed. Confirmed the no-port and edit/save stream regressions ran. cargo fmt --manifest-path src-desktop-app/Cargo.toml -- --check and git diff --check passed.",
+    "Native automation used a temporary stdin probe in the copied Rust app for UI actions, DOM reads, moving Weather and querying native geometry/visibility. Compared tracked and non-ignored candidate files with the checked copy; only the deliberate probe differed. Removed the copy and harness. No product files were changed.",
+    "Windows runtime and real iRacing checks remain deferred to the owner per the revised spec."
+  ]
+}

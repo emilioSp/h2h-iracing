@@ -14,7 +14,7 @@ test('given no live telemetry when opening Weather in Edit Layout then it uses o
     previewRequests.push(new URL(request.url()).pathname);
   });
 
-  await page.goto('/weather-dashboard/?mock=1');
+  await page.goto('/weather-dashboard/index.html?mock=1');
 
   await expect(page.getByText('34.4°C', { exact: true })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-visibility', 'true');
@@ -27,22 +27,25 @@ test('given Weather has only preview data when returning to live mode then it re
   page,
 }) => {
   await emulateDesktopOverlay({ page, dashboard: dashboardType.WEATHER });
-  await page.goto('/weather-dashboard/?mock=1');
+  await page.goto('/weather-dashboard/index.html?mock=1');
   await expect(page.getByText('34.4°C', { exact: true })).toBeVisible();
 
-  await page.goto('/weather-dashboard/');
+  await page.goto('/weather-dashboard/index.html');
   await expect(page.locator('html')).toHaveAttribute('data-visibility', 'false');
   await expect(page.locator('#root')).toBeEmpty();
 });
 
 for (const { name, selector } of [
+  { name: 'car', selector: 'text=ABS' },
+  { name: 'h2h', selector: 'text=Morgan' },
+  { name: 'fuel', selector: 'text=42.5' },
   { name: 'spotter', selector: '.bg-yellow' },
-  { name: 'traffic', selector: '.truncate' },
+  { name: 'traffic', selector: 'text=Sam Carter' },
 ]) {
-  test(`given no stream for ${name} when opening its preview then it shows an alert`, async ({
+  test(`given no telemetry for ${name} when opening its bundled page in Edit Layout then its preview renders`, async ({
     page,
   }) => {
-    await page.goto(`/${name}?mock=1`);
+    await page.goto(`/${name}-dashboard/index.html?mock=1`);
     await expect(page.locator('#root').locator(selector).first()).toBeVisible();
   });
 }

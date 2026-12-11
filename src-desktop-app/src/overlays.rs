@@ -6,13 +6,12 @@ fn open(
     app: &AppHandle,
     overlay: Overlay,
     placement: Placement,
-    url: tauri::Url,
+    page: String,
+    dashboard_url: tauri::Url,
 ) -> tauri::Result<WebviewWindow> {
-    let mut dashboard_url = url.clone();
-    dashboard_url.set_query(None);
     let (width, height) = overlay.scaled_size(placement.scale);
     let transparent = matches!(overlay, Overlay::Spotter | Overlay::Traffic);
-    let mut builder = WebviewWindowBuilder::new(app, overlay.label(), WebviewUrl::External(url))
+    let mut builder = WebviewWindowBuilder::new(app, overlay.label(), WebviewUrl::App(page.into()))
         .title(overlay.title())
         .inner_size(width, height)
         .decorations(false)
@@ -41,7 +40,6 @@ fn open(
 
 pub(crate) fn display(
     app: &AppHandle,
-    port: u16,
     overlay: Overlay,
     placement: Placement,
     editing: bool,
@@ -54,14 +52,21 @@ pub(crate) fn display(
         };
     }
 
-    let mut url = format!("http://127.0.0.1:{port}/{}", overlay.page_path())
+    // Match Tauri's default origin on each platform so navigation stays on this overlay's page.
+    let origin = if cfg!(windows) {
+        "http://tauri.localhost"
+    } else {
+        "tauri://localhost"
+    };
+    let path = format!("{}-dashboard/index.html", overlay.label());
+    let dashboard_url = format!("{origin}/{path}")
         .parse::<tauri::Url>()
-        .expect("valid loopback dashboard URL");
-    if editing {
-        url.query_pairs_mut().append_pair("mock", "1");
-    }
+        .expect("bundled dashboard URL");
+    let query = editing.then_some("mock=1");
 
     let window = if let Some(window) = window {
+        let mut url = dashboard_url;
+        url.set_query(query);
         if window.url()? == url {
             return Ok(());
         }
@@ -69,7 +74,12 @@ pub(crate) fn display(
         window.navigate(url)?;
         window
     } else {
-        open(app, overlay, placement, url)?
+        let page = if editing {
+            format!("{path}?mock=1")
+        } else {
+            path
+        };
+        open(app, overlay, placement, page, dashboard_url)?
     };
     window.set_focusable(editing)?;
     window.set_ignore_cursor_events(!editing)

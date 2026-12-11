@@ -8,7 +8,7 @@ export default defineConfig({
   base: '/traffic-dashboard/',
   plugins: [react(), tailwindcss()],
   build: {
-    outDir: '../../dist/traffic-dashboard',
+    outDir: '../../dist/desktop/traffic-dashboard',
     emptyOutDir: true,
   },
 });

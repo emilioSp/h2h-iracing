@@ -1,0 +1,75 @@
+{
+  "status": "done",
+  "summary": "Verified the existing implementation against the revised native macOS contract. All 12 acceptance criteria and both standalone stream regressions passed. The implementation did not need further changes.",
+  "acceptanceCriteria": [
+    {
+      "id": "AC1",
+      "probe": "Ran a temporary native macOS Tauri probe against a copied cargo-built executable with a fresh layout. With PATH=/usr/bin:/bin, Node could not spawn and the manager still let me enable Weather. In a separate launch, held the managed Node child before bind using a gated preload; the manager let me enable Weather while loopback port 4173 was still closed.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC2",
+      "probe": "In the same native offline probe, enabled Car Dashboard, H2H, Weather, Fuel, Spotter, and Traffic and clicked Edit Layout. Each local page at /<overlay>-dashboard/index.html?mock=1 rendered its own preview (ABS, Morgan, 34.4°C, 42.5, painted Spotter segment, and Sam Carter respectively). CoreGraphics reported seven on-screen windows including the manager. The six Playwright preview cases in tests/e2e/desktop-dashboard-data.test.ts also passed.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC3",
+      "probe": "In native Edit Layout with no Node, confirmed Weather started at 100%. Set the manager range input to 110% and used a temporary Weather-only native set_position call to move it to (310,220). Clicked Save Layout, checked overlay-layout.json for (310,220) and scale 1.1, and reopened Edit Layout; the actual native window had the same moved bounds and the manager showed 110%. The matching Rust regression passed in npm run check.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC4",
+      "probe": "With the real managed Node server listening on 127.0.0.1:4173, issued HTTP GET requests with Python urllib to /car and /weather-dashboard/preview.json; both returned 404. The matching Hono request tests passed in npm run check.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC5",
+      "probe": "With the managed Node child gated before bind and IRSDKMock using disconnected.json, enabled Weather while the manager said stopped. Released the preload, confirmed the port accepted connections, and observed Telemetry reader started on the same manager page instance.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC6",
+      "probe": "Launched native macOS Tauri with PATH=/usr/bin:/bin. Confirmed Rust logged the spawn failure, no managed Node child existed, and the manager showed Telemetry reader stopped.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC7",
+      "probe": "In the managed native session, confirmed Telemetry reader started, found the app's Node child via pgrep -P, and sent SIGKILL to that child. The same manager page changed to Telemetry reader stopped.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC8",
+      "probe": "In the native session, the actual Node server used IRSDKMock with weather-and-fuel-with-player.json and displayed live Weather. Switched IRSDKMock to disconnected.json. Node finished the SSE response, the native manager closed EventSource, and Weather cleared; the original Node PID still listened and the same manager still showed Telemetry reader started.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC9",
+      "probe": "With port 4173 closed and the native manager in live mode, enabled only Weather and Fuel. Released the managed process preload. Observed one EventSource opening and exactly one corresponding actual Node HTTP request to /sse?dashboard=weather&dashboard=fuel.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC10",
+      "probe": "With the actual managed reader feeding weather-and-fuel-with-player.json through SSE, observed 24.5°C in the bundled Weather page and confirmed the native window was on screen using CoreGraphics. The Playwright Weather/Fuel routing case also passed.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC11",
+      "probe": "Restored the live fixture after the simulated disconnect, disabled Fuel, and confirmed the Weather-only subscription showed 24.5°C on screen. Killed the actual managed Node PID. CoreGraphics confirmed Weather's window was no longer on screen.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC12",
+      "probe": "In the native Weather-only session on port 4173, killed the managed Node PID; confirmed the manager said stopped and its EventSource closed. After 5.5 seconds there was no new Weather EventSource attempt. The Playwright Weather retry test on port 4173 also advanced 5,001 ms after the stop notification and found no new request.",
+      "probeStatus": "passed"
+    }
+  ],
+  "notes": [
+    "npm run check passed: 219 Vitest, 42 Playwright, and 6 Rust tests. The standalone no-port and edit/save stream regressions both passed. cargo fmt --manifest-path src-desktop-app/Cargo.toml -- --check and git diff --check passed.",
+    "Restored the temporary Rust positioning probe, removed the temporary native harness and its files, and rebuilt the original frontend and native executable. No dependencies were installed.",
+    "Windows runtime and real iRacing smoke checks are deferred to the owner, per the revised spec.",
+    "The marketing site and docs/TECH_STACK.md still reference older SimHub/OBS or browser distribution workflows. They were not changed during this pass."
+  ],
+  "escalations": [],
+  "version": "1.0.0",
+  "specId": "20261211-183500-bundle-desktop-overlays-and-show-telemetry-reader-status"
+}

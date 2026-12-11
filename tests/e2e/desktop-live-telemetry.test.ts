@@ -36,7 +36,7 @@ const test = base.extend<{ telemetry: { port: number; streams: ServerResponse[] 
     });
 
     const address = await new Promise<ReturnType<typeof server.address>>((resolve) => {
-      server.listen(0, '127.0.0.1', () => resolve(server.address()));
+      server.listen(4173, '127.0.0.1', () => resolve(server.address()));
     });
 
     if (!isTcpAddress(address)) throw new Error('Expected a loopback port');
@@ -76,6 +76,14 @@ const observeStreams = async (page: Page) => {
 const pauseClock = async (page: Page) => {
   await page.clock.install({ time: 0 });
   await page.clock.pauseAt(1_000);
+};
+
+type ReaderChange = { page: Page; port: number | null };
+
+const reportReaderPort = async ({ page, port }: ReaderChange) => {
+  await page.evaluate((port) => {
+    window.dispatchEvent(new CustomEvent('telemetry-reader-port', { detail: port }));
+  }, port);
 };
 
 const weather = {
@@ -230,6 +238,69 @@ test('given Weather is enabled when Node has reported no port then no stream ope
   expect(await page.locator('html').getAttribute('data-streams')).toBeNull();
 });
 
+test('given the reader is not ready when it starts listening then the manager shows started and subscribes once for the current overlays', async ({
+  page,
+  telemetry,
+}) => {
+  await observeStreams(page);
+  await openManager({ page, enabled: { fuel: true } });
+  await page.getByRole('button', { name: 'Weather Off' }).click();
+  await page.getByRole('switch', { name: 'Enabled' }).click();
+  await expect(page.getByRole('button', { name: 'Weather On' })).toBeVisible();
+  await expect(page.getByText('Telemetry reader stopped')).toBeVisible();
+  expect(telemetry.streams).toHaveLength(0);
+
+  await reportReaderPort({ page, port: telemetry.port });
+
+  await expect(page.getByText('Telemetry reader started')).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-streams', 'open weather,fuel');
+  await expect.poll(() => telemetry.streams.length).toBe(1);
+});
+
+test('given Weather is receiving live values when Rust reports the reader stopped then Weather hides and the manager shows stopped', async ({
+  page,
+  context,
+  telemetry,
+}) => {
+  const overlay = await context.newPage();
+  await openOverlay({
+    page: overlay,
+    dashboard: dashboardType.WEATHER,
+    path: '/weather-dashboard/index.html',
+  });
+  await relayNativeEvents({ page, overlays: { weather: overlay } });
+  await openManager({ page, enabled: { weather: true }, port: telemetry.port });
+  await expect(page.getByText('Telemetry reader started')).toBeVisible();
+  await expect.poll(() => telemetry.streams.length).toBe(1);
+  sendUpdate({ stream: telemetry.streams[0], dashboard: dashboardType.WEATHER, data: weather });
+  await expect(overlay.getByText('24.5°C', { exact: true })).toBeVisible();
+
+  await reportReaderPort({ page, port: null });
+
+  await expect(page.getByText('Telemetry reader stopped')).toBeVisible();
+  await expect(overlay.locator('html')).toHaveAttribute('data-visibility', 'false');
+  await expect(overlay.locator('#root')).toBeEmpty();
+});
+
+test('given Weather is waiting to retry on port 4173 when Rust reports the reader stopped then no new request is made', async ({
+  page,
+  telemetry,
+}) => {
+  await observeStreams(page);
+  await pauseClock(page);
+  await openManager({ page, enabled: { weather: true }, port: telemetry.port });
+  await expect.poll(() => telemetry.streams.length).toBe(1);
+  telemetry.streams[0]?.end();
+  await expect(page.locator('html')).toHaveAttribute('data-streams', 'open weather → close');
+
+  await reportReaderPort({ page, port: null });
+  await expect(page.getByText('Telemetry reader stopped')).toBeVisible();
+  await page.clock.runFor(5_001);
+
+  await expect(page.locator('html')).toHaveAttribute('data-streams', 'open weather → close');
+  expect(telemetry.streams).toHaveLength(1);
+});
+
 test('given Weather and Fuel are listening when Weather reports 24.5°C then only Weather receives and displays it', async ({
   page,
   context,
@@ -240,9 +311,13 @@ test('given Weather and Fuel are listening when Weather reports 24.5°C then onl
   await openOverlay({
     page: weatherPage,
     dashboard: dashboardType.WEATHER,
-    path: '/weather-dashboard/',
+    path: '/weather-dashboard/index.html',
   });
-  await openOverlay({ page: fuelPage, dashboard: dashboardType.FUEL, path: '/fuel' });
+  await openOverlay({
+    page: fuelPage,
+    dashboard: dashboardType.FUEL,
+    path: '/fuel-dashboard/index.html',
+  });
 
   const emitted = await relayNativeEvents({
     page,
@@ -292,7 +367,7 @@ for (const { dashboard, idle, alert, selector, text } of [
     telemetry,
   }) => {
     const overlay = await context.newPage();
-    await openOverlay({ page: overlay, dashboard, path: `/${dashboard}` });
+    await openOverlay({ page: overlay, dashboard, path: `/${dashboard}-dashboard/index.html` });
     const emitted = await relayNativeEvents({ page, overlays: { [dashboard]: overlay } });
     await openManager({ page, enabled: { [dashboard]: true }, port: telemetry.port });
     await expect.poll(() => telemetry.streams.length).toBe(1);
@@ -317,9 +392,13 @@ test('given Weather shows 24.5°C and Fuel shows 12.5 L when Node ends the strea
   await openOverlay({
     page: weatherPage,
     dashboard: dashboardType.WEATHER,
-    path: '/weather-dashboard/',
+    path: '/weather-dashboard/index.html',
   });
-  await openOverlay({ page: fuelPage, dashboard: dashboardType.FUEL, path: '/fuel' });
+  await openOverlay({
+    page: fuelPage,
+    dashboard: dashboardType.FUEL,
+    path: '/fuel-dashboard/index.html',
+  });
   await relayNativeEvents({ page, overlays: { weather: weatherPage, fuel: fuelPage } });
   await openManager({ page, enabled: { weather: true, fuel: true }, port: telemetry.port });
   await expect.poll(() => telemetry.streams.length).toBe(1);
@@ -336,6 +415,7 @@ test('given Weather shows 24.5°C and Fuel shows 12.5 L when Node ends the strea
   await expect(fuelPage.locator('html')).toHaveAttribute('data-visibility', 'false');
   await expect(weatherPage.locator('#root')).toBeEmpty();
   await expect(fuelPage.locator('#root')).toBeEmpty();
+  await expect(page.getByText('Telemetry reader started')).toBeVisible();
 });
 
 test('given Weather and Fuel remain enabled when their stream fails then exactly one retry starts at five seconds', async ({
@@ -415,7 +495,7 @@ test('given Weather hid after losing 24.5°C when its retry receives 26°C then 
   await openOverlay({
     page: overlay,
     dashboard: dashboardType.WEATHER,
-    path: '/weather-dashboard/',
+    path: '/weather-dashboard/index.html',
   });
   await relayNativeEvents({ page, overlays: { weather: overlay } });
   await openManager({ page, enabled: { weather: true }, port: telemetry.port });

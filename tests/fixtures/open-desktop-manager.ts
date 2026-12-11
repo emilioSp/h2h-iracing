@@ -29,14 +29,23 @@ export const openManager = async ({ page, enabled, port }: OpenManagerInput) => 
       Object.entries(initial).map(([id, enabled]) => [id, { enabled, editable: false, scale: 1 }]),
     );
 
-    const view = { port, overlays, editing: false, scale_range: [25, 150] };
+    const view = { overlays, editing: false, scale_range: [25, 150] };
+    const callbacks: ((event: { payload: number | null }) => void)[] = [];
     Object.defineProperty(window, '__TAURI_INTERNALS__', {
       value: {
+        transformCallback: (callback: (event: { payload: number | null }) => void) => callbacks.push(callback) - 1,
         invoke: async (
           command: string,
-          args: { overlay: Overlay; enabled: boolean; scale: number },
+          args: { overlay: Overlay; enabled: boolean; scale: number; handler: number; event: string },
         ) => {
           switch (command) {
+            case 'get_telemetry_reader_port':
+              return port;
+            case 'plugin:event|listen':
+              window.addEventListener(args.event, (event) => {
+                if (event instanceof CustomEvent) callbacks[args.handler]?.({ payload: event.detail });
+              });
+              return args.handler;
             case 'get_manager':
               return view;
             case 'edit_layout':
@@ -61,7 +70,7 @@ export const openManager = async ({ page, enabled, port }: OpenManagerInput) => 
 
               return view;
             case 'plugin:event|emit_to':
-              return Reflect.get(window, 'relayDashboardEvent')(args);
+              return Reflect.get(window, 'relayDashboardEvent')?.(args);
             default:
               throw new Error(`Unexpected native command: ${command}`);
           }
