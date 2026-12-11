@@ -25,23 +25,39 @@ const openManager = async ({ page, enabled }: OpenManagerInput) => {
   };
 
   await page.addInitScript((initial) => {
-    const view = { ...initial, editing: false };
+    const overlays = Object.fromEntries(
+      Object.entries(initial).map(([id, enabled]) => [id, { enabled, editable: false, scale: 1 }]),
+    );
+
+    const view = { overlays, editing: false, scale_range: [25, 150] };
     Object.defineProperty(window, '__TAURI_INTERNALS__', {
       value: {
-        invoke: async (command: string, args: { overlay: Overlay; enabled: boolean }) => {
+        invoke: async (
+          command: string,
+          args: { overlay: Overlay; enabled: boolean; scale: number },
+        ) => {
           switch (command) {
             case 'get_manager':
               return view;
             case 'edit_layout':
               view.editing = true;
 
+              for (const overlay of Object.values(overlays)) overlay.editable = overlay.enabled;
+
               return view;
+            case 'preview_overlay_scale':
+              await fetch('/__preview-scale', { method: 'POST', body: JSON.stringify(args) });
+              overlays[args.overlay].scale = args.scale;
+
+              return;
             case 'save_layout':
               view.editing = false;
 
+              for (const overlay of Object.values(overlays)) overlay.editable = false;
+
               return view;
             case 'set_overlay_enabled':
-              view[args.overlay] = args.enabled;
+              overlays[args.overlay].enabled = args.enabled;
 
               return view;
             default:
@@ -203,6 +219,48 @@ test('given only H2H is on when Car Dashboard is enabled while editing then it r
 
   await expect(page.getByRole('button', { name: 'Edit Layout' })).toBeEnabled();
   await expect(page.getByRole('switch', { name: 'Enabled' })).toBeChecked();
+});
+
+test('given a resize is in flight when the slider moves again then Save Layout waits for the latest preview', async ({
+  page,
+}) => {
+  const firstPreview = Promise.withResolvers<void>();
+  const releasePreview = Promise.withResolvers<void>();
+  const previews: { overlay: string; scale: number }[] = [];
+  await page.route('**/__preview-scale', async (route) => {
+    const preview = route.request().postDataJSON();
+    previews.push(preview);
+
+    if (preview.scale === 0.99) {
+      firstPreview.resolve();
+      await releasePreview.promise;
+    }
+
+    await route.fulfill({ status: 204 });
+  });
+  await openManager({ page, enabled: { car: true } });
+  const slider = page.getByRole('slider', { name: 'Scale' });
+  await expect(slider).toBeHidden();
+  await page.getByRole('button', { name: 'Edit Layout' }).click();
+
+  await slider.press('ArrowLeft');
+  await firstPreview.promise;
+  await slider.press('ArrowLeft');
+  await slider.press('ArrowLeft');
+  await expect(slider).toHaveValue('97');
+  const save = page.getByRole('button', { name: 'Save Layout' });
+  await save.click();
+
+  await expect(save).toBeDisabled();
+  releasePreview.resolve();
+  await expect(page.getByRole('button', { name: 'Edit Layout' })).toBeEnabled();
+  expect(previews).toEqual([
+    { overlay: 'car', scale: 0.99 },
+    { overlay: 'car', scale: 0.97 },
+  ]);
+
+  await page.getByRole('button', { name: 'Edit Layout' }).click();
+  await expect(slider).toHaveValue('97');
 });
 
 test('given all overlays are off when Car Dashboard is enabled in normal mode then the timing sheet shows it on', async ({

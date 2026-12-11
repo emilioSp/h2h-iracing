@@ -3,7 +3,7 @@ mod layout;
 mod overlays;
 mod server;
 
-use crate::layout::{LayoutFile, Overlay};
+use crate::layout::{Layout, LayoutFile, Overlay, Scale};
 use crate::server::Server;
 use serde::Serialize;
 use std::collections::BTreeMap;
@@ -15,29 +15,43 @@ const MANAGER_WINDOW: &str = "manager";
 struct Desktop {
     port: Option<u16>,
     layout: LayoutFile,
-    editing: bool,
+    draft: Option<Layout>,
+}
+
+#[derive(Serialize)]
+struct OverlayView {
+    enabled: bool,
+    editable: bool,
+    scale: Scale,
 }
 
 #[derive(Serialize)]
 struct ManagerView {
-    #[serde(flatten)]
-    enabled: BTreeMap<&'static str, bool>,
+    overlays: BTreeMap<&'static str, OverlayView>,
     editing: bool,
+    scale_range: (u8, u8),
 }
 
 impl Desktop {
     fn view(&self) -> ManagerView {
         ManagerView {
-            enabled: Overlay::ALL
+            overlays: Overlay::ALL
                 .into_iter()
                 .map(|overlay| {
+                    let saved = self.layout.saved.placement(overlay);
+                    let draft = self.draft.as_ref().map(|layout| layout.placement(overlay));
                     (
                         overlay.label(),
-                        self.layout.saved.placement(overlay).enabled,
+                        OverlayView {
+                            enabled: saved.enabled,
+                            editable: draft.is_some_and(|placement| placement.enabled),
+                            scale: draft.unwrap_or(saved).scale,
+                        },
                     )
                 })
                 .collect(),
-            editing: self.editing,
+            editing: self.draft.is_some(),
+            scale_range: (Scale::MIN_PERCENT, Scale::MAX_PERCENT),
         }
     }
 
@@ -66,7 +80,7 @@ fn set_overlay_enabled(
         .layout
         .set_enabled(overlay, enabled)
         .map_err(|error| error.to_string())?;
-    if !desktop.editing {
+    if desktop.draft.is_none() {
         desktop
             .display_saved(&app)
             .map_err(|error| error.to_string())?;
@@ -77,26 +91,44 @@ fn set_overlay_enabled(
 #[tauri::command(async)]
 fn edit_layout(app: AppHandle, state: DesktopState<'_>) -> Result<ManagerView, String> {
     let mut desktop = state.lock().expect("desktop state");
-    if desktop.layout.saved.has_enabled_overlays() {
+    if desktop.draft.is_none() && desktop.layout.saved.has_enabled_overlays() {
         crate::overlays::unlock_visible(&app).map_err(|error| error.to_string())?;
-        desktop.editing = true;
+        desktop.draft = Some(desktop.layout.saved);
     }
     Ok(desktop.view())
 }
 
 #[tauri::command(async)]
+fn preview_overlay_scale(
+    app: AppHandle,
+    state: DesktopState<'_>,
+    overlay: Overlay,
+    scale: Scale,
+) -> Result<(), String> {
+    let mut desktop = state.lock().expect("desktop state");
+    let draft = desktop.draft.as_mut().ok_or("Layout is not being edited")?;
+    let window = app
+        .get_webview_window(overlay.label())
+        .filter(|_| draft.placement(overlay).enabled)
+        .ok_or("Overlay is not visible in Edit Layout")?;
+    crate::overlays::resize(&window, overlay, scale).map_err(|error| error.to_string())?;
+    draft.placement_mut(overlay).scale = scale;
+    Ok(())
+}
+
+#[tauri::command(async)]
 fn save_layout(app: AppHandle, state: DesktopState<'_>) -> Result<ManagerView, String> {
     let mut desktop = state.lock().expect("desktop state");
-    if desktop.editing {
+    if let Some(draft) = desktop.draft {
         let positions = crate::overlays::positions(&app).map_err(|error| error.to_string())?;
         desktop
             .layout
-            .save_positions(positions)
+            .save_geometry(positions, draft)
             .map_err(|error| error.to_string())?;
         desktop
             .display_saved(&app)
             .map_err(|error| error.to_string())?;
-        desktop.editing = false;
+        desktop.draft = None;
     }
     Ok(desktop.view())
 }
@@ -109,7 +141,7 @@ pub fn run() {
             let desktop = Desktop {
                 port: server.port,
                 layout,
-                editing: false,
+                draft: None,
             };
             desktop.display_saved(app.handle())?;
             app.manage(Mutex::new(desktop));
@@ -130,6 +162,7 @@ pub fn run() {
             get_manager,
             set_overlay_enabled,
             edit_layout,
+            preview_overlay_scale,
             save_layout
         ])
         .on_window_event(|window, event| {

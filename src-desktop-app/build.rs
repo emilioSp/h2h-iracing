@@ -5,6 +5,7 @@ fn main() {
             "get_manager",
             "set_overlay_enabled",
             "edit_layout",
+            "preview_overlay_scale",
             "save_layout",
         ]),
     ))

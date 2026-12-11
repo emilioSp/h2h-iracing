@@ -1,4 +1,4 @@
-// Arranges the selected overlay's title, toggle and preview in the right column.
+// Arranges the selected overlay's title, controls and preview in the right column.
 import { OverlayPreview } from '#overlay-manager/components/OverlayPreview.tsx';
 
 type Props = {
@@ -6,6 +6,9 @@ type Props = {
   preview: string;
   enabled: boolean;
   disabled: boolean;
+  scale: number | undefined;
+  scaleRange: [number, number];
+  onScaleChange: (scale: number) => void;
   onEnabledChange: (enabled: boolean) => void;
 };
 
@@ -14,6 +17,9 @@ export const OverlayPreviewLayout = ({
   preview,
   enabled,
   disabled,
+  scale,
+  scaleRange: [minScale, maxScale],
+  onScaleChange,
   onEnabledChange,
 }: Props) => (
   <section aria-labelledby="overlay-title" className="p-3.5">
@@ -33,6 +39,25 @@ export const OverlayPreviewLayout = ({
         />
       </label>
     </div>
+    {scale !== undefined && (
+      <label className="mt-3 grid grid-cols-[auto_1fr_auto] items-center gap-3 px-3 text-sm">
+        <span>Scale</span>
+        <input
+          type="range"
+          min={minScale}
+          max={maxScale}
+          step={1}
+          value={Math.round(scale * 100)}
+          aria-valuetext={`${Math.round(scale * 100)}%`}
+          disabled={disabled}
+          onChange={(event) => onScaleChange(event.currentTarget.valueAsNumber / 100)}
+          className="w-full accent-accent"
+        />
+        <span aria-hidden="true" className="w-10 text-right font-mono">
+          {Math.round(scale * 100)}%
+        </span>
+      </label>
+    )}
     <OverlayPreview title={title} src={preview} />
   </section>
 );

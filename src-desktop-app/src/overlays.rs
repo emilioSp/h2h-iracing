@@ -1,18 +1,13 @@
 // Opens, locks and positions only the native windows for the existing dashboards.
-use crate::layout::{Layout, Overlay, Position};
-use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
+use crate::layout::{Layout, Overlay, Placement, Position, Scale};
+use tauri::{AppHandle, LogicalSize, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 
-fn open(
-    app: &AppHandle,
-    port: u16,
-    overlay: Overlay,
-    position: Option<Position>,
-) -> tauri::Result<()> {
+fn open(app: &AppHandle, port: u16, overlay: Overlay, placement: Placement) -> tauri::Result<()> {
     let url = format!("http://127.0.0.1:{port}/{}", overlay.page_path())
         .parse::<tauri::Url>()
         .expect("valid loopback dashboard URL");
     let dashboard_url = url.clone();
-    let (width, height) = overlay.size();
+    let (width, height) = overlay.scaled_size(placement.scale);
     let transparent = matches!(overlay, Overlay::Spotter | Overlay::Traffic);
     let mut builder = WebviewWindowBuilder::new(app, overlay.label(), WebviewUrl::External(url))
         .title(overlay.title())
@@ -28,12 +23,17 @@ fn open(
         .accept_first_mouse(true)
         .visible(false)
         .on_navigation(move |url| url == &dashboard_url);
-    if let Some(Position { x, y }) = position {
+    if let Some(Position { x, y }) = placement.position {
         builder = builder.position(f64::from(x), f64::from(y));
     }
 
     let window = builder.build()?;
-    if let Err(error) = lock(&window).and_then(|()| window.show()) {
+    let show = || {
+        window.set_zoom(placement.scale.factor())?;
+        lock(&window)?;
+        window.show()
+    };
+    if let Err(error) = show() {
         let _ = window.destroy();
         return Err(error);
     }
@@ -47,11 +47,17 @@ pub(crate) fn display(app: &AppHandle, port: Option<u16>, layout: Layout) -> tau
         match (app.get_webview_window(overlay.label()), placement.enabled) {
             (Some(window), true) => lock(&window)?,
             (Some(window), false) => window.destroy()?,
-            (None, true) => open(app, port, overlay, placement.position)?,
+            (None, true) => open(app, port, overlay, *placement)?,
             (None, false) => {}
         }
     }
     Ok(())
+}
+
+pub(crate) fn resize(window: &WebviewWindow, overlay: Overlay, scale: Scale) -> tauri::Result<()> {
+    let (width, height) = overlay.scaled_size(scale);
+    window.set_size(LogicalSize::new(width, height))?;
+    window.set_zoom(scale.factor())
 }
 
 fn lock(window: &WebviewWindow) -> tauri::Result<()> {
