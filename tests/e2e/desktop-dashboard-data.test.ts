@@ -1,68 +1,51 @@
 // Verifies dashboard data and desktop visibility reports across normal and preview pages.
 import { expect, type Request, test } from '@playwright/test';
 
-const emulateDesktop = () => {
-  Reflect.set(window, 'isTauri', true);
-  Reflect.set(window, '__TAURI_INTERNALS__', {
-    invoke: async (command: string, args: { hasData: boolean }) => {
-      if (command === 'set_overlay_visibility') {
-        document.documentElement.dataset.visibility = String(args.hasData);
-      }
-    },
-  });
-};
+import { dashboardType } from '#common/constants/dashboard-type.ts';
+import { emulateDesktopOverlay } from '#fixtures/emulate-desktop-overlay.ts';
 
-test('given Weather has live data when entering and saving Edit Layout then Weather uses fixed data only while editing', async ({
+test('given no live telemetry when opening Weather in Edit Layout then it uses only the packaged preview', async ({
   page,
 }) => {
-  await page.addInitScript(emulateDesktop);
-  await page.goto('/weather-dashboard/');
-  await expect(page.getByText('23.9°C', { exact: true })).toBeVisible();
-  await expect(page.locator('html')).toHaveAttribute('data-visibility', 'true');
-
+  await emulateDesktopOverlay({ page, dashboard: dashboardType.WEATHER });
   const previewRequests: string[] = [];
 
-  const recordRequest = (request: Request) => {
+  page.on('request', (request: Request) => {
     previewRequests.push(new URL(request.url()).pathname);
-  };
+  });
 
-  page.on('request', recordRequest);
-  await page.goto('/weather-dashboard/?mock=1');
+  await page.goto('/weather-dashboard/index.html?mock=1');
+
   await expect(page.getByText('34.4°C', { exact: true })).toBeVisible();
-  await expect(page.getByText('23.9°C', { exact: true })).toHaveCount(0);
   await expect(page.locator('html')).toHaveAttribute('data-visibility', 'true');
   expect(
-    previewRequests.filter((path) => path.startsWith('/sse/') || path.endsWith('.json')),
+    previewRequests.filter((path) => path.startsWith('/sse') || path.endsWith('.json')),
   ).toEqual(['/weather-dashboard/preview.json']);
-  page.off('request', recordRequest);
-
-  await page.goto('/weather-dashboard/');
-  await expect(page.getByText('23.9°C', { exact: true })).toBeVisible();
-  await expect(page.locator('html')).toHaveAttribute('data-visibility', 'true');
 });
 
-test('given Weather cannot connect when saving its preview then it reports no usable data and shows no welcome page', async ({
+test('given Weather has only preview data when returning to live mode then it reports no usable data and shows no welcome page', async ({
   page,
 }) => {
-  await page.addInitScript(emulateDesktop);
-  await page.route('**/sse/weather', (route) => route.abort());
-  await page.goto('/weather-dashboard/?mock=1');
+  await emulateDesktopOverlay({ page, dashboard: dashboardType.WEATHER });
+  await page.goto('/weather-dashboard/index.html?mock=1');
   await expect(page.getByText('34.4°C', { exact: true })).toBeVisible();
 
-  await page.goto('/weather-dashboard/');
+  await page.goto('/weather-dashboard/index.html');
   await expect(page.locator('html')).toHaveAttribute('data-visibility', 'false');
   await expect(page.locator('#root')).toBeEmpty();
 });
 
 for (const { name, selector } of [
+  { name: 'car', selector: 'text=ABS' },
+  { name: 'h2h', selector: 'text=Morgan' },
+  { name: 'fuel', selector: 'text=42.5' },
   { name: 'spotter', selector: '.bg-yellow' },
-  { name: 'traffic', selector: '.truncate' },
+  { name: 'traffic', selector: 'text=Sam Carter' },
 ]) {
-  test(`given no stream for ${name} when opening its preview then it shows an alert`, async ({
+  test(`given no telemetry for ${name} when opening its bundled page in Edit Layout then its preview renders`, async ({
     page,
   }) => {
-    await page.route(`**/sse/${name}`, (route) => route.abort());
-    await page.goto(`/${name}?mock=1`);
+    await page.goto(`/${name}-dashboard/index.html?mock=1`);
     await expect(page.locator('#root').locator(selector).first()).toBeVisible();
   });
 }

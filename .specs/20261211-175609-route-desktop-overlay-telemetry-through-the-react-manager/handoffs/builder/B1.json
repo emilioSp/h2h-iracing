@@ -1,0 +1,73 @@
+{
+  "status": "done",
+  "summary": "Restored live telemetry for all six desktop overlays through one manager-owned SSE stream and targeted Tauri events. Edit Layout pauses the stream, and stream loss hides overlays and triggers a cancellable five-second retry. npm run check passed (217 Vitest, 36 Playwright, 5 Rust tests); cargo fmt --check and git diff --check passed.",
+  "acceptanceCriteria": [
+    {
+      "id": "AC1",
+      "probe": "npm run check → tests/e2e/desktop-live-telemetry.test.ts: Chromium opened one real HTTP EventSource for Weather/Fuel, then in a separate case one for car, h2h, weather, fuel, spotter, and traffic before any alerts were visible. Both exact query lists and request counts matched.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC2",
+      "probe": "npm run check → desktop-live-telemetry.test.ts: client EventSource history was open weather,fuel → close → open weather on disabling Fuel, and open weather → close with no replacement on disabling the final Weather overlay.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC3",
+      "probe": "npm run check → desktop-live-telemetry.test.ts: entering Edit Layout closed the Weather connection without a replacement; Save Layout opened one new Weather connection. Existing desktop-dashboard-data.test.ts verified preview rendering.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC4",
+      "probe": "npm run check → desktop-live-telemetry.test.ts: selected Weather then Fuel without toggling either; the original Weather/Fuel stream stayed open with no new constructor call.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC5",
+      "probe": "npm run check → desktop-live-telemetry.test.ts: with Weather enabled and a null reported port, no EventSource opened. Inspected src-desktop-app/src/server.rs and lib.rs to confirm ManagerView forwards the child's listening port rather than assuming a port.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC6",
+      "probe": "npm run check → desktop-live-telemetry.test.ts: an actual named weather frame carrying 24.5 was read by Chromium; the simulated Tauri boundary observed a single emit addressed to Weather, and the Weather page displayed 24.5°C while the listening Fuel page received no update. Inspected Tauri AnyLabel filtering and scoped emit/listen capabilities.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC7",
+      "probe": "Code inspection only: rg -n 'EventSource|/sse' src --glob '*.ts*' --glob '!*.test.ts'; traced Weather's main.tsx and App.tsx through src/common/useDashboardData.ts and load-dashboard-preview.ts. Normal desktop Weather only listens for Tauri events; standalone Weather returns without subscribing. Only Edit Layout fetches preview.json. The only frontend EventSource is under the manager.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC8",
+      "probe": "npm run check → desktop-live-telemetry.test.ts: both enabled alert pages rendered nothing after idle updates. Without toggling, a left-side Spotter overlap rendered in the left bar and a faster-class Traffic update rendered a 1.0-second gap.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC9",
+      "probe": "npm run check → src/server/app.test.ts observed Weather 24.5°C and Fuel 12.5 L on the shared stream, then confirmed EOF after the SDK fixture changed to player index -1. desktop-live-telemetry.test.ts delivered those values over one browser stream, ended the response, and observed both pages clear their content and report hidden through the native command boundary.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC10",
+      "probe": "npm run check → desktop-live-telemetry.test.ts: the failed Weather/Fuel EventSource closed; with the Playwright clock at 4,999 ms no retry existed, and at 5,000 ms exactly one replacement requested both dashboards.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC11",
+      "probe": "npm run check → desktop-live-telemetry.test.ts: disabling the only Weather overlay at 2,000 ms, and separately entering Edit Layout for Weather/Fuel at 2,000 ms, each left the request count at one through the 5,000 ms deadline.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC12",
+      "probe": "npm run check → desktop-live-telemetry.test.ts: after Weather displayed 24.5°C and hid on EOF, the five-second retry accepted a fresh 26°C frame; the page displayed 26.0°C and reported visible without user action.",
+      "probeStatus": "passed"
+    }
+  ],
+  "notes": [
+    "Browser tests used Chromium with real HTTP SSE and simulated Tauri IPC. Rust build/tests verified the native code and capability configuration; no packaged Windows/iRacing run was performed.",
+    "The existing native startup and restart policy is unchanged. SSE CORS was verified on the real Hono route for the development and packaged origins, and denied for arbitrary, opaque, and unrelated loopback origins."
+  ],
+  "escalations": [],
+  "version": "1.0.0",
+  "specId": "20261211-175609-route-desktop-overlay-telemetry-through-the-react-manager"
+}

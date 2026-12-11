@@ -1,17 +1,10 @@
 {
   "identifier": "overlay-drag",
-  "local": false,
-  "remote": {
-    "urls": [
-      "http://127.0.0.1:*/",
-      "http://127.0.0.1:*/car",
-      "http://127.0.0.1:*/h2h",
-      "http://127.0.0.1:*/weather-dashboard/",
-      "http://127.0.0.1:*/fuel",
-      "http://127.0.0.1:*/spotter",
-      "http://127.0.0.1:*/traffic"
-    ]
-  },
   "windows": ["car", "h2h", "weather", "fuel", "spotter", "traffic"],
-  "permissions": ["core:window:allow-start-dragging", "allow-set-overlay-visibility"]
+  "permissions": [
+    "core:window:allow-start-dragging",
+    "allow-set-overlay-visibility",
+    "core:event:allow-listen",
+    "core:event:allow-unlisten"
+  ]
 }

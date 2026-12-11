@@ -8,12 +8,7 @@ export default defineConfig({
   base: '/fuel-dashboard/',
   plugins: [react(), tailwindcss()],
   build: {
-    outDir: '../../dist/fuel-dashboard',
+    outDir: '../../dist/desktop/fuel-dashboard',
     emptyOutDir: true,
-  },
-  server: {
-    proxy: {
-      '/sse/fuel': 'http://localhost:3000',
-    },
   },
 });

@@ -1,7 +1,7 @@
 # Architecture Overview
 
-Real-time racing overlay for iRacing. A local Node.js server reads telemetry from the iRacing simulator and pushes live updates to browser-based overlays running inside
-OBS or SimHub.
+A local Node.js server reads iRacing telemetry and streams dashboard updates. The existing overlay pages are still hosted by Node, but cannot receive live updates until
+the client migrates to the new stream.
 
 ---
 
@@ -25,21 +25,7 @@ flowchart TD
         Dashboard --> Broadcaster
     end
 
-    subgraph OBS["OBS Browser Source / SimHub"]
-        H2H["H2H Overlay (React)"]
-        Weather["Weather (React)"]
-        Car["Car Telemetry (React)"]
-        Fuel["Fuel (React)"]
-        Spotter["Spotter (React)"]
-        Traffic["Traffic (React)"]
-    end
-
-    Broadcaster -->|"GET /sse/h2h"| H2H
-    Broadcaster -->|"GET /sse/weather"| Weather
-    Broadcaster -->|"GET /sse/car"| Car
-    Broadcaster -->|"GET /sse/fuel"| Fuel
-    Broadcaster -->|"GET /sse/spotter"| Spotter
-    Broadcaster -->|"GET /sse/traffic"| Traffic
+    Broadcaster -->|"GET /sse · named dashboard events"| Client["SSE client"]
 ```
 
 ---
@@ -48,13 +34,11 @@ flowchart TD
 
 ### Router
 
-Thin Hono route handlers. Each route (`/sse/h2h`, `/sse/weather`, `/sse/car`, `/sse/fuel`, `/sse/spotter`, `/sse/traffic`) opens an SSE stream and registers the client
-with the broadcaster.
+The `GET /sse` route validates a client's dashboard selection and opens one stream for the selected dashboards.
 
 ### Broadcaster
 
-Manages the set of connected SSE clients. On each tick (~33 ms), it calls every dashboard and writes the results to every subscribed client. The loop only runs while at
-least one client is connected.
+Computes each requested dashboard once per poll and sends the update only to clients subscribed to it. Polling stops when no clients remain.
 
 ### Dashboard (service orchestrator)
 
@@ -82,7 +66,6 @@ shown and when they can be moved; the native app owns their saved layout and the
 
 1. **Broadcaster** refreshes telemetry and session state, then checks whether the connection is usable.
 2. **Subscribed dashboards** compute the latest normal payloads.
-3. **Payloads** are serialized as `{ data: T }` JSON and written to the corresponding SSE clients.
-4. **React overlays** receive the event, parse the JSON, and re-render.
+3. **Clients** receive each payload as `{ data: T }` JSON in an SSE event named after its dashboard.
 
 ---

@@ -8,12 +8,7 @@ export default defineConfig({
   base: '/weather-dashboard/',
   plugins: [react(), tailwindcss()],
   build: {
-    outDir: '../../dist/weather-dashboard',
+    outDir: '../../dist/desktop/weather-dashboard',
     emptyOutDir: true,
-  },
-  server: {
-    proxy: {
-      '/sse/weather': 'http://localhost:3000',
-    },
   },
 });

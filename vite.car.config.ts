@@ -8,12 +8,7 @@ export default defineConfig({
   base: '/car-dashboard/',
   plugins: [react(), tailwindcss()],
   build: {
-    outDir: '../../dist/car-dashboard',
+    outDir: '../../dist/desktop/car-dashboard',
     emptyOutDir: true,
-  },
-  server: {
-    proxy: {
-      '/sse/car': 'http://localhost:3000',
-    },
   },
 });

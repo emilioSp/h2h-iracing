@@ -1,0 +1,103 @@
+{
+  "status": "escalation",
+  "summary": "Implemented bundled desktop overlays, reader lifecycle status, and readiness-gated telemetry. Repository checks and the Windows cross-build passed. Exact Windows and live iRacing examples remain unverified on this macOS host.",
+  "acceptanceCriteria": [
+    {
+      "id": "AC1",
+      "probe": "Ran a native Tauri probe on macOS with Node excluded from PATH and again with a managed Node child held before listen. Both runs loaded the manager and enabled Weather before reader readiness. Inspected the Windows branch of server_command in src-desktop-app/src/server.rs and cross-built it; the missing-node.exe row was not run on Windows.",
+      "probeStatus": "not-run"
+    },
+    {
+      "id": "AC2",
+      "probe": "With Node unavailable, enabled all six overlays and entered Edit Layout in native macOS Tauri. DOM probes found the individual previews and CoreGraphics counted six separate overlay windows plus the manager. Playwright desktop-dashboard-data tests passed. strings on the Windows executable listed each dashboard index.html and preview.json; the Windows missing-node.exe scenario was not run.",
+      "probeStatus": "not-run"
+    },
+    {
+      "id": "AC3",
+      "probe": "In native Tauri with Node absent, moved Weather to (310,220) using a temporary Weather-only positioning probe, set 100% to 110% through the UI, saved, and reopened Edit Layout. The layout file and the reopened native window retained the position; the UI showed 110%. The exact Weather 100% to 110% Rust layout regression also passed.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC4",
+      "probe": "Ran NODE_ENV=test PORT=49174 node --env-file=.env src/server/server.ts, waited for its listening log, then used curl against loopback. GET /car and GET /weather-dashboard/preview.json both returned HTTP 404. The Hono request-level regressions also passed.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC5",
+      "probe": "Ran native Tauri with no simulator, Weather enabled while a managed Node fixture was held before listen, then let that child bind loopback. The existing manager changed from 'Telemetry reader stopped' to 'Telemetry reader started' without reloading. The Playwright late-readiness test also passed.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC6",
+      "probe": "Ran native Tauri with Node excluded from PATH. Rust logged executable-not-found and the manager displayed 'Telemetry reader stopped'. Inspected the Windows-specific node.exe lookup and cross-built it; the missing-node.exe row was not run on Windows.",
+      "probeStatus": "not-run"
+    },
+    {
+      "id": "AC7",
+      "probe": "Terminated the actual managed Node child while the native macOS manager displayed 'Telemetry reader started'. It changed to 'Telemetry reader stopped' without reloading. Playwright also passed the Rust stop-event case. Ending node.exe itself on Windows was not run.",
+      "probeStatus": "not-run"
+    },
+    {
+      "id": "AC8",
+      "probe": "Ran a native Tauri probe with a managed Node fixture sending Weather updates. Ending its SSE response while it remained listening hid Weather and left the reader started. Vitest also passed the fixture-backed iRacing disconnect scenario and Playwright confirmed stream closure does not change reader status. Closing real iRacing on Windows was not run.",
+      "probeStatus": "not-run"
+    },
+    {
+      "id": "AC9",
+      "probe": "In native Tauri, enabled Weather and Fuel before the managed child listened on 4173, then released readiness. The telemetry fixture logged exactly one request to /sse?dashboard=weather&dashboard=fuel. Playwright confirmed that late readiness uses the current enabled overlays.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC10",
+      "probe": "Ran native Tauri and sent a 24.5°C Weather event over the managed child's loopback SSE endpoint. The bundled Weather page displayed 24.5°C. The independent Playwright Weather/Fuel routing test also passed.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC11",
+      "probe": "In native Tauri, confirmed the Weather window was on screen showing 24.5°C, terminated the managed Node child, then confirmed via CoreGraphics it was no longer on screen. Playwright separately confirmed the stop event clears the Weather page and reports hidden visibility.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC12",
+      "probe": "Ran the Playwright Weather retry test on port 4173: ended the stream, reported that Rust stopped the reader, advanced the clock 5,001 ms, and verified no new EventSource or HTTP request. The standalone no-port and Edit Layout stream regressions also passed.",
+      "probeStatus": "passed"
+    }
+  ],
+  "notes": [
+    "npm run check passed: 219 Vitest, 42 Playwright, and 6 Rust tests. cargo fmt --manifest-path src-desktop-app/Cargo.toml -- --check and git diff --check passed.",
+    "npm run desktop:build:windows produced src-desktop-app/target/x86_64-pc-windows-msvc/release/h2h-iracing-app.exe with all six named overlay pages and preview files. No dependencies were installed. Removed temporary probe files and rebuilt without instrumentation."
+  ],
+  "escalations": [
+    {
+      "id": "E1",
+      "question": "Where should the Windows and real iRacing examples be run before this pass is marked complete?",
+      "context": "The available machine is macOS. The Windows executable compiled and contains all six overlays, and equivalent native macOS and simulated telemetry checks passed. The exact Windows missing-node.exe, managed node.exe exit, and real iRacing disconnect examples were not executed.",
+      "options": [
+        {
+          "id": "windows-smoke",
+          "description": "Verify the remaining examples on Windows 11 with iRacing.",
+          "consequences": "Confirms the concrete Windows and simulator outcomes without changing the contract.",
+          "nextStep": "Provide a Windows 11 verification environment or have Maestro coordinate those probes using the cross-built executable."
+        },
+        {
+          "id": "revise-verification",
+          "description": "Revise the approved verification contract to allow native macOS and fixture-backed equivalents for these examples.",
+          "consequences": "Allows completion without direct Windows WebView2 or real iRacing evidence.",
+          "nextStep": "Have Maestro record the approved revision before resuming the builder pass."
+        }
+      ],
+      "recommendation": {
+        "optionId": "windows-smoke",
+        "reason": "The Windows and real simulator examples cover outcomes not established by cross-compilation or simulated boundaries."
+      },
+      "notes": [],
+      "resolution": {
+        "selectedOptionId": "revise-verification",
+        "decision": "Use the native macOS app and fixture-backed telemetry for the remaining acceptance examples. Keep Windows as a release target without requiring Windows runtime or real iRacing evidence for the builder or verifier. The owner will run the Windows and real iRacing smoke checks after this workflow.",
+        "reason": "The owner wants the verifier to check only the macOS app and will perform Windows and real iRacing checks at the end."
+      }
+    }
+  ],
+  "version": "1.0.0",
+  "specId": "20261211-183500-bundle-desktop-overlays-and-show-telemetry-reader-status"
+}

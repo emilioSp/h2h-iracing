@@ -1,5 +1,5 @@
-import { dashboardType, type DashboardType } from '#common/constants/dashboard-type.ts';
 // Sends dashboard updates to subscribed SSE clients while polling iRacing.
+import { dashboardType, type DashboardType } from '#common/constants/dashboard-type.ts';
 import { config } from '#config';
 import { computeCarTelemetry } from '#dashboard/car-telemetry.dashboard.ts';
 import { computeFuel } from '#dashboard/fuel.dashboard.ts';
@@ -20,90 +20,67 @@ const dashboardComputations = {
 };
 
 export type SSEClient = {
-  write: (data: string) => Promise<void>;
-  close: () => void | Promise<void>;
+  write: (event: DashboardType, data: string) => Promise<void>;
+  close: () => void;
 };
 
-type WriteToClientsInput = {
-  clientSet: Set<SSEClient>;
-  data: unknown;
-};
-
-export type AddClientInput = {
-  event: DashboardType;
+type AddClientInput = {
+  dashboards: ReadonlySet<DashboardType>;
   client: SSEClient;
 };
 
-export type RemoveClientInput = {
-  event: DashboardType;
-  client: SSEClient;
-};
-
-export class Broadcaster {
-  private readonly clients: Map<DashboardType, Set<SSEClient>> = new Map([
-    [dashboardType.H2H, new Set()],
-    [dashboardType.WEATHER, new Set()],
-    [dashboardType.CAR, new Set()],
-    [dashboardType.FUEL, new Set()],
-    [dashboardType.SPOTTER, new Set()],
-    [dashboardType.TRAFFIC, new Set()],
-  ]);
-
+class Broadcaster {
+  private readonly clients = new Map<SSEClient, ReadonlySet<DashboardType>>();
   private timer: ReturnType<typeof setTimeout> | null = null;
+  private polling = false;
 
-  private closeSSEStream = (set: Set<SSEClient>) => {
-    for (const client of set) {
-      client.close();
-    }
+  private broadcastDashboard = async (event: DashboardType): Promise<void> => {
+    const subscribers = [...this.clients].filter(([, dashboards]) => dashboards.has(event));
 
-    set.clear();
-  };
+    if (subscribers.length === 0) return;
 
-  private writeToClients = async ({ clientSet, data }: WriteToClientsInput): Promise<void> => {
+    const data = await dashboardComputations[event]();
     const json = JSON.stringify({ data });
+
     await Promise.all(
-      [...clientSet].map(async (client) => {
+      subscribers.map(async ([client]) => {
+        if (!this.clients.has(client)) return;
+
         try {
-          await client.write(json);
+          await client.write(event, json);
         } catch {
-          clientSet.delete(client);
+          this.removeClient(client);
+          client.close();
         }
       }),
     );
   };
 
-  private broadcastDashboard = async (event: DashboardType): Promise<void> => {
-    const clientSet = this.clients.get(event);
-
-    if (!clientSet || clientSet.size === 0) return;
-
-    const data = await dashboardComputations[event]();
-
-    await this.writeToClients({ clientSet, data });
-  };
-
   private broadcast = async (): Promise<void> => {
-    await telemetryTick.tick();
+    this.timer = null;
+    this.polling = true;
 
-    if (!(await irsdkRepository.isIRacingConnected())) {
-      this.stopBroadcasting();
+    try {
+      await telemetryTick.tick();
 
-      return;
+      if (!(await irsdkRepository.isIRacingConnected())) {
+        this.stopBroadcasting();
+
+        return;
+      }
+
+      await Promise.all(Object.values(dashboardType).map(this.broadcastDashboard));
+
+      if (this.clients.size === 0) telemetryTick.resetInMemoryStorage();
+    } finally {
+      this.polling = false;
+      this.scheduleBroadcast();
     }
-
-    await Promise.all(Object.values(dashboardType).map(this.broadcastDashboard));
-
-    if ([...this.clients.values()].every((clientSet) => clientSet.size === 0)) {
-      this.stopBroadcasting();
-
-      return;
-    }
-
-    this.timer = setTimeout(this.broadcast, config.POLL_INTERVAL_MS);
   };
 
-  private startBroadcasting = () => {
-    if (this.timer !== null) return;
+  private scheduleBroadcast = () => {
+    if (this.clients.size === 0 || this.polling || this.timer !== null) return;
+
     this.timer = setTimeout(this.broadcast, config.POLL_INTERVAL_MS);
   };
 
@@ -115,19 +92,19 @@ export class Broadcaster {
 
     telemetryTick.resetInMemoryStorage();
 
-    for (const set of this.clients.values()) {
-      this.closeSSEStream(set);
+    for (const client of this.clients.keys()) client.close();
+    this.clients.clear();
+  };
+
+  addClient = ({ dashboards, client }: AddClientInput) => {
+    this.clients.set(client, dashboards);
+    this.scheduleBroadcast();
+  };
+
+  removeClient = (client: SSEClient) => {
+    if (this.clients.delete(client) && this.clients.size === 0 && !this.polling) {
+      this.stopBroadcasting();
     }
-  };
-
-  addClient = ({ event, client }: AddClientInput) => {
-    this.clients.get(event)?.add(client);
-    this.startBroadcasting();
-  };
-
-  removeClient = ({ event, client }: RemoveClientInput) => {
-    const clientSet = this.clients.get(event) ?? new Set<SSEClient>();
-    clientSet.delete(client);
   };
 }
 

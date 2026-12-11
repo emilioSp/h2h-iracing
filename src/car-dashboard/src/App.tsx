@@ -2,7 +2,6 @@
 import { Banana, Gauge, ShieldCog, Snail } from 'lucide-react';
 
 import { useDashboardData } from '#common/useDashboardData.ts';
-import { WelcomePage800x480 } from '#common/WelcomePage800x480.tsx';
 import type { CarTelemetry } from '#schema/car-telemetry.schema.ts';
 
 import '#car-dashboard/styles.css';
@@ -76,9 +75,9 @@ const MetricCell = ({
 );
 
 export const App = () => {
-  const { data: car, showWelcome } = useDashboardData<CarTelemetry>('car');
+  const { data: car } = useDashboardData<CarTelemetry>('car');
 
-  if (!car) return showWelcome ? <WelcomePage800x480 subtitle="Car Telemetry" /> : null;
+  if (!car) return null;
 
   const pitLimiter = car.isPitSpeedLimiterActive;
 

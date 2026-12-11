@@ -3,9 +3,13 @@
   "windows": ["manager"],
   "permissions": [
     "allow-get-manager",
+    "allow-get-telemetry-reader-port",
     "allow-set-overlay-enabled",
     "allow-edit-layout",
     "allow-preview-overlay-scale",
-    "allow-save-layout"
+    "allow-save-layout",
+    "core:event:allow-emit-to",
+    "core:event:allow-listen",
+    "core:event:allow-unlisten"
   ]
 }

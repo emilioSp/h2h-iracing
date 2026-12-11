@@ -7,13 +7,7 @@ export default defineConfig({
   root: 'src/overlay-manager',
   plugins: [react(), tailwindcss()],
   build: {
-    outDir: '../../dist/overlay-manager',
+    outDir: '../../dist/desktop',
     emptyOutDir: true,
-  },
-  server: {
-    host: '127.0.0.1',
-    port: 4176,
-    strictPort: true,
-    fs: { allow: ['../..'] },
   },
 });

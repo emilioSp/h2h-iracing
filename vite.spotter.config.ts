@@ -8,12 +8,7 @@ export default defineConfig({
   base: '/spotter-dashboard/',
   plugins: [react(), tailwindcss()],
   build: {
-    outDir: '../../dist/spotter-dashboard',
+    outDir: '../../dist/desktop/spotter-dashboard',
     emptyOutDir: true,
-  },
-  server: {
-    proxy: {
-      '/sse/spotter': 'http://localhost:3000',
-    },
   },
 });
