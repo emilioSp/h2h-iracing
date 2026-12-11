@@ -1,0 +1,78 @@
+{
+  "status": "done",
+  "summary": "Verified the existing implementation of standalone HTTP serving and telemetry for all six overlays, selectable manager URLs, and Windows ZIP assembly. Local checks passed, and the owner confirmed Windows acceptance in B1/E1. No further code changes were needed.",
+  "acceptanceCriteria": [
+    {
+      "id": "AC1",
+      "probe": "Started node src/server/server.ts in development on localhost:3210 with DATA_MODE=live; the Weather SSE probe ended with no telemetry, and Car, H2H, Spotter and Traffic slash URLs each returned HTTP 200 with the correct title and byte-identical built HTML. Restarted with DATA_MODE=mock and shared-memory_p217.bin; Weather and Fuel slash URLs each returned HTTP 200 with the correct title and built HTML.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC2",
+      "probe": "On the mock Node server at localhost:3210, fetched the JavaScript URL read from Weather HTML and /weather-dashboard/preview.json. Both returned HTTP 200 with the correct MIME type and bytes matching the corresponding dist/desktop files.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC3",
+      "probe": "Fetched http://localhost:3210/ from the mock Node server and verified HTTP 200, text/html, the H2H iRacing Overlay title, and exact match with dist/desktop/index.html.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC4",
+      "probe": "Served the real Hono app on localhost:3210 under NODE_ENV=test with weather-and-fuel-with-player.json. Chromium without Tauri opened /weather-dashboard/ and displayed 24.5°C after exactly one same-origin /sse?dashboard=weather request.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC5",
+      "probe": "Compared all three WelcomePage*.tsx variants to git show 455fd33^ sources normalized with oxfmt; all matched. Chromium opened each slash URL on the real Hono app at localhost:3210 with disconnected.json and verified Waiting for session, original subtitle and nontransparent background, and sizes: Car, H2H, Weather and Fuel 800x480; Spotter 800x200; Traffic 500x200. The six Playwright cases also passed.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC6",
+      "probe": "With Chromium on localhost:3210 showing 24.5°C from real Hono SSE, switched IRSDKMock to disconnected.json. Node closed the stream, and Waiting for session replaced 24.5°C. A targeted npm run test:e2e pass also confirmed both specified Tauri regressions: no welcome when leaving fixed preview and Weather/Fuel hide and clear data on stream closure.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC7",
+      "probe": "Opened Weather on the real Hono app at localhost:3210 in Chromium, aborted requests at the network boundary, and used the Playwright clock. Observed one /sse?dashboard=weather request at 0 s, still one at 4.999 s, exactly two at 5 s after the initial failure, still two at 9.999 s, and exactly three at 10 s after the retry failure. The persistent Playwright retry test also passed.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC8",
+      "probe": "In the same Chromium/Hono session after 24.5°C was replaced by the welcome view, loaded an IRSDKMock fixture with air temperature 26°C. Verified one replacement Weather request, visible 26.0°C, no welcome view, and no main-frame navigation.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC9",
+      "probe": "Ran npm run test:e2e with tests/e2e/overlay-manager.test.ts. Its native IPC simulations verified the exact Weather URL for enabled Weather on port 3210 and Fuel URL for disabled Fuel on port 49152, selectable text via user-select:text, no link, and text bounds below each preview image.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC10",
+      "probe": "Ran the two null-port cases in tests/e2e/overlay-manager.test.ts: selecting Weather with the initial null reader port showed no localhost URL, and a native reader-port event changing 3210 to null removed the visible Weather URL.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC11",
+      "probe": "Read the recorded owner resolution in B1/E1: the owner ran the approved extracted-ZIP Windows scenario with Tauri closed and reported it passed. No agent ran Windows. As separate supporting evidence this pass, exercised scripts/package.ts in a temporary project with npm/install and the Windows build stubbed and real zip/unzip; the extracted archive contained byte-identical HTML and assets for Car, H2H, Weather, Fuel, Spotter and Traffic.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC12",
+      "probe": "Ran scripts/package.ts in a temporary project where the stubbed Windows build produced no dist/desktop. The packager exited 1 with 'Missing frontend output: dist/desktop', and find found no new ZIP.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC13",
+      "probe": "Opened http://localhost:3210/weather-dashboard/?mock=1 in Chromium against the real mock-mode Node server. Verified fixed 34.4°C, no welcome view, and no /sse request. The Playwright preview regression also passed.",
+      "probeStatus": "passed"
+    }
+  ],
+  "notes": [
+    "npm run check passed with Node v26.12.1, including typecheck, formatting, lint, Vitest with coverage thresholds, the full Playwright suite, and Rust tests. The targeted Playwright rerun passed all 52 tests; git diff --check passed.",
+    "Reviewed the scoped implementation with the simplifier skill; no further changes were needed. The manager still uses one telemetry subscription. Documentation changes remain out of scope."
+  ],
+  "escalations": [],
+  "version": "1.0.0",
+  "specId": "20261211-213739-serve-overlays-to-browser-obs-and-simhub"
+}

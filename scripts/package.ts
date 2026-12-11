@@ -82,6 +82,16 @@ execSync('npm ci --omit=dev', { cwd: PROJECT_ROOT, stdio: 'inherit' });
 
 console.log('Assembling distribution...');
 
+const frontend = 'dist/desktop';
+
+const frontendSource = join(PROJECT_ROOT, frontend);
+
+if (!statSync(frontendSource, { throwIfNoEntry: false })?.isDirectory()) {
+  throw new Error(`Missing frontend output: ${frontend}`);
+}
+
+cpSync(frontendSource, join(DIST_DIR, frontend), { recursive: true });
+
 cpSync(CACHED_NODE, join(DIST_DIR, 'node.exe'));
 
 cpSync(
@@ -100,7 +110,8 @@ cpSync(join(PROJECT_ROOT, 'src/server'), join(DIST_DIR, 'src/server'), {
 
 cpSync(join(PROJECT_ROOT, 'src/common'), join(DIST_DIR, 'src/common'), {
   recursive: true,
-  filter: (src) => statSync(src).isDirectory() || src.endsWith('.ts'),
+  filter: (src) =>
+    statSync(src).isDirectory() || (src.endsWith('.ts') && !src.endsWith('.test.ts')),
 });
 
 console.log('Copying node_modules (production)...');

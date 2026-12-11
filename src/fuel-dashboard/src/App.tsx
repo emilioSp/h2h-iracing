@@ -3,6 +3,7 @@ import { Activity, Clock, Fuel, Gauge, RotateCw } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import { useDashboardData } from '#common/useDashboardData.ts';
+import { WelcomePage800x480 } from '#common/WelcomePage800x480.tsx';
 import type { FuelRefill } from '#schema/fuel.schema.ts';
 
 import '#fuel-dashboard/styles.css';
@@ -139,9 +140,9 @@ const RefillCell = ({ label, sublabel, value, color }: RefillCellProps) => (
 );
 
 export const App = () => {
-  const { data: fuel } = useDashboardData<FuelRefill>('fuel');
+  const { data: fuel, showWelcome } = useDashboardData<FuelRefill>('fuel');
 
-  if (!fuel) return null;
+  if (!fuel) return showWelcome ? <WelcomePage800x480 subtitle="Fuel Calculator" /> : null;
 
   return (
     <div className="grid grid-rows-[140px_1fr_1fr] h-full bg-bg text-white font-mono">

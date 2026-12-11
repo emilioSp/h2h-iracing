@@ -1,0 +1,77 @@
+{
+  "version": "1.0.0",
+  "specId": "20261211-213739-serve-overlays-to-browser-obs-and-simhub",
+  "summary": "Checked all 13 criteria. Local HTTP and browser probes confirmed standalone telemetry, waiting screens, recovery and preview behavior. The manager and packaging checks matched the spec. Windows acceptance is owner-reported in B1/E1.",
+  "acceptanceCriteria": [
+    {
+      "id": "AC1",
+      "probe": "Ran node --env-file=.env src/server/server.ts in development on port 3210, first with DATA_MODE=live (Weather SSE ended with zero bytes), then DATA_MODE=mock with shared-memory_p217.bin. curl returned 200 text/html for Car, H2H, Spotter and Traffic in live mode and Weather and Fuel in mock mode. Each slash URL matched its dashboard's built index.html byte for byte and had the corresponding title.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC2",
+      "probe": "Against the mock Node server on 3210, fetched the script URL parsed from Weather HTML and /weather-dashboard/preview.json. Both were 200, with text/javascript and application/json respectively, and cmp matched each to its built file.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC3",
+      "probe": "curl http://localhost:3210/ on the mock Node server returned 200 text/html, byte-identical to dist/desktop/index.html.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC4",
+      "probe": "Served the live Hono app on 3210 with IRSDKMock and weather-and-fuel-with-player.json. Chromium opened /weather-dashboard/ without Tauri, made one request to http://localhost:3210/sse?dashboard=weather, and displayed 24.5°C. Inspected the shared subscription, named-event handling and all six dashboard IDs.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC5",
+      "probe": "Opened all six slash URLs against Hono with disconnected.json. Chromium showed Waiting for session and measured the root box: Car, H2H, Weather and Fuel each 800x480; Spotter 800x200; Traffic 500x200. Compared all three restored components to git show 455fd33^ after oxfmt normalization; no differences.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC6",
+      "probe": "While Chromium displayed 24.5°C, switched the Hono telemetry fixture to disconnected.json. Waiting for session became visible and the old temperature disappeared. The two specified desktop regressions also ran: returning from preview showed no welcome screen, and closing the manager stream hid Weather and Fuel and cleared their values.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC7",
+      "probe": "On the Hono-served Weather slash URL on port 3210, aborted EventSource requests in Chromium and advanced the Playwright clock. Observed cumulative request counts 1, 1, 2, 2, 3 at 0, 4999, 5000, 9999, 10000 ms from first failure. Every request was to the same-origin /sse?dashboard=weather.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC8",
+      "probe": "After the 24.5°C-to-welcome transition, loaded a temporary 26°C fixture into the same server. Chromium displayed 26.0°C and removed the welcome view. Request history showed two Weather streams total and only the initial document navigation.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC9",
+      "probe": "Inspected OverlayManager.tsx and OverlayPreviewLayout.tsx and executed overlay-manager.test.ts via npm run check. The enabled Weather selection showed http://localhost:3210/weather-dashboard/; disabled Fuel showed http://localhost:49152/fuel-dashboard/. Both tests checked user-select:text, absence of a link, and text bounds below the preview.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC10",
+      "probe": "Ran the two null-port Playwright cases in overlay-manager.test.ts. Weather had no URL with an initial null port. After the visible 3210 Weather URL received a null reader-port event, it disappeared.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC11",
+      "probe": "Reviewed the explicit owner resolution B1/E1 for the owner-only Windows test: the owner reported success for the approved extracted-ZIP scenario (included node.exe, Tauri closed, port 3210, Car/H2H/Weather/Fuel/Spotter/Traffic). Separately inspected scripts/package.ts: it recursively copies the post-build dist/desktop tree into the archive root beside the Node runtime and server before zipping. This inspection is not a substitute for the owner's Windows run.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC12",
+      "probe": "Executed an unchanged copy of scripts/package.ts in a temporary directory, with npm stubbed, a cached runtime placeholder, and no frontend output. The process exited nonzero with 'Error: Missing frontend output: dist/desktop'; find confirmed no ZIP was created.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC13",
+      "probe": "Opened http://localhost:3210/weather-dashboard/?mock=1 in Chromium on the Hono server. The page displayed 34.4°C, had no Waiting for session element and made zero SSE requests despite valid live fixture data.",
+      "probeStatus": "passed"
+    }
+  ],
+  "findings": [],
+  "notes": [
+    "npm run check exited 0 on Node 26.12.1 in an isolated copy: typecheck, formatting, lint, 216 Vitest tests with coverage, 54 Playwright tests and 6 Rust tests. The rebuilt dist/desktop tree matched the live tree. The check rewrote plan.md and generated site CSS only in the disposable copy; no candidate source was fixed to obtain the results.",
+    "Removed temporary check and probe files. git diff --check reported no errors."
+  ]
+}

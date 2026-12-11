@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 
 import { COMPASS_LABELS } from '#common/constants/compass.ts';
 import { useDashboardData } from '#common/useDashboardData.ts';
+import { WelcomePage800x480 } from '#common/WelcomePage800x480.tsx';
 import type { Weather } from '#schema/weather.schema.ts';
 import { CompassRose } from '#weather-dashboard/CompassRose.tsx';
 
@@ -38,7 +39,7 @@ const MetricChip = ({ value, icon }: MetricChipProps) => (
 );
 
 export const App = () => {
-  const { data: weather, preview } = useDashboardData<Weather>('weather');
+  const { data: weather, preview, showWelcome } = useDashboardData<Weather>('weather');
   const [localTime, setLocalTime] = useState(() => new Date());
 
   useEffect(() => {
@@ -48,7 +49,7 @@ export const App = () => {
     return () => clearInterval(timer);
   }, [preview]);
 
-  if (!weather) return null;
+  if (!weather) return showWelcome ? <WelcomePage800x480 subtitle="Weather" /> : null;
 
   const kmh = (weather.windVelocityMs * 3.6).toFixed(1);
   const windLabel = COMPASS_LABELS[compassIndex(weather.windDirectionDeg)];
