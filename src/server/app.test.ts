@@ -108,11 +108,6 @@ it.each([
 
 it.each([
   {
-    label: 'Vite development manager',
-    origin: 'http://127.0.0.1:4176',
-    allowed: 'http://127.0.0.1:4176',
-  },
-  {
     label: 'packaged Windows manager',
     origin: 'http://tauri.localhost',
     allowed: 'http://tauri.localhost',

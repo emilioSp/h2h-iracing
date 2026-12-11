@@ -2,8 +2,10 @@
 type: ADR
 id: 'ADR-001'
 title: 'Use a local backend with browser overlays'
-status: active
+status: superseded
 ---
+
+Superseded by [ADR-006](0006-bundle-overlays-with-the-desktop-app.md).
 
 ## Context
 

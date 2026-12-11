@@ -8,7 +8,7 @@ export default defineConfig({
   base: '/spotter-dashboard/',
   plugins: [react(), tailwindcss()],
   build: {
-    outDir: '../../dist/spotter-dashboard',
+    outDir: '../../dist/desktop/spotter-dashboard',
     emptyOutDir: true,
   },
 });

@@ -5,11 +5,24 @@ import { DASHBOARD_TELEMETRY_EVENT } from '#common/constants/dashboard-telemetry
 
 const RETRY_DELAY_MS = 5_000;
 
-type LiveSubscription = { port: number; query: string };
+type LiveSubscription = { port: number | null; query: string };
 
 export const subscribeOverlayTelemetry = ({ port, query }: LiveSubscription) => {
-  const url = new URL(`http://127.0.0.1:${port}/sse?${query}`);
-  const dashboards = url.searchParams.getAll('dashboard');
+  const dashboards = new URLSearchParams(query).getAll('dashboard');
+
+  const clearTelemetry = () => {
+    for (const dashboard of dashboards) {
+      void emitTo(dashboard, DASHBOARD_TELEMETRY_EVENT, null).catch(console.error);
+    }
+  };
+
+  if (port === null) {
+    clearTelemetry();
+
+    return;
+  }
+
+  const url = `http://127.0.0.1:${port}/sse?${query}`;
   let stream: EventSource | undefined;
   let retry: ReturnType<typeof setTimeout> | undefined;
 
@@ -33,10 +46,7 @@ export const subscribeOverlayTelemetry = ({ port, query }: LiveSubscription) => 
       connection.close();
       stream = undefined;
 
-      for (const dashboard of dashboards) {
-        void emitTo(dashboard, DASHBOARD_TELEMETRY_EVENT, null).catch(console.error);
-      }
-
+      clearTelemetry();
       retry = setTimeout(connect, RETRY_DELAY_MS);
     };
   };
@@ -45,6 +55,7 @@ export const subscribeOverlayTelemetry = ({ port, query }: LiveSubscription) => 
 
   return () => {
     clearTimeout(retry);
+
     stream?.close();
     stream = undefined;
   };

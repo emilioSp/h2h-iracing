@@ -9,10 +9,11 @@ use serde::Serialize;
 use std::collections::BTreeMap;
 use std::sync::Mutex;
 use tauri::{
-    AppHandle, Manager, RunEvent, State, WebviewWindow, WebviewWindowBuilder, WindowEvent,
+    AppHandle, Emitter, Manager, RunEvent, State, WebviewWindow, WebviewWindowBuilder, WindowEvent,
 };
 
 const MANAGER_WINDOW: &str = "manager";
+const TELEMETRY_READER_PORT_EVENT: &str = "telemetry-reader-port";
 
 struct Desktop {
     port: Option<u16>,
@@ -29,7 +30,6 @@ struct OverlayView {
 
 #[derive(Serialize)]
 struct ManagerView {
-    port: Option<u16>,
     overlays: BTreeMap<&'static str, OverlayView>,
     editing: bool,
     scale_range: (u8, u8),
@@ -38,7 +38,6 @@ struct ManagerView {
 impl Desktop {
     fn view(&self) -> ManagerView {
         ManagerView {
-            port: self.port,
             overlays: Overlay::ALL
                 .into_iter()
                 .map(|overlay| {
@@ -60,11 +59,9 @@ impl Desktop {
     }
 
     fn display_overlay(&self, app: &AppHandle, overlay: Overlay) -> tauri::Result<()> {
-        let Some(port) = self.port else { return Ok(()) };
         let layout = self.draft.as_ref().unwrap_or(&self.layout.saved);
         crate::overlays::display(
             app,
-            port,
             overlay,
             *layout.placement(overlay),
             self.draft.is_some(),
@@ -85,6 +82,11 @@ type DesktopState<'a> = State<'a, Mutex<Desktop>>;
 #[tauri::command(async)]
 fn get_manager(state: DesktopState<'_>) -> ManagerView {
     state.lock().expect("desktop state").view()
+}
+
+#[tauri::command(async)]
+fn get_telemetry_reader_port(state: DesktopState<'_>) -> Option<u16> {
+    state.lock().expect("desktop state").port
 }
 
 #[tauri::command(async)]
@@ -168,7 +170,7 @@ fn set_overlay_visibility(
     if !enabled {
         return Ok(());
     }
-    let result = if has_data {
+    let result = if has_data && (desktop.draft.is_some() || desktop.port.is_some()) {
         window.show()
     } else {
         window.hide()
@@ -176,18 +178,38 @@ fn set_overlay_visibility(
     result.map_err(|error| error.to_string())
 }
 
+fn report_reader_port(app: &AppHandle, port: Option<u16>) {
+    let mut desktop = app
+        .state::<Mutex<Desktop>>()
+        .inner()
+        .lock()
+        .expect("desktop state");
+    desktop.port = port;
+    if port.is_none() && desktop.draft.is_none() {
+        for overlay in Overlay::ALL {
+            if let Some(window) = app.get_webview_window(overlay.label())
+                && let Err(error) = window.hide()
+            {
+                eprintln!("Could not hide {}: {error}", overlay.label());
+            }
+        }
+    }
+    if let Err(error) = app.emit_to(MANAGER_WINDOW, TELEMETRY_READER_PORT_EVENT, port) {
+        eprintln!("Could not report telemetry reader status: {error}");
+    }
+}
+
 pub fn run() {
     tauri::Builder::default()
         .setup(|app| {
             let layout = LayoutFile::beside_executable()?;
-            let server = Server::start()?;
             let desktop = Desktop {
-                port: server.port,
+                port: None,
                 layout,
                 draft: None,
             };
             app.manage(Mutex::new(desktop));
-            app.manage(Mutex::new(server));
+            app.manage(Mutex::new(Server::default()));
 
             // The manager requests state as soon as its page loads.
             let manager = app
@@ -198,6 +220,13 @@ pub fn run() {
                 .find(|window| window.label == MANAGER_WINDOW)
                 .expect("manager window config");
             WebviewWindowBuilder::from_config(app.handle(), manager)?.build()?;
+
+            let reader_app = app.handle().clone();
+            std::thread::spawn(move || {
+                Server::monitor(&reader_app.state::<Mutex<Server>>(), |port| {
+                    report_reader_port(&reader_app, port);
+                });
+            });
 
             let app = app.handle().clone();
             tauri::async_runtime::spawn(async move {
@@ -211,6 +240,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             get_manager,
+            get_telemetry_reader_port,
             set_overlay_enabled,
             edit_layout,
             preview_overlay_scale,

@@ -36,13 +36,6 @@ impl Overlay {
         }
     }
 
-    pub(crate) fn page_path(self) -> &'static str {
-        match self {
-            Self::Weather => "weather-dashboard/",
-            _ => self.label(),
-        }
-    }
-
     pub(crate) fn scaled_size(self, scale: Scale) -> (f64, f64) {
         let (width, height) = match self {
             Self::Spotter => (800.0, 200.0),
@@ -291,22 +284,23 @@ mod tests {
     }
 
     #[test]
-    fn given_traffic_is_enabled_when_its_geometry_is_saved_then_its_position_and_scale_are_restored()
+    fn given_weather_at_100_percent_when_moved_and_saved_at_110_percent_then_its_position_and_scale_are_restored()
      {
         let directory = TestDirectory::new();
         let path = directory.layout_path();
         let mut file = LayoutFile::open(path.clone()).unwrap();
-        file.set_enabled(Overlay::Traffic, true).unwrap();
+        file.set_enabled(Overlay::Weather, true).unwrap();
         let mut draft = file.saved;
-        draft.traffic.scale = Scale(0.83);
+        assert_eq!(draft.weather.scale, Scale(1.0));
+        draft.weather.scale = Scale(1.1);
 
-        file.save_geometry([(Overlay::Traffic, Position { x: 50, y: 120 })], draft)
+        file.save_geometry([(Overlay::Weather, Position { x: 50, y: 120 })], draft)
             .unwrap();
 
         let saved = LayoutFile::open(path).unwrap().saved;
-        assert!(saved.traffic.enabled);
-        assert_eq!(saved.traffic.position, Some(Position { x: 50, y: 120 }));
-        assert_eq!(saved.traffic.scale, Scale(0.83));
+        assert!(saved.weather.enabled);
+        assert_eq!(saved.weather.position, Some(Position { x: 50, y: 120 }));
+        assert_eq!(saved.weather.scale, Scale(1.1));
     }
 
     #[test]

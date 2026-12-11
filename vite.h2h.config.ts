@@ -8,7 +8,7 @@ export default defineConfig({
   base: '/h2h-dashboard/',
   plugins: [react(), tailwindcss()],
   build: {
-    outDir: '../../dist/h2h-dashboard',
+    outDir: '../../dist/desktop/h2h-dashboard',
     emptyOutDir: true,
   },
 });
