@@ -39,6 +39,7 @@ type OverlayView = {
 type ManagerView = {
   overlays: Record<OverlayId, OverlayView>;
   editing: boolean;
+  hidden: boolean;
   scale_range: [number, number];
 };
 
@@ -46,7 +47,7 @@ export const OverlayManager = () => {
   const [selected, setSelected] = useState<Overlay>(overlays[0]);
   const [view, setView] = useState<ManagerView>();
   const [port, setPort] = useState<number | null>(null);
-  const [pending, setPending] = useState(false);
+  const [isTauriCommandPending, setIsTauriCommandPending] = useState(false);
   const [error, setError] = useState('');
   const [previewScales, setPreviewScales] = useState<Partial<Record<OverlayId, number>>>({});
   const queuedScales = useRef(new Map<OverlayId, number>());
@@ -73,7 +74,7 @@ export const OverlayManager = () => {
   }, [port, liveQuery]);
 
   const run = async (operation: () => Promise<ManagerView>) => {
-    setPending(true);
+    setIsTauriCommandPending(true);
     setError('');
 
     try {
@@ -81,7 +82,7 @@ export const OverlayManager = () => {
     } catch (cause) {
       setError(String(cause));
     } finally {
-      setPending(false);
+      setIsTauriCommandPending(false);
     }
   };
 
@@ -130,11 +131,17 @@ export const OverlayManager = () => {
   return (
     <main className="min-h-screen bg-sheet text-neutral-50 scheme-dark [&_:focus-visible]:outline-2 [&_:focus-visible]:outline-offset-2 [&_:focus-visible]:outline-accent">
       <OverlayManagerHeader
+        hidden={view?.hidden ?? false}
         editing={view?.editing ?? false}
-        disabled={
+        hiddenDisabled={!view || isTauriCommandPending || (view?.editing ?? false)}
+        layoutDisabled={
           !view ||
-          pending ||
+          isTauriCommandPending ||
+          view.hidden ||
           (!view.editing && !Object.values(view.overlays).some(({ enabled }) => enabled))
+        }
+        onHiddenChange={(hidden) =>
+          void run(() => invoke<ManagerView>('set_overlays_hidden', { hidden }))
         }
         onLayoutAction={() => void run(changeLayoutMode)}
       />
@@ -164,7 +171,7 @@ export const OverlayManager = () => {
             preview={selected.preview}
             url={port === null ? null : `http://localhost:${port}/${selected.id}-dashboard/`}
             enabled={view.overlays[selected.id].enabled}
-            disabled={pending}
+            disabled={isTauriCommandPending}
             scale={
               view.overlays[selected.id].editable
                 ? (previewScales[selected.id] ?? view.overlays[selected.id].scale)

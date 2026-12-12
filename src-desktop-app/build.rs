@@ -8,6 +8,7 @@ fn main() {
             "edit_layout",
             "preview_overlay_scale",
             "save_layout",
+            "set_overlays_hidden",
             "set_overlay_visibility",
         ]),
     ))

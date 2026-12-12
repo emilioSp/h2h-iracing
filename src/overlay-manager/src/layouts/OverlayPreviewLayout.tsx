@@ -1,5 +1,6 @@
 // Arranges the selected overlay's title, controls and preview in the right column.
 import { OverlayPreview } from '#overlay-manager/components/OverlayPreview.tsx';
+import { ToggleSwitch } from '#overlay-manager/components/ToggleSwitch.tsx';
 
 type Props = {
   title: string;
@@ -29,17 +30,12 @@ export const OverlayPreviewLayout = ({
       <h2 id="overlay-title" className="font-mono text-xl font-bold">
         {title}
       </h2>
-      <label className="inline-grid cursor-pointer grid-flow-col items-center gap-2">
-        Enabled
-        <input
-          type="checkbox"
-          role="switch"
-          checked={enabled}
-          disabled={disabled}
-          onChange={(event) => onEnabledChange(event.currentTarget.checked)}
-          className="h-5 w-9 cursor-pointer appearance-none rounded-full border border-neutral-500 bg-neutral-700 before:m-[3px] before:block before:size-3 before:rounded-full before:bg-neutral-100 before:content-[''] checked:border-enabled checked:bg-enabled checked:before:translate-x-4 checked:before:bg-sheet"
-        />
-      </label>
+      <ToggleSwitch
+        label="Enabled"
+        checked={enabled}
+        disabled={disabled}
+        onChange={onEnabledChange}
+      />
     </div>
     {scale !== undefined && (
       <label className="mt-3 grid grid-cols-[auto_1fr_auto] items-center gap-3 px-3 text-sm">

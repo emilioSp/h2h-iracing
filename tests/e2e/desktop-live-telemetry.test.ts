@@ -126,6 +126,15 @@ type Relay = { page: Page; overlays: Partial<Record<DashboardType, Page>> };
 
 const relayNativeEvents = async ({ page, overlays }: Relay) => {
   const emitted: DashboardEvent[] = [];
+  await page.exposeFunction('relayOverlayHidden', async (hidden: boolean) => {
+    for (const overlay of Object.values(overlays)) {
+      await overlay?.evaluate((hidden) => {
+        Reflect.set(window, '__overlayHidden', hidden);
+
+        if (hidden) document.documentElement.dataset.visibility = 'false';
+      }, hidden);
+    }
+  });
   await page.exposeFunction('relayDashboardEvent', async (message: DashboardEvent) => {
     emitted.push(message);
     const { target, event, payload } = message;
@@ -516,3 +525,237 @@ test('given Weather hid after losing 24.5°C when its retry receives 26°C then 
   await expect(overlay.getByText('26.0°C', { exact: true })).toBeVisible();
   await expect(overlay.locator('html')).toHaveAttribute('data-visibility', 'true');
 });
+
+test('given Weather and Fuel are visible when Hide overlays turns on then both windows hide through the next Weather update', async ({
+  page,
+  context,
+  telemetry,
+}) => {
+  const weatherPage = await context.newPage();
+  const fuelPage = await context.newPage();
+  await openOverlay({
+    page: weatherPage,
+    dashboard: dashboardType.WEATHER,
+    path: '/weather-dashboard/index.html',
+  });
+  await openOverlay({
+    page: fuelPage,
+    dashboard: dashboardType.FUEL,
+    path: '/fuel-dashboard/index.html',
+  });
+  await relayNativeEvents({ page, overlays: { weather: weatherPage, fuel: fuelPage } });
+  await openManager({ page, enabled: { weather: true, fuel: true }, port: telemetry.port });
+  await expect.poll(() => telemetry.streams.length).toBe(1);
+  sendUpdate({ stream: telemetry.streams[0], dashboard: dashboardType.WEATHER, data: weather });
+  sendUpdate({ stream: telemetry.streams[0], dashboard: dashboardType.FUEL, data: fuel });
+  await expect(weatherPage.locator('html')).toHaveAttribute('data-visibility', 'true');
+  await expect(fuelPage.locator('html')).toHaveAttribute('data-visibility', 'true');
+
+  await page.getByRole('switch', { name: 'Hide overlays' }).click();
+
+  await expect(weatherPage.locator('html')).toHaveAttribute('data-visibility', 'false');
+  await expect(fuelPage.locator('html')).toHaveAttribute('data-visibility', 'false');
+  sendUpdate({
+    stream: telemetry.streams[0],
+    dashboard: dashboardType.WEATHER,
+    data: { ...weather, airTemperatureC: 26 },
+  });
+  await expect(weatherPage.locator('html')).toHaveAttribute('data-visibility', 'false');
+});
+
+test('given Weather is hidden by the switch when 24.5 then 26.0 arrive then Weather renders both while hidden', async ({
+  page,
+  context,
+  telemetry,
+}) => {
+  const overlay = await context.newPage();
+  await openOverlay({
+    page: overlay,
+    dashboard: dashboardType.WEATHER,
+    path: '/weather-dashboard/index.html',
+  });
+  await relayNativeEvents({ page, overlays: { weather: overlay } });
+  await openManager({ page, enabled: { weather: true }, port: telemetry.port });
+  await expect.poll(() => telemetry.streams.length).toBe(1);
+  sendUpdate({
+    stream: telemetry.streams[0],
+    dashboard: dashboardType.WEATHER,
+    data: { ...weather, airTemperatureC: 20 },
+  });
+  await expect(overlay.getByText('20.0°C', { exact: true })).toBeVisible();
+
+  await page.getByRole('switch', { name: 'Hide overlays' }).click();
+  await expect(overlay.locator('html')).toHaveAttribute('data-visibility', 'false');
+
+  sendUpdate({ stream: telemetry.streams[0], dashboard: dashboardType.WEATHER, data: weather });
+  await expect(overlay.getByText('24.5°C', { exact: true })).toBeVisible();
+  sendUpdate({
+    stream: telemetry.streams[0],
+    dashboard: dashboardType.WEATHER,
+    data: { ...weather, airTemperatureC: 26 },
+  });
+  await expect(overlay.getByText('26.0°C', { exact: true })).toBeVisible();
+  await expect(overlay.locator('html')).toHaveAttribute('data-visibility', 'false');
+});
+
+test('given Weather and Fuel stream when Hide overlays turns on then off then the original stream stays the only request', async ({
+  page,
+  telemetry,
+}) => {
+  await observeStreams(page);
+  await openManager({ page, enabled: { weather: true, fuel: true }, port: telemetry.port });
+  await expect(page.locator('html')).toHaveAttribute('data-streams', 'open weather,fuel');
+  const hide = page.getByRole('switch', { name: 'Hide overlays' });
+
+  await hide.click();
+  await expect(hide).toBeChecked();
+  await hide.click();
+  await expect(hide).not.toBeChecked();
+
+  await expect(page.locator('html')).toHaveAttribute('data-streams', 'open weather,fuel');
+  expect(telemetry.streams).toHaveLength(1);
+});
+
+test('given Fuel is on and Weather is off when Hide overlays is on and Weather is enabled then Weather receives 26.0°C while hidden', async ({
+  page,
+  context,
+  telemetry,
+}) => {
+  const overlay = await context.newPage();
+  await openOverlay({
+    page: overlay,
+    dashboard: dashboardType.WEATHER,
+    path: '/weather-dashboard/index.html',
+  });
+  await relayNativeEvents({ page, overlays: { weather: overlay } });
+  await openManager({ page, enabled: { fuel: true }, port: telemetry.port });
+  await expect.poll(() => telemetry.streams.length).toBe(1);
+  await page.getByRole('switch', { name: 'Hide overlays' }).click();
+  await expect(page.getByRole('switch', { name: 'Hide overlays' })).toBeChecked();
+
+  await page.getByRole('button', { name: 'Weather Off' }).click();
+  await page.getByRole('switch', { name: 'Enabled' }).click();
+  await expect(page.getByRole('button', { name: 'Weather On' })).toBeVisible();
+  await expect.poll(() => telemetry.streams.length).toBe(2);
+
+  sendUpdate({
+    stream: telemetry.streams[1],
+    dashboard: dashboardType.WEATHER,
+    data: { ...weather, airTemperatureC: 26 },
+  });
+  await expect(overlay.getByText('26.0°C', { exact: true })).toBeVisible();
+  await expect(overlay.locator('html')).toHaveAttribute('data-visibility', 'false');
+});
+
+test('given Weather and Fuel are enabled and hidden when Fuel is disabled then Weather is the only subscription', async ({
+  page,
+  telemetry,
+}) => {
+  await observeStreams(page);
+  await openManager({ page, enabled: { weather: true, fuel: true }, port: telemetry.port });
+  await expect(page.locator('html')).toHaveAttribute('data-streams', 'open weather,fuel');
+
+  await page.getByRole('switch', { name: 'Hide overlays' }).click();
+  await page.getByRole('button', { name: 'Fuel On' }).click();
+  await page.getByRole('switch', { name: 'Enabled' }).click();
+
+  await expect(page.locator('html')).toHaveAttribute(
+    'data-streams',
+    'open weather,fuel → close → open weather',
+  );
+});
+
+test('given Weather is hidden with 24.5°C when Hide overlays turns off and Weather reports 26.0°C then Weather shows 26.0°C', async ({
+  page,
+  context,
+  telemetry,
+}) => {
+  const overlay = await context.newPage();
+  await openOverlay({
+    page: overlay,
+    dashboard: dashboardType.WEATHER,
+    path: '/weather-dashboard/index.html',
+  });
+  await relayNativeEvents({ page, overlays: { weather: overlay } });
+  await openManager({ page, enabled: { weather: true }, port: telemetry.port });
+  await expect.poll(() => telemetry.streams.length).toBe(1);
+  sendUpdate({ stream: telemetry.streams[0], dashboard: dashboardType.WEATHER, data: weather });
+  await expect(overlay.getByText('24.5°C', { exact: true })).toBeVisible();
+  const hide = page.getByRole('switch', { name: 'Hide overlays' });
+
+  await hide.click();
+  await expect(overlay.locator('html')).toHaveAttribute('data-visibility', 'false');
+  await hide.click();
+  await expect(hide).not.toBeChecked();
+  await expect(overlay.locator('html')).toHaveAttribute('data-visibility', 'false');
+
+  sendUpdate({
+    stream: telemetry.streams[0],
+    dashboard: dashboardType.WEATHER,
+    data: { ...weather, airTemperatureC: 26 },
+  });
+
+  await expect(overlay.getByText('26.0°C', { exact: true })).toBeVisible();
+  await expect(overlay.locator('html')).toHaveAttribute('data-visibility', 'true');
+});
+
+test('given Weather is on with Hide overlays off when the switch turns on then Hide overlays is on and Edit Layout is disabled', async ({
+  page,
+}) => {
+  await openManager({ page, enabled: { weather: true }, port: 3210 });
+  const hide = page.getByRole('switch', { name: 'Hide overlays' });
+  await expect(hide).not.toBeChecked();
+  await expect(page.getByRole('button', { name: 'Edit Layout' })).toBeEnabled();
+
+  await hide.click();
+
+  await expect(hide).toBeChecked();
+  await expect(page.getByRole('button', { name: 'Edit Layout' })).toBeDisabled();
+});
+
+test('given Weather is on with Hide overlays on when the switch turns off then Edit Layout is enabled', async ({
+  page,
+}) => {
+  await openManager({ page, enabled: { weather: true }, port: 3210 });
+  const hide = page.getByRole('switch', { name: 'Hide overlays' });
+  await hide.click();
+  await expect(page.getByRole('button', { name: 'Edit Layout' })).toBeDisabled();
+
+  await hide.click();
+
+  await expect(hide).not.toBeChecked();
+  await expect(page.getByRole('button', { name: 'Edit Layout' })).toBeEnabled();
+});
+
+test('given Weather is on with Hide overlays off when Edit Layout starts then Hide overlays is disabled and Save Layout is enabled', async ({
+  page,
+}) => {
+  await openManager({ page, enabled: { weather: true }, port: 3210 });
+
+  await page.getByRole('button', { name: 'Edit Layout' }).click();
+
+  await expect(page.getByRole('switch', { name: 'Hide overlays' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Save Layout' })).toBeEnabled();
+});
+
+for (const { hidden, label } of [
+  { hidden: true, label: 'on' },
+  { hidden: false, label: 'off' },
+]) {
+  test(`given Weather is the only enabled overlay and Hide overlays is ${label} when Weather is disabled then the switch stays ${label} and usable`, async ({
+    page,
+  }) => {
+    await openManager({ page, enabled: { weather: true }, port: 3210 });
+    const hide = page.getByRole('switch', { name: 'Hide overlays' });
+
+    if (hidden) await hide.click();
+    await expect(hide).toBeChecked({ checked: hidden });
+
+    await page.getByRole('button', { name: 'Weather On' }).click();
+    await page.getByRole('switch', { name: 'Enabled' }).click();
+
+    await expect(page.getByRole('button', { name: 'Weather Off' })).toBeVisible();
+    await expect(hide).toBeChecked({ checked: hidden });
+    await expect(hide).toBeEnabled();
+  });
+}

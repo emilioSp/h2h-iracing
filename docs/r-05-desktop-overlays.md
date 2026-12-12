@@ -8,7 +8,9 @@ The desktop app targets Windows 11 x64. macOS is for development with local Node
 
 Open the desktop launcher or use the [macOS development launcher](../README.md#macos-desktop-development-app). Enabled overlays show live data when iRacing reports a
 valid player car. **Edit Layout** pauses live telemetry and shows fixed previews, even when the telemetry reader is stopped or iRacing is closed. Drag the previews or use
-**Scale** to resize them from 25% to 150%. **Save Layout** stores positions and scales, resumes live mode, and lets clicks pass through again.
+**Scale** to resize them from 25% to 150%. **Save Layout** stores positions and scales, resumes live mode, and lets clicks pass through again. **Hide overlays** hides
+every enabled overlay window at once without stopping their live updates, so turning it off brings them back with the next telemetry value. It starts off at every launch
+and is unavailable while editing the layout.
 
 ## Integration and compatibility
 
