@@ -10,7 +10,8 @@ Open the desktop launcher or use the [macOS development launcher](../README.md#m
 valid player car. **Edit Layout** pauses live telemetry and shows fixed previews, even when the telemetry reader is stopped or iRacing is closed. Drag the previews or use
 **Scale** to resize them from 25% to 150%. **Save Layout** stores positions and scales, resumes live mode, and lets clicks pass through again. **Hide overlays** hides
 every enabled overlay window at once without stopping their live updates, so turning it off brings them back with the next telemetry value. It starts off at every launch
-and is unavailable while editing the layout.
+and is unavailable while editing the layout. The physical **Ctrl + Space** toggles the same switch from anywhere, including while iRacing or another application has
+focus. If the system or another application already owns the combination, the app starts without it and the header switch still works.
 
 ## Integration and compatibility
 

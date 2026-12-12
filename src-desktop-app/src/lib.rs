@@ -11,9 +11,12 @@ use std::sync::Mutex;
 use tauri::{
     AppHandle, Emitter, Manager, RunEvent, State, WebviewWindow, WebviewWindowBuilder, WindowEvent,
 };
+use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut, ShortcutState};
 
 const MANAGER_WINDOW: &str = "manager";
 const TELEMETRY_READER_PORT_EVENT: &str = "telemetry-reader-port";
+// The manager asks to toggle the global hide switch when this arrives.
+const TOGGLE_OVERLAYS_EVENT: &str = "toggle-overlays";
 
 struct Desktop {
     port: Option<u16>,
@@ -224,6 +227,7 @@ fn report_reader_port(app: &AppHandle, port: Option<u16>) {
 
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .setup(|app| {
             let layout = LayoutFile::beside_executable()?;
             let desktop = Desktop {
@@ -244,6 +248,19 @@ pub fn run() {
                 .find(|window| window.label == MANAGER_WINDOW)
                 .expect("manager window config");
             WebviewWindowBuilder::from_config(app.handle(), manager)?.build()?;
+
+            // A physical Ctrl works on both macOS and Windows; holding the keys must not repeat
+            // the toggle, so only the press event is reported.
+            let shortcut = Shortcut::new(Some(Modifiers::CONTROL), Code::Space);
+            if let Err(error) = app.global_shortcut().on_shortcut(shortcut, |app, _, event| {
+                if event.state() == ShortcutState::Pressed
+                    && let Err(error) = app.emit_to(MANAGER_WINDOW, TOGGLE_OVERLAYS_EVENT, ())
+                {
+                    eprintln!("Could not report the overlay shortcut: {error}");
+                }
+            }) {
+                eprintln!("Could not register the overlay shortcut: {error}");
+            }
 
             let reader_app = app.handle().clone();
             std::thread::spawn(move || {

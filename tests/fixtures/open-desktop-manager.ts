@@ -30,7 +30,10 @@ export const openManager = async ({ page, enabled, port }: OpenManagerInput) => 
     );
 
     const view = { overlays, editing: false, hidden: false, scale_range: [25, 150] };
+    // Native commands answer with a fresh copy, as the real IPC boundary does.
+    const snapshot = () => structuredClone(view);
     const callbacks: ((event: { payload: number | null }) => void)[] = [];
+    const listeners: string[] = [];
     Object.defineProperty(window, '__TAURI_INTERNALS__', {
       value: {
         transformCallback: (callback: (event: { payload: number | null }) => void) => callbacks.push(callback) - 1,
@@ -42,18 +45,20 @@ export const openManager = async ({ page, enabled, port }: OpenManagerInput) => 
             case 'get_telemetry_reader_port':
               return port;
             case 'plugin:event|listen':
+              listeners.push(args.event);
+              document.documentElement.dataset.listeners = listeners.join(' ');
               window.addEventListener(args.event, (event) => {
                 if (event instanceof CustomEvent) callbacks[args.handler]?.({ payload: event.detail });
               });
               return args.handler;
             case 'get_manager':
-              return view;
+              return snapshot();
             case 'edit_layout':
               view.editing = true;
 
               for (const overlay of Object.values(overlays)) overlay.editable = overlay.enabled;
 
-              return view;
+              return snapshot();
             case 'preview_overlay_scale':
               await fetch('/__preview-scale', { method: 'POST', body: JSON.stringify(args) });
               overlays[args.overlay].scale = args.scale;
@@ -64,16 +69,16 @@ export const openManager = async ({ page, enabled, port }: OpenManagerInput) => 
 
               for (const overlay of Object.values(overlays)) overlay.editable = false;
 
-              return view;
+              return snapshot();
             case 'set_overlay_enabled':
               overlays[args.overlay].enabled = args.enabled;
 
-              return view;
+              return snapshot();
             case 'set_overlays_hidden':
               view.hidden = args.hidden;
               await Reflect.get(window, 'relayOverlayHidden')?.(args.hidden);
 
-              return view;
+              return snapshot();
             case 'plugin:event|emit_to':
               return Reflect.get(window, 'relayDashboardEvent')?.(args);
             default:
@@ -86,5 +91,6 @@ export const openManager = async ({ page, enabled, port }: OpenManagerInput) => 
 
   await page.goto(managerUrl);
   await expect(page.getByRole('switch', { name: 'Enabled' })).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-listeners', /toggle-overlays/);
 };
 

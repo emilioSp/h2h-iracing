@@ -1,7 +1,29 @@
 // Verifies the manager in Chromium with the native command boundary simulated.
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 import { openManager } from '#fixtures/open-desktop-manager.ts';
+
+const pressGlobalShortcut = (page: Page) =>
+  page.evaluate(() => window.dispatchEvent(new CustomEvent('toggle-overlays')));
+
+const holdHideCommands = async (page: Page) =>
+  page.evaluate(() => {
+    const internals = Reflect.get(window, '__TAURI_INTERNALS__');
+    const invoke = internals.invoke;
+    const hold = Promise.withResolvers<void>();
+    let commands = 0;
+
+    Reflect.set(window, 'hideCommandCount', () => commands);
+    Reflect.set(window, 'releaseHideCommands', () => hold.resolve());
+    internals.invoke = async (command: string, args: unknown) => {
+      if (command !== 'set_overlays_hidden') return invoke(command, args);
+
+      commands += 1;
+      await hold.promise;
+
+      return invoke(command, args);
+    };
+  });
 
 test('given Car Dashboard is on and H2H is off when the manager opens then it shows the Car timing sheet', async ({
   page,
@@ -257,4 +279,77 @@ test('given all overlays are off when Car Dashboard is enabled in normal mode th
   await page.getByRole('switch', { name: 'Enabled' }).click();
 
   await expect(page.getByRole('button', { name: 'Car Dashboard On' })).toBeVisible();
+});
+
+test('given the overlays are visible when Ctrl and Space are pressed then the hide switch turns on', async ({
+  page,
+}) => {
+  await openManager({ page, enabled: { car: true } });
+
+  await pressGlobalShortcut(page);
+
+  await expect(page.getByRole('switch', { name: 'Hide overlays' })).toBeChecked();
+});
+
+test('given Hide overlays is on after a click when Ctrl and Space are pressed then the hide switch turns off', async ({
+  page,
+}) => {
+  await openManager({ page, enabled: { car: true } });
+  const hide = page.getByRole('switch', { name: 'Hide overlays' });
+  await hide.click();
+  await expect(hide).toBeChecked();
+
+  await pressGlobalShortcut(page);
+
+  await expect(hide).not.toBeChecked();
+});
+
+test('given Edit Layout is on when Ctrl and Space are pressed then the hide switch stays off', async ({
+  page,
+}) => {
+  await openManager({ page, enabled: { car: true } });
+  await page.getByRole('button', { name: 'Edit Layout' }).click();
+  const hide = page.getByRole('switch', { name: 'Hide overlays' });
+  await expect(hide).toBeDisabled();
+
+  await pressGlobalShortcut(page);
+
+  await expect(hide).not.toBeChecked();
+});
+
+test('given a hide command is in flight when Ctrl and Space are pressed then the manager sends one hide command', async ({
+  page,
+}) => {
+  await openManager({ page, enabled: { car: true } });
+  await holdHideCommands(page);
+  const hide = page.getByRole('switch', { name: 'Hide overlays' });
+  await hide.click();
+  await expect(hide).toBeDisabled();
+
+  await pressGlobalShortcut(page);
+
+  await page.evaluate(() => Reflect.get(window, 'releaseHideCommands')());
+  await expect(hide).toBeChecked();
+  expect(await page.evaluate(() => Reflect.get(window, 'hideCommandCount')())).toBe(1);
+});
+
+test('given the manager is open when the header renders then it shows the Ctrl and Space keys', async ({
+  page,
+}) => {
+  await openManager({ page, enabled: { car: true } });
+
+  const keys = page.locator('header kbd');
+  await expect(keys).toHaveText(['Ctrl', 'Space']);
+  await expect(page.locator('header span:has(kbd)')).toHaveCSS('opacity', '1');
+});
+
+test('given Edit Layout is on when the header renders then it shows the disabled Ctrl and Space keys', async ({
+  page,
+}) => {
+  await openManager({ page, enabled: { car: true } });
+  await page.getByRole('button', { name: 'Edit Layout' }).click();
+
+  const keys = page.locator('header kbd');
+  await expect(keys).toHaveText(['Ctrl', 'Space']);
+  await expect(page.locator('header span:has(kbd)')).toHaveCSS('opacity', '0.5');
 });

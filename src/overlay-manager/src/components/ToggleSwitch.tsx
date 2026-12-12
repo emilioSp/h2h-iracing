@@ -1,14 +1,18 @@
 // Renders a labelled on/off switch shared by the manager header and overlay controls.
+import type { ReactNode } from 'react';
+
 type Props = {
   label: string;
+  hint?: ReactNode;
   checked: boolean;
   disabled: boolean;
   onChange: (checked: boolean) => void;
 };
 
-export const ToggleSwitch = ({ label, checked, disabled, onChange }: Props) => (
-  <label className="inline-grid cursor-pointer grid-flow-col items-center gap-2">
+export const ToggleSwitch = ({ label, hint, checked, disabled, onChange }: Props) => (
+  <label className="group inline-grid cursor-pointer grid-flow-col items-center gap-2">
     {label}
+    {hint}
     <input
       type="checkbox"
       role="switch"

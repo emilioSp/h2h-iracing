@@ -1,6 +1,6 @@
 // Renders the timing sheet and sends activation and layout actions to Tauri.
 import { invoke } from '@tauri-apps/api/core';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
 import { dashboardType } from '#common/constants/dashboard-type.ts';
 import { OverlaySelector } from '#overlay-manager/components/OverlaySelector.tsx';
@@ -8,6 +8,7 @@ import { OverlayListLayout } from '#overlay-manager/layouts/OverlayListLayout.ts
 import { OverlayManagerHeader } from '#overlay-manager/layouts/OverlayManagerHeader.tsx';
 import { OverlayPreviewLayout } from '#overlay-manager/layouts/OverlayPreviewLayout.tsx';
 import { subscribeOverlayTelemetry } from '#overlay-manager/utils/subscribe-overlay-telemetry.ts';
+import { watchOverlayShortcut } from '#overlay-manager/utils/watch-overlay-shortcut.ts';
 import { watchTelemetryReader } from '#overlay-manager/utils/watch-telemetry-reader.ts';
 
 import carPreview from '../../../docs/H2H_car_telemetry_dashboard.jpg';
@@ -120,6 +121,20 @@ export const OverlayManager = () => {
     });
   };
 
+  const hiddenDisabled = !view || isTauriCommandPending || view.editing;
+
+  const setOverlaysHidden = (hidden: boolean) =>
+    void run(() => invoke<ManagerView>('set_overlays_hidden', { hidden }));
+
+  // Read the latest state when the shortcut fires and asks to invert the switch
+  const toggleOverlaysHidden = useEffectEvent(() => {
+    if (hiddenDisabled || !view) return;
+
+    setOverlaysHidden(!view.hidden);
+  });
+
+  useEffect(() => watchOverlayShortcut(toggleOverlaysHidden), []);
+
   const changeLayoutMode = async () => {
     if (!view?.editing) return invoke<ManagerView>('edit_layout');
 
@@ -133,16 +148,14 @@ export const OverlayManager = () => {
       <OverlayManagerHeader
         hidden={view?.hidden ?? false}
         editing={view?.editing ?? false}
-        hiddenDisabled={!view || isTauriCommandPending || (view?.editing ?? false)}
+        hiddenDisabled={hiddenDisabled}
         layoutDisabled={
           !view ||
           isTauriCommandPending ||
           view.hidden ||
           (!view.editing && !Object.values(view.overlays).some(({ enabled }) => enabled))
         }
-        onHiddenChange={(hidden) =>
-          void run(() => invoke<ManagerView>('set_overlays_hidden', { hidden }))
-        }
+        onHiddenChange={setOverlaysHidden}
         onLayoutAction={() => void run(changeLayoutMode)}
       />
       <p role="status" className="border-b border-rule px-3.5 py-2 text-sm">
