@@ -2,6 +2,13 @@
 @import 'tailwindcss' source(none);
 @source '.';
 
+@font-face {
+  font-family: 'Montserrat';
+  src: url('/fonts/montserrat-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
 @theme {
   --color-sheet: #0d0d0d;
   --color-control: #161616;
@@ -9,5 +16,12 @@
   --color-rule: #393939;
   --color-accent: #facc15;
   --color-enabled: #00e676;
-  --font-mono: 'Courier New', monospace;
+  --font-sans: 'Montserrat', ui-sans-serif, system-ui, sans-serif;
+  --animate-preview-in: preview-in 200ms ease-out;
+
+  @keyframes preview-in {
+    from {
+      opacity: 0;
+    }
+  }
 }

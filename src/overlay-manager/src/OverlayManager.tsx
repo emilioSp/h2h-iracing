@@ -1,8 +1,10 @@
 // Renders the timing sheet and sends activation and layout actions to Tauri.
 import { invoke } from '@tauri-apps/api/core';
+import { Circle } from 'lucide-react';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
 import { dashboardType } from '#common/constants/dashboard-type.ts';
+import { OverlayFooter } from '#overlay-manager/components/OverlayFooter.tsx';
 import { OverlaySelector } from '#overlay-manager/components/OverlaySelector.tsx';
 import { OverlayListLayout } from '#overlay-manager/layouts/OverlayListLayout.tsx';
 import { OverlayManagerHeader } from '#overlay-manager/layouts/OverlayManagerHeader.tsx';
@@ -143,8 +145,10 @@ export const OverlayManager = () => {
     return invoke<ManagerView>('save_layout');
   };
 
+  const url = port === null ? null : `http://localhost:${port}/${selected.id}-dashboard/`;
+
   return (
-    <main className="min-h-screen bg-sheet text-neutral-50 scheme-dark [&_:focus-visible]:outline-2 [&_:focus-visible]:outline-offset-2 [&_:focus-visible]:outline-accent">
+    <main className="grid h-screen grid-rows-[auto_auto_auto_minmax(0,1fr)_auto] bg-sheet text-neutral-50 scheme-dark [&_:focus-visible]:outline-2 [&_:focus-visible]:outline-offset-2 [&_:focus-visible]:outline-accent">
       <OverlayManagerHeader
         hidden={view?.hidden ?? false}
         editing={view?.editing ?? false}
@@ -158,7 +162,16 @@ export const OverlayManager = () => {
         onHiddenChange={setOverlaysHidden}
         onLayoutAction={() => void run(changeLayoutMode)}
       />
-      <p role="status" className="border-b border-rule px-3.5 py-2 text-sm">
+      <p
+        role="status"
+        className="grid grid-cols-[auto_1fr] items-center gap-2 border-b border-rule px-3.5 py-2 text-sm"
+      >
+        <Circle
+          aria-hidden="true"
+          size={10}
+          fill="currentColor"
+          className={`motion-safe:transition-colors motion-safe:duration-200 ${port === null ? 'text-red-500' : 'text-enabled'}`}
+        />
         {port === null ? 'Telemetry reader stopped' : 'Telemetry reader started'}
       </p>
       {error && (
@@ -167,7 +180,7 @@ export const OverlayManager = () => {
         </p>
       )}
       {view ? (
-        <div className="grid grid-cols-[30%_minmax(0,1fr)]">
+        <div className="row-start-4 grid grid-cols-[30%_minmax(0,1fr)] overflow-auto">
           <OverlayListLayout>
             {overlays.map((overlay) => (
               <OverlaySelector
@@ -182,14 +195,10 @@ export const OverlayManager = () => {
           <OverlayPreviewLayout
             title={selected.title}
             preview={selected.preview}
-            url={port === null ? null : `http://localhost:${port}/${selected.id}-dashboard/`}
             enabled={view.overlays[selected.id].enabled}
             disabled={isTauriCommandPending}
-            scale={
-              view.overlays[selected.id].editable
-                ? (previewScales[selected.id] ?? view.overlays[selected.id].scale)
-                : undefined
-            }
+            editable={view.overlays[selected.id].editable}
+            scale={previewScales[selected.id] ?? view.overlays[selected.id].scale}
             scaleRange={view.scale_range}
             onScaleChange={previewScale}
             onEnabledChange={(enabled) =>
@@ -204,6 +213,7 @@ export const OverlayManager = () => {
           </p>
         )
       )}
+      {view && url && <OverlayFooter key={url} url={url} />}
     </main>
   );
 };

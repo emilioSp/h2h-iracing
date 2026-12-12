@@ -31,7 +31,9 @@ test('given Car Dashboard is on and H2H is off when the manager opens then it sh
   await openManager({ page, enabled: { car: true, h2h: false } });
 
   await expect(page.getByRole('img', { name: 'H2H logo' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'H2H iRacing Overlay' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'H2H iRacing Overlays', exact: true }),
+  ).toBeVisible();
   await expect(page.getByRole('button', { name: 'Edit Layout' })).toBeEnabled();
   await expect(page.getByRole('button', { name: 'Car Dashboard On', pressed: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'H2H Off', pressed: false })).toBeVisible();
@@ -71,34 +73,53 @@ test('given Car Dashboard is on and H2H is off when H2H is selected then both ac
   await expect(page.getByRole('button', { name: 'H2H Off', pressed: true })).toBeVisible();
 });
 
-for (const { port, row, title, url } of [
+for (const { port, row, url } of [
   {
     port: 3210,
     row: 'Weather On',
-    title: 'Weather',
     url: 'http://localhost:3210/weather-dashboard/',
   },
-  { port: 49152, row: 'Fuel Off', title: 'Fuel', url: 'http://localhost:49152/fuel-dashboard/' },
+  { port: 49152, row: 'Fuel Off', url: 'http://localhost:49152/fuel-dashboard/' },
 ]) {
-  test(`given reader port ${port} when selecting ${row} then its URL is selectable below the preview`, async ({
+  test(`given reader port ${port} when selecting ${row} then its URL is selectable in the fixed footer`, async ({
     page,
   }) => {
+    await page.setViewportSize({ width: 560, height: 360 });
     await openManager({ page, enabled: { weather: true }, port });
 
     await page.getByRole('button', { name: row }).click();
 
-    const address = page.getByText(url, { exact: true });
+    const footer = page.locator('footer');
+    const address = footer.getByText(url, { exact: true });
     await expect(address).toHaveCSS('user-select', 'text');
     await expect(page.getByRole('link', { name: url })).toHaveCount(0);
-    const preview = page.getByRole('img', { name: `${title} preview` });
-    await preview.evaluate((image: HTMLImageElement) => image.decode());
-    const imageBox = await preview.boundingBox();
-    const textBox = await address.boundingBox();
-
-    if (!imageBox || !textBox) throw new Error('Expected a visible preview and URL');
-    expect(textBox.y).toBeGreaterThan(imageBox.y + imageBox.height);
+    await expect(address).toBeInViewport();
+    expect(await footer.evaluate((element) => element.getBoundingClientRect().bottom)).toBe(360);
   });
 }
+
+test('given Weather is selected when Copy URL is clicked then the clipboard receives the Weather address', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        writeText: async (text: string) => {
+          document.documentElement.dataset.copied = text;
+        },
+      },
+    });
+  });
+  await openManager({ page, enabled: {}, port: 3210 });
+  await page.getByRole('button', { name: 'Weather Off' }).click();
+
+  await page.getByRole('button', { name: 'Copy URL' }).click();
+
+  await expect(page.locator('html')).toHaveAttribute(
+    'data-copied',
+    'http://localhost:3210/weather-dashboard/',
+  );
+});
 
 test('given the reader has never started when selecting Weather then no local URL appears', async ({
   page,
