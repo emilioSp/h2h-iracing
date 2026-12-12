@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.0.1
 
 - Open **Edit Layout** even when all overlays are off. Turn on an overlay while editing to see it with sample data and adjust its layout.
 - Turning an overlay on or off saves that choice immediately. Turning it off while editing discards only that overlay's unsaved position, scale and background opacity
