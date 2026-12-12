@@ -56,7 +56,7 @@ const MetricCell = ({
     className={`grid place-items-center p-6 border border-border ${
       activeBg && color
         ? `${borderColorClass[color]} ${bgColorClass[color]} ${blink ? 'animate-pulse [animation-duration:0.8s]' : ''}`
-        : 'bg-bg'
+        : ''
     }`}
   >
     <div className="flex items-center gap-3">

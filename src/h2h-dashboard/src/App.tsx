@@ -14,7 +14,7 @@ export const App = () => {
   if (!h2h) return showWelcome ? <WelcomePage800x480 subtitle="Head to Head" /> : null;
 
   return (
-    <div className="grid grid-rows-[120px_240px_120px] h-full bg-bg text-white">
+    <div className="grid grid-rows-[120px_240px_120px] h-full text-white">
       {/* Ahead */}
       <div className="bg-card">
         {h2h.ahead ? (

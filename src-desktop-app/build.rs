@@ -6,7 +6,7 @@ fn main() {
             "get_telemetry_reader_port",
             "set_overlay_enabled",
             "edit_layout",
-            "preview_overlay_scale",
+            "preview_overlay",
             "save_layout",
             "set_overlays_hidden",
             "set_overlay_visibility",

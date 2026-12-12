@@ -8,7 +8,10 @@ import { OverlayFooter } from '#overlay-manager/components/OverlayFooter.tsx';
 import { OverlaySelector } from '#overlay-manager/components/OverlaySelector.tsx';
 import { OverlayListLayout } from '#overlay-manager/layouts/OverlayListLayout.tsx';
 import { OverlayManagerHeader } from '#overlay-manager/layouts/OverlayManagerHeader.tsx';
-import { OverlayPreviewLayout } from '#overlay-manager/layouts/OverlayPreviewLayout.tsx';
+import {
+  type Appearance,
+  OverlayPreviewLayout,
+} from '#overlay-manager/layouts/OverlayPreviewLayout.tsx';
 import { subscribeOverlayTelemetry } from '#overlay-manager/utils/subscribe-overlay-telemetry.ts';
 import { watchOverlayShortcut } from '#overlay-manager/utils/watch-overlay-shortcut.ts';
 import { watchTelemetryReader } from '#overlay-manager/utils/watch-telemetry-reader.ts';
@@ -33,10 +36,9 @@ type Overlay = (typeof overlays)[number];
 
 type OverlayId = Overlay['id'];
 
-type OverlayView = {
+type OverlayView = Appearance & {
   enabled: boolean;
   editable: boolean;
-  scale: number;
 };
 
 type ManagerView = {
@@ -52,9 +54,13 @@ export const OverlayManager = () => {
   const [port, setPort] = useState<number | null>(null);
   const [isTauriCommandPending, setIsTauriCommandPending] = useState(false);
   const [error, setError] = useState('');
-  const [previewScales, setPreviewScales] = useState<Partial<Record<OverlayId, number>>>({});
-  const queuedScales = useRef(new Map<OverlayId, number>());
-  const applyingScales = useRef<Promise<void> | null>(null);
+
+  const [previewAppearances, setPreviewAppearances] = useState<
+    Partial<Record<OverlayId, Appearance>>
+  >({});
+
+  const queuedAppearances = useRef(new Map<OverlayId, Appearance>());
+  const applyingAppearances = useRef<Promise<void> | null>(null);
 
   useEffect(() => {
     void invoke<ManagerView>('get_manager').then(setView, (cause) => setError(String(cause)));
@@ -89,37 +95,40 @@ export const OverlayManager = () => {
     }
   };
 
-  const applyQueuedScales = async () => {
-    for (const [overlay, scale] of queuedScales.current) {
-      queuedScales.current.delete(overlay);
+  const applyQueuedAppearances = async () => {
+    for (const [overlay, appearance] of queuedAppearances.current) {
+      queuedAppearances.current.delete(overlay);
 
       try {
-        await invoke('preview_overlay_scale', { overlay, scale });
+        await invoke('preview_overlay', { overlay, ...appearance });
         setView(
           (current) =>
             current && {
               ...current,
-              overlays: { ...current.overlays, [overlay]: { ...current.overlays[overlay], scale } },
+              overlays: {
+                ...current.overlays,
+                [overlay]: { ...current.overlays[overlay], ...appearance },
+              },
             },
         );
       } catch (cause) {
         setError(String(cause));
       }
 
-      if (!queuedScales.current.has(overlay)) {
-        setPreviewScales((current) => ({ ...current, [overlay]: undefined }));
+      if (!queuedAppearances.current.has(overlay)) {
+        setPreviewAppearances((current) => ({ ...current, [overlay]: undefined }));
       }
     }
   };
 
-  const previewScale = (scale: number) => {
+  const previewAppearance = (appearance: Appearance) => {
     const { id } = selected;
     setError('');
-    setPreviewScales((current) => ({ ...current, [id]: scale }));
-    // Keep at most one waiting value per overlay while a native resize is in flight.
-    queuedScales.current.set(id, scale);
-    applyingScales.current ??= applyQueuedScales().finally(() => {
-      applyingScales.current = null;
+    setPreviewAppearances((current) => ({ ...current, [id]: appearance }));
+    // Keep at most one waiting value per overlay while a preview update is in flight.
+    queuedAppearances.current.set(id, appearance);
+    applyingAppearances.current ??= applyQueuedAppearances().finally(() => {
+      applyingAppearances.current = null;
     });
   };
 
@@ -140,7 +149,7 @@ export const OverlayManager = () => {
   const changeLayoutMode = async () => {
     if (!view?.editing) return invoke<ManagerView>('edit_layout');
 
-    await applyingScales.current;
+    await applyingAppearances.current;
 
     return invoke<ManagerView>('save_layout');
   };
@@ -198,9 +207,9 @@ export const OverlayManager = () => {
             enabled={view.overlays[selected.id].enabled}
             disabled={isTauriCommandPending}
             editable={view.overlays[selected.id].editable}
-            scale={previewScales[selected.id] ?? view.overlays[selected.id].scale}
+            appearance={previewAppearances[selected.id] ?? view.overlays[selected.id]}
             scaleRange={view.scale_range}
-            onScaleChange={previewScale}
+            onAppearanceChange={previewAppearance}
             onEnabledChange={(enabled) =>
               void run(() => invoke('set_overlay_enabled', { overlay: selected.id, enabled }))
             }

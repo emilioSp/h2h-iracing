@@ -4,6 +4,22 @@ import { expect, type Request, test } from '@playwright/test';
 import { dashboardType } from '#common/constants/dashboard-type.ts';
 import { emulateDesktopOverlay } from '#fixtures/emulate-desktop-overlay.ts';
 
+test('given H2H at half opacity when its desktop preview opens then the driver rows have translucent backgrounds', async ({
+  page,
+}) => {
+  await emulateDesktopOverlay({ page, dashboard: dashboardType.H2H });
+  await page.goto('/h2h-dashboard/index.html?mock=1&opacity=0.5');
+
+  await expect(page.locator('.bg-card').first()).toHaveCSS(
+    'background-color',
+    'rgba(22, 22, 22, 0.5)',
+  );
+  await expect(page.locator('.bg-player-bg')).toHaveCSS(
+    'background-color',
+    'rgba(26, 26, 46, 0.5)',
+  );
+});
+
 test('given no live telemetry when opening Weather in Edit Layout then it uses only the packaged preview', async ({
   page,
 }) => {

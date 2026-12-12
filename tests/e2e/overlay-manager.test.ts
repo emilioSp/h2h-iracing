@@ -250,13 +250,27 @@ test('given only H2H is on when Car Dashboard is enabled while editing then it r
   await expect(page.getByRole('switch', { name: 'Enabled' })).toBeChecked();
 });
 
+test('given Car is editable when background opacity reaches zero then the manager keeps the static image fully visible', async ({
+  page,
+}) => {
+  await page.route('**/__preview', (route) => route.fulfill({ status: 204 }));
+  await openManager({ page, enabled: { car: true } });
+  await page.getByRole('button', { name: 'Edit Layout' }).click();
+  const slider = page.getByRole('slider', { name: 'Background opacity' });
+  await slider.press('Home');
+
+  await expect(slider).toHaveValue('0');
+  const preview = page.getByRole('img', { name: 'Car Dashboard preview' });
+  await expect(preview).toHaveCSS('opacity', '1');
+});
+
 test('given a resize is in flight when the slider moves again then Save Layout waits for the latest preview', async ({
   page,
 }) => {
   const firstPreview = Promise.withResolvers<void>();
   const releasePreview = Promise.withResolvers<void>();
-  const previews: { overlay: string; scale: number }[] = [];
-  await page.route('**/__preview-scale', async (route) => {
+  const previews: { overlay: string; scale: number; opacity: number }[] = [];
+  await page.route('**/__preview', async (route) => {
     const preview = route.request().postDataJSON();
     previews.push(preview);
 
@@ -276,6 +290,8 @@ test('given a resize is in flight when the slider moves again then Save Layout w
   await firstPreview.promise;
   await slider.press('ArrowLeft');
   await slider.press('ArrowLeft');
+  const opacity = page.getByRole('slider', { name: 'Background opacity' });
+  await opacity.press('ArrowLeft');
   await expect(slider).toHaveValue('97');
   const save = page.getByRole('button', { name: 'Save Layout' });
   await save.click();
@@ -284,12 +300,13 @@ test('given a resize is in flight when the slider moves again then Save Layout w
   releasePreview.resolve();
   await expect(page.getByRole('button', { name: 'Edit Layout' })).toBeEnabled();
   expect(previews).toEqual([
-    { overlay: 'car', scale: 0.99 },
-    { overlay: 'car', scale: 0.97 },
+    { overlay: 'car', scale: 0.99, opacity: 1 },
+    { overlay: 'car', scale: 0.97, opacity: 0.99 },
   ]);
 
   await page.getByRole('button', { name: 'Edit Layout' }).click();
   await expect(slider).toHaveValue('97');
+  await expect(opacity).toHaveValue('99');
 });
 
 test('given all overlays are off when Car Dashboard is enabled in normal mode then the timing sheet shows it on', async ({

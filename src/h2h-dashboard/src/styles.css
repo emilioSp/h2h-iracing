@@ -6,9 +6,9 @@
   --color-red: #ff1744;
   --color-dim: #888888;
   --color-yellow: #facc15;
-  --color-bg: #0d0d0d;
-  --color-card: #161616;
-  --color-player-bg: #1a1a2e;
+  --color-bg: rgb(13 13 13 / var(--background-opacity, 1));
+  --color-card: rgb(22 22 22 / var(--background-opacity, 1));
+  --color-player-bg: rgb(26 26 46 / var(--background-opacity, 1));
   --color-border: #2a2a2a;
   --color-border-player: #3a3a6a;
   --font-mono: 'Courier New', Courier, monospace;
@@ -20,5 +20,4 @@ body,
   width: 800px;
   height: 480px;
   overflow: hidden;
-  background-color: var(--color-bg);
 }

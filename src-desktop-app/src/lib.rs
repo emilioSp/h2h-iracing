@@ -3,7 +3,7 @@ mod layout;
 mod overlays;
 mod server;
 
-use crate::layout::{Layout, LayoutFile, Overlay, Scale};
+use crate::layout::{Layout, LayoutFile, Opacity, Overlay, Scale};
 use crate::server::Server;
 use serde::Serialize;
 use std::collections::BTreeMap;
@@ -30,6 +30,7 @@ struct OverlayView {
     enabled: bool,
     editable: bool,
     scale: Scale,
+    opacity: Opacity,
 }
 
 #[derive(Serialize)]
@@ -54,6 +55,7 @@ impl Desktop {
                             enabled: saved.enabled,
                             editable: draft.is_some_and(|placement| placement.enabled),
                             scale: draft.unwrap_or(saved).scale,
+                            opacity: draft.unwrap_or(saved).opacity,
                         },
                     )
                 })
@@ -128,11 +130,12 @@ fn edit_layout(app: AppHandle, state: DesktopState<'_>) -> Result<ManagerView, S
 }
 
 #[tauri::command(async)]
-fn preview_overlay_scale(
+fn preview_overlay(
     app: AppHandle,
     state: DesktopState<'_>,
     overlay: Overlay,
     scale: Scale,
+    opacity: Opacity,
 ) -> Result<(), String> {
     let mut desktop = state.lock().expect("desktop state");
     let draft = desktop.draft.as_mut().ok_or("Layout is not being edited")?;
@@ -140,8 +143,15 @@ fn preview_overlay_scale(
         .get_webview_window(overlay.label())
         .filter(|_| draft.placement(overlay).enabled)
         .ok_or("Overlay is not visible in Edit Layout")?;
-    crate::overlays::resize(&window, overlay, scale).map_err(|error| error.to_string())?;
-    draft.placement_mut(overlay).scale = scale;
+    let placement = draft.placement_mut(overlay);
+    if scale != placement.scale {
+        crate::overlays::resize(&window, overlay, scale).map_err(|error| error.to_string())?;
+        placement.scale = scale;
+    }
+    if opacity != placement.opacity {
+        crate::overlays::set_opacity(&window, opacity).map_err(|error| error.to_string())?;
+        placement.opacity = opacity;
+    }
     Ok(())
 }
 
@@ -284,7 +294,7 @@ pub fn run() {
             get_telemetry_reader_port,
             set_overlay_enabled,
             edit_layout,
-            preview_overlay_scale,
+            preview_overlay,
             save_layout,
             set_overlays_hidden,
             set_overlay_visibility

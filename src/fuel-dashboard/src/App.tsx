@@ -145,9 +145,9 @@ export const App = () => {
   if (!fuel) return showWelcome ? <WelcomePage800x480 subtitle="Fuel Calculator" /> : null;
 
   return (
-    <div className="grid grid-rows-[140px_1fr_1fr] h-full bg-bg text-white font-mono">
+    <div className="grid grid-rows-[140px_1fr_1fr] h-full text-white font-mono">
       {/* Row 1: Fuel level + Time left */}
-      <div className="grid grid-cols-[2fr_1fr] border-b border-border">
+      <div className="grid grid-cols-[2fr_1fr] bg-bg border-b border-border">
         <div className="grid place-items-center px-7 py-4">
           <div className="flex items-center gap-2 mb-1.5">
             <Fuel size={22} className="text-white" />
@@ -191,7 +191,7 @@ export const App = () => {
       </div>
 
       {/* Row 3: Refill section */}
-      <div className="grid grid-rows-[auto_1fr]">
+      <div className="grid grid-rows-[auto_1fr] bg-bg">
         <div className="grid grid-cols-3">
           <RefillCell
             label="±0 Lap"
