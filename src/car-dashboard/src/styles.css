@@ -7,7 +7,7 @@
   --color-blue: #448aff;
   --color-yellow: #facc15;
   --color-dim: #888888;
-  --color-bg: #0d0d0d;
+  --color-bg: rgb(13 13 13 / var(--background-opacity, 1));
   --color-card: #161616;
   --color-border: #2a2a2a;
   --color-border-player: #3a3a6a;
@@ -20,5 +20,4 @@ body,
   width: 800px;
   height: 480px;
   overflow: hidden;
-  background-color: var(--color-bg);
 }

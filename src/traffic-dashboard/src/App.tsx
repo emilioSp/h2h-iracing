@@ -1,7 +1,7 @@
 // Renders the traffic overlay when its dashboard page is open.
 
 import { TRAFFIC_WINDOW_SECONDS } from '#common/constants/traffic.ts';
-import { useDashboardData } from '#common/useDashboardData.ts';
+import { useDashboardData } from '#common/hooks/useDashboardData.ts';
 import { WelcomePage500x200 } from '#common/WelcomePage500x200.tsx';
 import type { Traffic, TrafficCar } from '#schema/traffic.schema.ts';
 import { licenseColor } from '#traffic-dashboard/utils/license-color.ts';

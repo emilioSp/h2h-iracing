@@ -1,4 +1,4 @@
-// Owns the portable JSON layout; only explicit saves write window positions and scales.
+// Owns the portable JSON layout; only explicit saves write window positions, scales and background opacity.
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::io;
@@ -96,12 +96,35 @@ impl TryFrom<f64> for Scale {
     }
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Deserialize, Serialize)]
+#[serde(try_from = "f64")]
+pub(crate) struct Opacity(pub(crate) f64);
+
+impl Default for Opacity {
+    fn default() -> Self {
+        Self(1.0)
+    }
+}
+
+impl TryFrom<f64> for Opacity {
+    type Error = &'static str;
+
+    fn try_from(value: f64) -> Result<Self, Self::Error> {
+        if (0.0..=1.0).contains(&value) {
+            Ok(Self(value))
+        } else {
+            Err("Background opacity must be between 0 and 1")
+        }
+    }
+}
+
 #[derive(Clone, Copy, Default, Deserialize, Serialize)]
 pub(crate) struct Placement {
     pub(crate) enabled: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) position: Option<Position>,
     pub(crate) scale: Scale,
+    pub(crate) opacity: Opacity,
 }
 
 #[derive(Clone, Copy, Default, Deserialize, Serialize)]
@@ -179,6 +202,7 @@ impl LayoutFile {
             let placement = next.placement_mut(overlay);
             placement.position = Some(position);
             placement.scale = draft.placement(overlay).scale;
+            placement.opacity = draft.placement(overlay).opacity;
         }
         self.write(next)
     }
@@ -239,6 +263,7 @@ mod tests {
 
         for overlay in Overlay::ALL {
             let placement = layout.placement(overlay);
+            assert_eq!(placement.opacity, Opacity(1.0));
             assert!(!placement.enabled, "{} should be off", overlay.label());
             assert_eq!(
                 placement.position,
@@ -259,22 +284,27 @@ mod tests {
     fn given_a_layout_without_traffic_scale_when_opened_then_it_is_rejected() {
         let directory = TestDirectory::new();
         let path = directory.layout_path();
-        fs::write(
-            &path,
-            r#"{
-                "car": {"enabled": false, "scale": 1.0},
-                "h2h": {"enabled": false, "scale": 1.0},
-                "weather": {"enabled": false, "scale": 1.0},
-                "fuel": {"enabled": false, "scale": 1.0},
-                "spotter": {"enabled": false, "scale": 1.0},
-                "traffic": {"enabled": false}
-            }"#,
-        )
-        .unwrap();
+        let mut layout = serde_json::to_value(Layout::default()).unwrap();
+        layout["traffic"].as_object_mut().unwrap().remove("scale");
+        fs::write(&path, layout.to_string()).unwrap();
 
         let error = LayoutFile::open(path).err().unwrap();
 
         assert!(error.to_string().contains("missing field `scale`"));
+    }
+
+    #[test]
+    fn given_a_placement_without_opacity_when_loaded_then_it_is_rejected() {
+        let error = serde_json::from_str::<Placement>(r#"{"enabled":true,"scale":1.0}"#)
+            .err()
+            .unwrap();
+        assert!(error.to_string().contains("missing field `opacity`"));
+    }
+
+    #[test]
+    fn given_out_of_range_opacity_when_loaded_then_it_is_rejected() {
+        assert!(serde_json::from_str::<Opacity>("-0.01").is_err());
+        assert!(serde_json::from_str::<Opacity>("1.01").is_err());
     }
 
     #[test]
@@ -284,8 +314,7 @@ mod tests {
     }
 
     #[test]
-    fn given_weather_at_100_percent_when_moved_and_saved_at_110_percent_then_its_position_and_scale_are_restored()
-     {
+    fn given_weather_when_saved_then_position_scale_and_transparent_background_are_restored() {
         let directory = TestDirectory::new();
         let path = directory.layout_path();
         let mut file = LayoutFile::open(path.clone()).unwrap();
@@ -293,6 +322,7 @@ mod tests {
         let mut draft = file.saved;
         assert_eq!(draft.weather.scale, Scale(1.0));
         draft.weather.scale = Scale(1.1);
+        draft.weather.opacity = Opacity(0.0);
 
         file.save_geometry([(Overlay::Weather, Position { x: 50, y: 120 })], draft)
             .unwrap();
@@ -301,10 +331,12 @@ mod tests {
         assert!(saved.weather.enabled);
         assert_eq!(saved.weather.position, Some(Position { x: 50, y: 120 }));
         assert_eq!(saved.weather.scale, Scale(1.1));
+        assert_eq!(saved.weather.opacity, Opacity(0.0));
     }
 
     #[test]
-    fn given_saved_geometry_when_h2h_is_disabled_then_its_position_and_scale_stay_unchanged() {
+    fn given_saved_geometry_when_h2h_is_disabled_then_its_position_scale_and_opacity_stay_unchanged()
+     {
         let directory = TestDirectory::new();
         let path = directory.layout_path();
         let mut file = LayoutFile::open(path.clone()).unwrap();
@@ -312,6 +344,7 @@ mod tests {
             enabled: true,
             position: Some(Position { x: 100, y: 80 }),
             scale: Scale(0.85),
+            opacity: Opacity(0.7),
         };
         file.write(file.saved).unwrap();
 
@@ -321,5 +354,6 @@ mod tests {
         assert!(!saved.h2h.enabled);
         assert_eq!(saved.h2h.position, Some(Position { x: 100, y: 80 }));
         assert_eq!(saved.h2h.scale, Scale(0.85));
+        assert_eq!(saved.h2h.opacity, Opacity(0.7));
     }
 }

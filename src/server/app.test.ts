@@ -113,6 +113,7 @@ it.each([
     allowed: 'http://tauri.localhost',
   },
   { label: 'packaged macOS manager', origin: 'tauri://localhost', allowed: 'tauri://localhost' },
+  { label: 'Vite outside development', origin: 'http://127.0.0.1:5173', allowed: null },
   { label: 'arbitrary web page', origin: 'https://example.com', allowed: null },
   { label: 'other loopback site', origin: 'http://127.0.0.1:8080', allowed: null },
   { label: 'opaque origin', origin: 'null', allowed: null },

@@ -1,5 +1,5 @@
 // Opens hidden dashboard windows and switches their content without losing their geometry.
-use crate::layout::{Overlay, Placement, Position, Scale};
+use crate::layout::{Opacity, Overlay, Placement, Position, Scale};
 use tauri::{AppHandle, LogicalSize, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 
 fn open(
@@ -10,13 +10,12 @@ fn open(
     dashboard_url: tauri::Url,
 ) -> tauri::Result<WebviewWindow> {
     let (width, height) = overlay.scaled_size(placement.scale);
-    let transparent = matches!(overlay, Overlay::Spotter | Overlay::Traffic);
     let mut builder = WebviewWindowBuilder::new(app, overlay.label(), WebviewUrl::App(page.into()))
         .title(overlay.title())
         .inner_size(width, height)
         .decorations(false)
-        .transparent(transparent)
-        .shadow(!transparent)
+        .transparent(true)
+        .shadow(false)
         .resizable(false)
         .maximizable(false)
         .closable(false)
@@ -52,21 +51,31 @@ pub(crate) fn display(
         };
     }
 
-    // Match Tauri's default origin on each platform so navigation stays on this overlay's page.
-    let origin = if cfg!(windows) {
-        "http://tauri.localhost"
-    } else {
-        "tauri://localhost"
-    };
     let path = format!("{}-dashboard/index.html", overlay.label());
-    let dashboard_url = format!("{origin}/{path}")
+    let origin = if tauri::is_dev() {
+        app.config()
+            .build
+            .dev_url
+            .as_ref()
+            .expect("Vite dev URL")
+            .as_str()
+    } else if cfg!(windows) {
+        "http://tauri.localhost/"
+    } else {
+        "tauri://localhost/"
+    };
+    let dashboard_url = format!("{origin}{path}")
         .parse::<tauri::Url>()
-        .expect("bundled dashboard URL");
-    let query = editing.then_some("mock=1");
+        .expect("dashboard URL");
+    let query = format!(
+        "opacity={}{}",
+        placement.opacity.0,
+        if editing { "&mock=1" } else { "" }
+    );
 
     let window = if let Some(window) = window {
         let mut url = dashboard_url;
-        url.set_query(query);
+        url.set_query(Some(&query));
         if window.url()? == url {
             return Ok(());
         }
@@ -74,15 +83,18 @@ pub(crate) fn display(
         window.navigate(url)?;
         window
     } else {
-        let page = if editing {
-            format!("{path}?mock=1")
-        } else {
-            path
-        };
+        let page = format!("{path}?{query}");
         open(app, overlay, placement, page, dashboard_url)?
     };
     window.set_focusable(editing)?;
     window.set_ignore_cursor_events(!editing)
+}
+
+pub(crate) fn set_opacity(window: &WebviewWindow, opacity: Opacity) -> tauri::Result<()> {
+    window.eval(format!(
+        "document.documentElement.style.setProperty('--background-opacity', '{}')",
+        opacity.0
+    ))
 }
 
 pub(crate) fn resize(window: &WebviewWindow, overlay: Overlay, scale: Scale) -> tauri::Result<()> {

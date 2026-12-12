@@ -19,7 +19,7 @@ export const ToggleSwitch = ({ label, hint, checked, disabled, onChange }: Props
       checked={checked}
       disabled={disabled}
       onChange={(event) => onChange(event.currentTarget.checked)}
-      className="h-5 w-9 cursor-pointer appearance-none rounded-full border border-neutral-500 bg-neutral-700 before:m-[3px] before:block before:size-3 before:rounded-full before:bg-neutral-100 before:content-[''] checked:border-enabled checked:bg-enabled checked:before:translate-x-4 checked:before:bg-sheet"
+      className="h-5 w-9 cursor-pointer appearance-none rounded-full border border-neutral-500 bg-neutral-700 motion-safe:transition-colors motion-safe:duration-200 before:m-[3px] before:block before:size-3 before:rounded-full before:bg-neutral-100 before:content-[''] motion-safe:before:transition-[translate,background-color] motion-safe:before:duration-200 checked:border-enabled checked:bg-enabled checked:before:translate-x-4 checked:before:bg-sheet"
     />
   </label>
 );

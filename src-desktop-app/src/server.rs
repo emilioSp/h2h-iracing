@@ -41,7 +41,11 @@ impl Server {
             return Ok(readiness);
         }
         *self = Self::Stopped;
-        let mut child = server_command()?
+        let mut command = server_command()?;
+        if tauri::is_dev() {
+            command.env("NODE_ENV", "development");
+        }
+        let mut child = command
             .args(["--env-file=.env", "src/server/server.ts"])
             .stdout(Stdio::piped())
             .spawn()?;

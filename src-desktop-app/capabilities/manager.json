@@ -6,7 +6,7 @@
     "allow-get-telemetry-reader-port",
     "allow-set-overlay-enabled",
     "allow-edit-layout",
-    "allow-preview-overlay-scale",
+    "allow-preview-overlay",
     "allow-save-layout",
     "allow-set-overlays-hidden",
     "core:event:allow-emit-to",

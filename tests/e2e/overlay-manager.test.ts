@@ -31,7 +31,9 @@ test('given Car Dashboard is on and H2H is off when the manager opens then it sh
   await openManager({ page, enabled: { car: true, h2h: false } });
 
   await expect(page.getByRole('img', { name: 'H2H logo' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'H2H iRacing Overlay' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'H2H iRacing Overlays', exact: true }),
+  ).toBeVisible();
   await expect(page.getByRole('button', { name: 'Edit Layout' })).toBeEnabled();
   await expect(page.getByRole('button', { name: 'Car Dashboard On', pressed: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'H2H Off', pressed: false })).toBeVisible();
@@ -71,34 +73,53 @@ test('given Car Dashboard is on and H2H is off when H2H is selected then both ac
   await expect(page.getByRole('button', { name: 'H2H Off', pressed: true })).toBeVisible();
 });
 
-for (const { port, row, title, url } of [
+for (const { port, row, url } of [
   {
     port: 3210,
     row: 'Weather On',
-    title: 'Weather',
     url: 'http://localhost:3210/weather-dashboard/',
   },
-  { port: 49152, row: 'Fuel Off', title: 'Fuel', url: 'http://localhost:49152/fuel-dashboard/' },
+  { port: 49152, row: 'Fuel Off', url: 'http://localhost:49152/fuel-dashboard/' },
 ]) {
-  test(`given reader port ${port} when selecting ${row} then its URL is selectable below the preview`, async ({
+  test(`given reader port ${port} when selecting ${row} then its URL is selectable in the fixed footer`, async ({
     page,
   }) => {
+    await page.setViewportSize({ width: 560, height: 360 });
     await openManager({ page, enabled: { weather: true }, port });
 
     await page.getByRole('button', { name: row }).click();
 
-    const address = page.getByText(url, { exact: true });
+    const footer = page.locator('footer');
+    const address = footer.getByText(url, { exact: true });
     await expect(address).toHaveCSS('user-select', 'text');
     await expect(page.getByRole('link', { name: url })).toHaveCount(0);
-    const preview = page.getByRole('img', { name: `${title} preview` });
-    await preview.evaluate((image: HTMLImageElement) => image.decode());
-    const imageBox = await preview.boundingBox();
-    const textBox = await address.boundingBox();
-
-    if (!imageBox || !textBox) throw new Error('Expected a visible preview and URL');
-    expect(textBox.y).toBeGreaterThan(imageBox.y + imageBox.height);
+    await expect(address).toBeInViewport();
+    expect(await footer.evaluate((element) => element.getBoundingClientRect().bottom)).toBe(360);
   });
 }
+
+test('given Weather is selected when Copy URL is clicked then the clipboard receives the Weather address', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        writeText: async (text: string) => {
+          document.documentElement.dataset.copied = text;
+        },
+      },
+    });
+  });
+  await openManager({ page, enabled: {}, port: 3210 });
+  await page.getByRole('button', { name: 'Weather Off' }).click();
+
+  await page.getByRole('button', { name: 'Copy URL' }).click();
+
+  await expect(page.locator('html')).toHaveAttribute(
+    'data-copied',
+    'http://localhost:3210/weather-dashboard/',
+  );
+});
 
 test('given the reader has never started when selecting Weather then no local URL appears', async ({
   page,
@@ -229,13 +250,27 @@ test('given only H2H is on when Car Dashboard is enabled while editing then it r
   await expect(page.getByRole('switch', { name: 'Enabled' })).toBeChecked();
 });
 
+test('given Car is editable when background opacity reaches zero then the manager keeps the static image fully visible', async ({
+  page,
+}) => {
+  await page.route('**/__preview', (route) => route.fulfill({ status: 204 }));
+  await openManager({ page, enabled: { car: true } });
+  await page.getByRole('button', { name: 'Edit Layout' }).click();
+  const slider = page.getByRole('slider', { name: 'Background opacity' });
+  await slider.press('Home');
+
+  await expect(slider).toHaveValue('0');
+  const preview = page.getByRole('img', { name: 'Car Dashboard preview' });
+  await expect(preview).toHaveCSS('opacity', '1');
+});
+
 test('given a resize is in flight when the slider moves again then Save Layout waits for the latest preview', async ({
   page,
 }) => {
   const firstPreview = Promise.withResolvers<void>();
   const releasePreview = Promise.withResolvers<void>();
-  const previews: { overlay: string; scale: number }[] = [];
-  await page.route('**/__preview-scale', async (route) => {
+  const previews: { overlay: string; scale: number; opacity: number }[] = [];
+  await page.route('**/__preview', async (route) => {
     const preview = route.request().postDataJSON();
     previews.push(preview);
 
@@ -255,6 +290,8 @@ test('given a resize is in flight when the slider moves again then Save Layout w
   await firstPreview.promise;
   await slider.press('ArrowLeft');
   await slider.press('ArrowLeft');
+  const opacity = page.getByRole('slider', { name: 'Background opacity' });
+  await opacity.press('ArrowLeft');
   await expect(slider).toHaveValue('97');
   const save = page.getByRole('button', { name: 'Save Layout' });
   await save.click();
@@ -263,12 +300,13 @@ test('given a resize is in flight when the slider moves again then Save Layout w
   releasePreview.resolve();
   await expect(page.getByRole('button', { name: 'Edit Layout' })).toBeEnabled();
   expect(previews).toEqual([
-    { overlay: 'car', scale: 0.99 },
-    { overlay: 'car', scale: 0.97 },
+    { overlay: 'car', scale: 0.99, opacity: 1 },
+    { overlay: 'car', scale: 0.97, opacity: 0.99 },
   ]);
 
   await page.getByRole('button', { name: 'Edit Layout' }).click();
   await expect(slider).toHaveValue('97');
+  await expect(opacity).toHaveValue('99');
 });
 
 test('given all overlays are off when Car Dashboard is enabled in normal mode then the timing sheet shows it on', async ({

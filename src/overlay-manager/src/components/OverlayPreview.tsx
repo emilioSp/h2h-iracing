@@ -5,5 +5,10 @@ type Props = {
 };
 
 export const OverlayPreview = ({ title, src }: Props) => (
-  <img className="w-full border border-rule bg-control" src={src} alt={`${title} preview`} />
+  <img
+    key={src}
+    className="w-full border border-rule bg-control motion-safe:animate-preview-in"
+    src={src}
+    alt={`${title} preview`}
+  />
 );

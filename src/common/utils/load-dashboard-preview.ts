@@ -7,7 +7,7 @@ export const loadDashboardPreview = <T>({ onData }: PreviewRequest<T>) => {
   const controller = new AbortController();
 
   const loadPreview = async () => {
-    const response = await fetch(`${import.meta.env.BASE_URL}preview.json`, {
+    const response = await fetch('./preview.json', {
       signal: controller.signal,
     });
 

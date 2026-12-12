@@ -4,6 +4,12 @@ import type { ReactNode } from 'react';
 
 import { isDashboardPreview } from '#common/utils/is-dashboard-preview.ts';
 
+const opacity = new URLSearchParams(window.location.search).get('opacity');
+
+if (opacity !== null && isTauri()) {
+  document.documentElement.style.setProperty('--background-opacity', opacity);
+}
+
 type Props = {
   title: string;
   children: ReactNode;

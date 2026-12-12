@@ -26,7 +26,7 @@ export const openManager = async ({ page, enabled, port }: OpenManagerInput) => 
 
   await page.addInitScript(({ initial, port }) => {
     const overlays = Object.fromEntries(
-      Object.entries(initial).map(([id, enabled]) => [id, { enabled, editable: false, scale: 1 }]),
+      Object.entries(initial).map(([id, enabled]) => [id, { enabled, editable: false, scale: 1, opacity: 1 }]),
     );
 
     const view = { overlays, editing: false, hidden: false, scale_range: [25, 150] };
@@ -39,7 +39,7 @@ export const openManager = async ({ page, enabled, port }: OpenManagerInput) => 
         transformCallback: (callback: (event: { payload: number | null }) => void) => callbacks.push(callback) - 1,
         invoke: async (
           command: string,
-          args: { overlay: Overlay; enabled: boolean; scale: number; hidden: boolean; handler: number; event: string },
+          args: { overlay: Overlay; enabled: boolean; scale: number; opacity: number; hidden: boolean; handler: number; event: string },
         ) => {
           switch (command) {
             case 'get_telemetry_reader_port':
@@ -59,9 +59,10 @@ export const openManager = async ({ page, enabled, port }: OpenManagerInput) => 
               for (const overlay of Object.values(overlays)) overlay.editable = overlay.enabled;
 
               return snapshot();
-            case 'preview_overlay_scale':
-              await fetch('/__preview-scale', { method: 'POST', body: JSON.stringify(args) });
+            case 'preview_overlay':
+              await fetch('/__preview', { method: 'POST', body: JSON.stringify(args) });
               overlays[args.overlay].scale = args.scale;
+              overlays[args.overlay].opacity = args.opacity;
 
               return;
             case 'save_layout':

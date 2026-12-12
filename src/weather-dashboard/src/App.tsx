@@ -3,7 +3,7 @@ import { Clock, CloudRain, Droplets, Flag, Road, Sun, Waves, Wind } from 'lucide
 import { useEffect, useState } from 'react';
 
 import { COMPASS_LABELS } from '#common/constants/compass.ts';
-import { useDashboardData } from '#common/useDashboardData.ts';
+import { useDashboardData } from '#common/hooks/useDashboardData.ts';
 import { WelcomePage800x480 } from '#common/WelcomePage800x480.tsx';
 import type { Weather } from '#schema/weather.schema.ts';
 import { CompassRose } from '#weather-dashboard/CompassRose.tsx';
