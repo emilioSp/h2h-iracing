@@ -1,12 +1,29 @@
 # Changelog
 
-Meaningful changes from v1.34.0 onward, initialized from local Git history. Tagged entries use consecutive tag comparisons, starting with `v1.33.0..v1.34.0` and ending
-with `v1.35.4..v1.36.0`. Older history is intentionally omitted.
+Notable changes since v1.34.0. Version headings correspond to Git tags.
 
-The initial unreleased code review covered `v1.35.4..b45c684`; those changes were released as v1.36.0, whose GitHub release was published on 2026-10-28. Tags identify
-version boundaries here, not verified package publication or release dates.
+## 2.0.0 - Windows desktop app
 
-## 1.36.1
+- Run all six overlays directly over iRacing without SimHub or OBS. The new Tauri app starts and stops the telemetry reader and shows its status in the manager.
+- Arrange overlays with sample data even when iRacing is closed. Adjust each overlay's position, scale and background opacity, then save the layout. Once saved, clicks
+  pass through to the game.
+- Press **Ctrl + Space** or use **Hide overlays** to hide and restore all desktop overlays without changing the layout.
+- Desktop overlays hide when telemetry is unavailable and resume automatically when it returns.
+- **Breaking change for custom telemetry clients:** A single `/sse` endpoint replaces `/sse/<dashboard>`. Select overlays with repeated `dashboard` query parameters and
+  listen for events named after each dashboard.
+- Browser, OBS and SimHub overlays are still supported, but the ZIP no longer includes `.simhubdash` files.
+
+## v1.36.3
+
+Fixed a crash when iRacing omits car telemetry channels. Car Dashboard shows `N/A` for unavailable settings and can still indicate ABS intervention when the ABS setting
+is missing.
+
+## v1.36.2
+
+- Removed extra quotation marks around driver names supplied by iRacing.
+- Redesigned the project website and fixed its GitHub Pages deployment.
+
+## v1.36.1
 
 The traffic overlay now stays hidden during Lone Qualify, even when faster cars are nearby or session results are not yet available. Traffic warnings resume when leaving
 Lone Qualify if eligible cars are behind. Open Qualify, practice, and race retain their existing behavior.
