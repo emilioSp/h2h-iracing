@@ -21,8 +21,8 @@ Require a clean `main` and identical commit hashes. Record the starting SHA. Nev
 - Check the prerequisites in `AGENTS.md` and `package.json`: Node from `.nvmrc`, npm, Playwright Chromium, Rust/Cargo, Xcode Command Line Tools, cargo-xwin, Homebrew LLVM
   and LLD, `zip` and `unzip`. Ask before installing anything.
 - `scripts/package.ts` ships the entire root `.env`. Inspect it locally without printing values. Require only the five settings documented in `AGENTS.md`, with
-  `DATA_MODE=live` and valid polling, port and logging settings. `DUMP_FILE_PATH` must be present but may be empty or contain a path safe to publish.
-  Stop for missing, private or unexpected content, including comments. Ask the user to prepare a safe file; do not overwrite their development settings.
+  `DATA_MODE=live` and valid polling, port and logging settings. `DUMP_FILE_PATH` must be present but may be empty or contain a path safe to publish. Stop for missing,
+  private or unexpected content, including comments. Ask the user to prepare a safe file; do not overwrite their development settings.
 - Run `npm run check` and inspect `git status --short`. Formatting and linting can change files. Stop if checks fail or the tree is no longer clean.
 
 ## 2. Prepare and approve the release
