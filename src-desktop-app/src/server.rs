@@ -1,6 +1,9 @@
 // Owns the Node child and learns its port only after that child reports listening.
-use std::io::{self, BufRead, BufReader};
-use std::process::{Child, Command, Stdio};
+mod crash_log;
+
+use crash_log::CrashLog;
+use std::io;
+use std::process::{Child, Command};
 use std::sync::{Mutex, mpsc};
 use std::thread;
 use std::time::Duration;
@@ -9,7 +12,7 @@ use std::time::Duration;
 pub(crate) enum Server {
     #[default]
     Pending,
-    Running(Child),
+    Running(Child, Option<thread::JoinHandle<CrashLog>>),
     Stopped,
 }
 
@@ -45,39 +48,35 @@ impl Server {
         if tauri::is_dev() {
             command.env("NODE_ENV", "development");
         }
-        let mut child = command
-            .args(["--env-file=.env", "src/server/server.ts"])
-            .stdout(Stdio::piped())
-            .spawn()?;
-        let mut output = BufReader::new(child.stdout.take().expect("piped Node stdout"));
-        *self = Self::Running(child);
-
-        // Read readiness from this child's stdout, never from another listener on the port.
-        thread::spawn(move || {
-            let mut line = String::new();
-            while let Ok(1..) = output.read_line(&mut line) {
-                print!("{line}");
-                if let Some(port) = line
-                    .trim()
-                    .strip_prefix("Server running on http://localhost:")
-                    .and_then(|port| port.parse::<u16>().ok())
-                    .filter(|&port| port != 0)
-                {
-                    let _ = ready.send(port);
-                    break;
-                }
-                line.clear();
-            }
-            let _ = io::copy(&mut output, &mut io::stdout());
-        });
+        command.args(["--env-file=.env", "src/server/server.ts"]);
+        self.launch(command, ready)?;
         Ok(readiness)
     }
 
+    fn launch(&mut self, mut command: Command, ready: mpsc::Sender<u16>) -> io::Result<()> {
+        // One pipe preserves the order of writes and needs only one blocking reader.
+        let (output, writer) = io::pipe()?;
+        let child = command.stdout(writer.try_clone()?).stderr(writer).spawn()?;
+        let log = thread::spawn(move || CrashLog::capture(output, ready));
+        *self = Self::Running(child, Some(log));
+        Ok(())
+    }
+
     fn is_running(&mut self) -> bool {
-        if let Self::Running(child) = self {
+        if let Self::Running(child, log) = self {
             match child.try_wait() {
                 Ok(None) => return true,
-                Ok(Some(_)) => *self = Self::Stopped,
+                Ok(Some(status)) => {
+                    // Drain the final stack trace before writing the report.
+                    if !status.success()
+                        && let Some(reader) = log.take()
+                        && let Ok(output) = reader.join()
+                        && let Err(error) = output.save(status)
+                    {
+                        eprintln!("Could not save telemetry reader crash log: {error}");
+                    }
+                    *self = Self::Stopped;
+                }
                 Err(error) => {
                     eprintln!("Could not check telemetry reader: {error}");
                     self.stop();
@@ -94,11 +93,15 @@ impl Server {
 
 #[cfg(windows)]
 fn server_command() -> io::Result<Command> {
+    use std::os::windows::process::CommandExt;
+
+    const CREATE_NO_WINDOW: u32 = 0x08000000;
     let executable = std::env::current_exe()?;
     let distribution = executable
         .parent()
         .ok_or_else(|| io::Error::other("desktop executable has no parent directory"))?;
     let mut command = Command::new(distribution.join("node.exe"));
+    command.creation_flags(CREATE_NO_WINDOW);
     command.current_dir(distribution).env("DATA_MODE", "live");
     Ok(command)
 }
@@ -113,7 +116,7 @@ fn server_command() -> io::Result<Command> {
 
 impl Drop for Server {
     fn drop(&mut self) {
-        if let Self::Running(child) = self {
+        if let Self::Running(child, _) = self {
             let _ = child.kill();
             let _ = child.wait();
         }
