@@ -1,41 +1,64 @@
 # Tech Stack
 
-This document describes technologies used in the current repository, including development tools. It does not introduce new mandatory technology constraints. Future UI
-work in the [roadmap](roadmap/README.md) is not yet implemented.
+H2H runs on Windows. The desktop app and browser overlays share the same React dashboards and local telemetry server. OBS and SimHub are optional.
 
-## Application
+## Desktop application
 
-| Technology                   | Role                                                                                               | Evidence                                                                                             |
-| ---------------------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Node.js                      | Runs the local backend and TypeScript source with native type stripping.                           | [.nvmrc](../.nvmrc), [package scripts](../package.json), [packager](../scripts/package.ts)           |
-| TypeScript                   | Application language with strict checking, ESM, and erasable TypeScript syntax.                    | [compiler configuration](../tsconfig.json), [package manifest](../package.json)                      |
-| `@emiliosp/node-iracing-sdk` | Reads live iRacing telemetry on Windows; loads binary dumps for development without the simulator. | [SDK repository](../src/server/repository/irsdk.repository.ts)                                       |
-| Hono and `@hono/node-server` | Serve local HTTP routes, built dashboard pages, and SSE connections.                               | [server](../src/server/server.ts), [SSE router](../src/server/router/sse.router.ts)                  |
-| Server-Sent Events (SSE)     | Push dashboard payloads from the backend to SSE subscribers.                                       | [broadcaster](../src/server/broadcaster.ts)                                                          |
-| React and React DOM          | Render the browser dashboards.                                                                     | [H2H application](../src/h2h-dashboard/src/App.tsx), [entrypoint](../src/h2h-dashboard/src/main.tsx) |
-| Tailwind CSS                 | Styles dashboards and the project website.                                                         | [Vite configuration](../vite.h2h.config.ts), [site stylesheet](../site/_css/site.css)                |
-| Lucide React                 | Supplies dashboard icons.                                                                          | [car dashboard](../src/car-dashboard/src/App.tsx)                                                    |
-| Zod                          | Defines dashboard schemas and validates telemetry test fixtures.                                   | [schemas](../src/schema), [fixture mock](../src/server/repository/irsdk-mock.ts)                     |
+| Technology                   | Role                                                                    |
+| ---------------------------- | ----------------------------------------------------------------------- |
+| Tauri v2                     | Hosts the overlay manager and transparent overlay windows.              |
+| Rust                         | Manages native windows, saved layouts and the telemetry server process. |
+| Microsoft Edge WebView2      | Renders the desktop interface on Windows.                               |
+| Tauri global shortcut plugin | Lets the driver hide or show overlays while iRacing has focus.          |
 
-The server currently binds to `127.0.0.1`. SimHub and OBS are existing hosts for the browser overlays, not backend dependencies. See [architecture](architecture.md) and
-[usage](../README.md).
+## Frontend
 
-## Development and distribution
+| Technology           | Role                                                                              |
+| -------------------- | --------------------------------------------------------------------------------- |
+| TypeScript and React | Power the overlay manager and all six dashboards.                                 |
+| Tailwind CSS         | Styles the manager and dashboards.                                                |
+| Lucide React         | Provides interface icons.                                                         |
+| Vite                 | Serves the interface during development and builds the desktop and browser pages. |
 
-| Technology                              | Role                                                                                                                                                                                 | Evidence                                                                                                  |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
-| npm                                     | Dependency management and project commands.                                                                                                                                          | [manifest](../package.json), [lockfile](../package-lock.json)                                             |
-| Vite and its React and Tailwind plugins | Develop and build each browser dashboard.                                                                                                                                            | [H2H Vite configuration](../vite.h2h.config.ts), [package scripts](../package.json)                       |
-| TypeScript compiler                     | Checks source types without emitting JavaScript through `npm run typecheck`.                                                                                                         | [compiler configuration](../tsconfig.json), [package scripts](../package.json)                            |
-| Vitest and V8 coverage                  | Run tests and enforce coverage thresholds. Fixture-backed `IRSDKMock` is selected with `NODE_ENV=test`; development dump mode is separate.                                           | [test configuration](../vitest.config.ts), [SDK repository](../src/server/repository/irsdk.repository.ts) |
-| Playwright and Chromium                 | Run browser tests for the manager, offline overlay previews, and website.                                                                                                            | [browser test configuration](../playwright.config.ts), [browser tests](../tests/e2e)                      |
-| Oxfmt                                   | Formats repository files through `npm run fmt`.                                                                                                                                      | [formatter configuration](../.oxfmtrc.json), [package scripts](../package.json)                           |
-| Oxlint and `oxlint-anti-slop`           | Check and automatically fix configured lint rules through `npm run lint`.                                                                                                            | [lint configuration](../.oxlintrc.json), [package scripts](../package.json)                               |
-| Eleventy and Tailwind CLI               | Build the static project website.                                                                                                                                                    | [Eleventy configuration](../eleventy.config.js), [package scripts](../package.json)                       |
-| `@yao-pkg/pkg` and resedit              | Build the Windows launcher and embed its icon and version metadata. The distribution also includes a separate Node.js runtime, server source, browser assets, and SimHub dashboards. | [packager](../scripts/package.ts), [launcher](../scripts/launcher.cjs)                                    |
-| GitHub Actions                          | Runs project checks on pull requests and builds/deploys the website.                                                                                                                 | [CI workflow](../.github/workflows/ci.yml), [site workflow](../.github/workflows/site.yml)                |
+## Telemetry backend
 
-`npm run check` runs type checking, formatting, linting, and tests. Formatting and linting can modify files.
+| Technology                   | Role                                                                                                 |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Node.js and TypeScript       | Run the local server that processes telemetry and calculates dashboard values.                       |
+| `@emiliosp/node-iracing-sdk` | Reads live iRacing data on Windows or recorded telemetry for development without the simulator.      |
+| Hono and `@hono/node-server` | Serve browser overlays and stream telemetry over local HTTP.                                         |
+| Zod                          | Defines dashboard data schemas and validates configuration, subscription requests and test fixtures. |
 
-Exact dependency versions are maintained in the manifest and lockfile rather than repeated here. Biome remains declared in the manifest, but the current formatting and
-lint scripts use Oxfmt and Oxlint.
+## Communication
+
+| Technology               | Role                                                                                                    |
+| ------------------------ | ------------------------------------------------------------------------------------------------------- |
+| Server-Sent Events (SSE) | Stream live updates to the desktop manager and standalone browser overlays.                             |
+| Tauri IPC commands       | Let the React manager request changes to native windows and layouts.                                    |
+| Tauri events             | Notify the manager of reader status and shortcuts, and deliver telemetry to individual desktop windows. |
+| Local HTTP               | Makes overlay pages available to browsers, OBS and SimHub on the same PC.                               |
+
+## Testing and code quality
+
+| Technology              | Role                                                                                                        |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Vitest and V8 coverage  | Test telemetry calculations and server behavior against recorded scenarios and enforce coverage thresholds. |
+| Playwright and Chromium | Exercise the manager, overlay pages and website in a browser.                                               |
+| Rust test framework     | Tests native desktop logic, including layout persistence.                                                   |
+| TypeScript compiler     | Checks application types in strict mode.                                                                    |
+| Oxfmt and Oxlint        | Format code and check for errors and convention violations.                                                 |
+
+## Build and distribution
+
+| Technology               | Role                                                       |
+| ------------------------ | ---------------------------------------------------------- |
+| npm and Cargo            | Manage JavaScript and Rust dependencies and build tasks.   |
+| Tauri CLI                | Builds the desktop app with the bundled interface.         |
+| cargo-xwin, LLVM and LLD | Cross-compile the Windows x64 executable on macOS.         |
+| GitHub Actions           | Runs pull request checks on macOS and deploys the website. |
+
+The Windows ZIP includes the desktop executable, Node.js runtime, telemetry server and browser overlays. Drivers do not need to install Node.js separately.
+
+## Project website
+
+Eleventy builds the static site, Tailwind CSS styles it and GitHub Pages hosts it.
