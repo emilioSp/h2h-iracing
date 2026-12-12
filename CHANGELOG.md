@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Open **Edit Layout** even when all overlays are off. Turn on an overlay while editing to see it with sample data and adjust its layout.
+- Turning an overlay on or off saves that choice immediately. Turning it off while editing discards only that overlay's unsaved position, scale and background opacity
+  changes.
+
 ## 2.0.0 - Windows desktop app
 
 - Run all six overlays directly over iRacing without SimHub or OBS. The new Tauri app starts and stops the telemetry reader and shows its status in the manager.
