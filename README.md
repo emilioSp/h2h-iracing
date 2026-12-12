@@ -48,8 +48,8 @@ joining a session.
 
 ## Set up your layout
 
-1. Select an overlay in the manager and turn on **Enabled**. Repeat for each overlay you want.
-2. Choose **Edit Layout**. Sample data lets you position every overlay.
+1. Choose **Edit Layout**. You can start with all overlays off.
+2. Select an overlay and turn on **Enabled** to see it with sample data. Repeat for each overlay you want.
 3. Drag the overlays into place. Select each one in the manager to adjust **Scale** and **Background opacity**.
 4. Choose **Save Layout**. Clicks now pass through to the game. Join a session and get in the car to see live data.
 

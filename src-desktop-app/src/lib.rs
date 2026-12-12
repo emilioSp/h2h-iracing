@@ -28,7 +28,6 @@ struct Desktop {
 #[derive(Serialize)]
 struct OverlayView {
     enabled: bool,
-    editable: bool,
     scale: Scale,
     opacity: Opacity,
 }
@@ -42,6 +41,14 @@ struct ManagerView {
 }
 
 impl Desktop {
+    fn set_enabled(&mut self, overlay: Overlay, enabled: bool) -> std::io::Result<()> {
+        self.layout.set_enabled(overlay, enabled)?;
+        if let Some(draft) = &mut self.draft {
+            *draft.placement_mut(overlay) = *self.layout.saved.placement(overlay);
+        }
+        Ok(())
+    }
+
     fn view(&self) -> ManagerView {
         ManagerView {
             overlays: Overlay::ALL
@@ -53,7 +60,6 @@ impl Desktop {
                         overlay.label(),
                         OverlayView {
                             enabled: saved.enabled,
-                            editable: draft.is_some_and(|placement| placement.enabled),
                             scale: draft.unwrap_or(saved).scale,
                             opacity: draft.unwrap_or(saved).opacity,
                         },
@@ -67,11 +73,10 @@ impl Desktop {
     }
 
     fn display_overlay(&self, app: &AppHandle, overlay: Overlay) -> tauri::Result<()> {
-        let layout = self.draft.as_ref().unwrap_or(&self.layout.saved);
         crate::overlays::display(
             app,
             overlay,
-            *layout.placement(overlay),
+            *self.layout.saved.placement(overlay),
             self.draft.is_some(),
         )
     }
@@ -106,21 +111,18 @@ fn set_overlay_enabled(
 ) -> Result<ManagerView, String> {
     let mut desktop = state.lock().expect("desktop state");
     desktop
-        .layout
         .set_enabled(overlay, enabled)
         .map_err(|error| error.to_string())?;
-    if desktop.draft.is_none() {
-        desktop
-            .display_overlay(&app, overlay)
-            .map_err(|error| error.to_string())?;
-    }
+    desktop
+        .display_overlay(&app, overlay)
+        .map_err(|error| error.to_string())?;
     Ok(desktop.view())
 }
 
 #[tauri::command(async)]
 fn edit_layout(app: AppHandle, state: DesktopState<'_>) -> Result<ManagerView, String> {
     let mut desktop = state.lock().expect("desktop state");
-    if desktop.draft.is_none() && desktop.layout.saved.has_enabled_overlays() {
+    if desktop.draft.is_none() {
         desktop.draft = Some(desktop.layout.saved);
         desktop
             .display_overlays(&app)
@@ -138,11 +140,11 @@ fn preview_overlay(
     opacity: Opacity,
 ) -> Result<(), String> {
     let mut desktop = state.lock().expect("desktop state");
-    let draft = desktop.draft.as_mut().ok_or("Layout is not being edited")?;
     let window = app
         .get_webview_window(overlay.label())
-        .filter(|_| draft.placement(overlay).enabled)
+        .filter(|_| desktop.layout.saved.placement(overlay).enabled)
         .ok_or("Overlay is not visible in Edit Layout")?;
+    let draft = desktop.draft.as_mut().ok_or("Layout is not being edited")?;
     let placement = draft.placement_mut(overlay);
     if scale != placement.scale {
         crate::overlays::resize(&window, overlay, scale).map_err(|error| error.to_string())?;
@@ -197,7 +199,7 @@ fn set_overlay_visibility(
     has_data: bool,
 ) -> Result<(), String> {
     let desktop = state.lock().expect("desktop state");
-    let layout = desktop.draft.as_ref().unwrap_or(&desktop.layout.saved);
+    let layout = &desktop.layout.saved;
     let enabled = Overlay::ALL
         .into_iter()
         .any(|overlay| overlay.label() == window.label() && layout.placement(overlay).enabled);

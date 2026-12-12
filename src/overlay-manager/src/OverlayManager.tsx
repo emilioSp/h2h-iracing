@@ -38,7 +38,6 @@ type OverlayId = Overlay['id'];
 
 type OverlayView = Appearance & {
   enabled: boolean;
-  editable: boolean;
 };
 
 type ManagerView = {
@@ -87,6 +86,8 @@ export const OverlayManager = () => {
     setError('');
 
     try {
+      // Finish pending slider updates before saving or closing a preview.
+      await applyingAppearances.current;
       setView(await operation());
     } catch (cause) {
       setError(String(cause));
@@ -146,13 +147,7 @@ export const OverlayManager = () => {
 
   useEffect(() => watchOverlayShortcut(toggleOverlaysHidden), []);
 
-  const changeLayoutMode = async () => {
-    if (!view?.editing) return invoke<ManagerView>('edit_layout');
-
-    await applyingAppearances.current;
-
-    return invoke<ManagerView>('save_layout');
-  };
+  const changeLayoutMode = () => invoke<ManagerView>(view?.editing ? 'save_layout' : 'edit_layout');
 
   const url = port === null ? null : `http://localhost:${port}/${selected.id}-dashboard/`;
 
@@ -162,12 +157,7 @@ export const OverlayManager = () => {
         hidden={view?.hidden ?? false}
         editing={view?.editing ?? false}
         hiddenDisabled={hiddenDisabled}
-        layoutDisabled={
-          !view ||
-          isTauriCommandPending ||
-          view.hidden ||
-          (!view.editing && !Object.values(view.overlays).some(({ enabled }) => enabled))
-        }
+        layoutDisabled={!view || isTauriCommandPending || view.hidden}
         onHiddenChange={setOverlaysHidden}
         onLayoutAction={() => void run(changeLayoutMode)}
       />
@@ -206,7 +196,7 @@ export const OverlayManager = () => {
             preview={selected.preview}
             enabled={view.overlays[selected.id].enabled}
             disabled={isTauriCommandPending}
-            editable={view.overlays[selected.id].editable}
+            editable={view.editing && view.overlays[selected.id].enabled}
             appearance={previewAppearances[selected.id] ?? view.overlays[selected.id]}
             scaleRange={view.scale_range}
             onAppearanceChange={previewAppearance}

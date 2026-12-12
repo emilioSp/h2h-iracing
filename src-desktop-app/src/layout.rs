@@ -138,12 +138,6 @@ pub(crate) struct Layout {
 }
 
 impl Layout {
-    pub(crate) fn has_enabled_overlays(&self) -> bool {
-        Overlay::ALL
-            .into_iter()
-            .any(|overlay| self.placement(overlay).enabled)
-    }
-
     pub(crate) fn placement(&self, overlay: Overlay) -> &Placement {
         match overlay {
             Overlay::Car => &self.car,
@@ -200,6 +194,9 @@ impl LayoutFile {
         let mut next = self.saved;
         for (overlay, position) in positions {
             let placement = next.placement_mut(overlay);
+            if !placement.enabled {
+                continue;
+            }
             placement.position = Some(position);
             placement.scale = draft.placement(overlay).scale;
             placement.opacity = draft.placement(overlay).opacity;
@@ -332,6 +329,46 @@ mod tests {
         assert_eq!(saved.weather.position, Some(Position { x: 50, y: 120 }));
         assert_eq!(saved.weather.scale, Scale(1.1));
         assert_eq!(saved.weather.opacity, Opacity(0.0));
+    }
+
+    #[test]
+    fn given_unsaved_changes_when_fuel_is_toggled_off_and_on_then_only_fuel_resets() {
+        let directory = TestDirectory::new();
+        let path = directory.layout_path();
+        let mut layout = LayoutFile::open(path.clone()).unwrap();
+        layout.saved.fuel = Placement {
+            enabled: true,
+            position: Some(Position { x: 80, y: 120 }),
+            scale: Scale(0.9),
+            opacity: Opacity(0.6),
+        };
+        layout.saved.car.enabled = true;
+        layout.write(layout.saved).unwrap();
+        let mut draft = layout.saved;
+        draft.fuel.scale = Scale(1.2);
+        draft.fuel.opacity = Opacity(0.2);
+        draft.car.scale = Scale(0.5);
+        let mut desktop = crate::Desktop {
+            layout,
+            draft: Some(draft),
+            hidden: false,
+            port: None,
+        };
+
+        desktop.set_enabled(Overlay::Fuel, false).unwrap();
+        assert!(!LayoutFile::open(path.clone()).unwrap().saved.fuel.enabled);
+        desktop.set_enabled(Overlay::Fuel, true).unwrap();
+
+        let view = desktop.view();
+        assert!(view.editing);
+        assert!(view.overlays["fuel"].enabled);
+        assert_eq!(view.overlays["fuel"].scale, Scale(0.9));
+        assert_eq!(view.overlays["fuel"].opacity, Opacity(0.6));
+        assert_eq!(view.overlays["car"].scale, Scale(0.5));
+        let saved = LayoutFile::open(path).unwrap().saved;
+        assert!(saved.fuel.enabled);
+        assert_eq!(saved.fuel.position, Some(Position { x: 80, y: 120 }));
+        assert_eq!(saved.car.scale, Scale(1.0));
     }
 
     #[test]

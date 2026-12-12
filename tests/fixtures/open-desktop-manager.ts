@@ -26,7 +26,7 @@ export const openManager = async ({ page, enabled, port }: OpenManagerInput) => 
 
   await page.addInitScript(({ initial, port }) => {
     const overlays = Object.fromEntries(
-      Object.entries(initial).map(([id, enabled]) => [id, { enabled, editable: false, scale: 1, opacity: 1 }]),
+      Object.entries(initial).map(([id, enabled]) => [id, { enabled, scale: 1, opacity: 1 }]),
     );
 
     const view = { overlays, editing: false, hidden: false, scale_range: [25, 150] };
@@ -56,8 +56,6 @@ export const openManager = async ({ page, enabled, port }: OpenManagerInput) => 
             case 'edit_layout':
               view.editing = true;
 
-              for (const overlay of Object.values(overlays)) overlay.editable = overlay.enabled;
-
               return snapshot();
             case 'preview_overlay':
               await fetch('/__preview', { method: 'POST', body: JSON.stringify(args) });
@@ -67,8 +65,6 @@ export const openManager = async ({ page, enabled, port }: OpenManagerInput) => 
               return;
             case 'save_layout':
               view.editing = false;
-
-              for (const overlay of Object.values(overlays)) overlay.editable = false;
 
               return snapshot();
             case 'set_overlay_enabled':

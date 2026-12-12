@@ -168,14 +168,17 @@ for (const { title, src, width } of newPreviews) {
   });
 }
 
-test('given all overlays are off when the timing sheet opens then Edit Layout is visible but disabled', async ({
+test('given all overlays are off when Car is enabled in Edit Layout then its appearance controls become available', async ({
   page,
 }) => {
-  await openManager({ page, enabled: { car: false, h2h: false } });
+  await openManager({ page, enabled: {} });
+  await page.getByRole('button', { name: 'Edit Layout' }).click();
+  await expect(page.getByRole('slider')).toHaveCount(0);
 
-  const edit = page.getByRole('button', { name: 'Edit Layout' });
-  await expect(edit).toBeVisible();
-  await expect(edit).toBeDisabled();
+  await page.getByRole('switch', { name: 'Enabled' }).click();
+
+  await expect(page.getByRole('slider', { name: 'Scale' })).toBeEnabled();
+  await expect(page.getByRole('slider', { name: 'Background opacity' })).toBeEnabled();
 });
 
 const availabilityCases = [
@@ -185,7 +188,6 @@ const availabilityCases = [
     row: 'Traffic Off',
     updatedRow: 'Traffic On',
     action: 'Traffic turns on',
-    available: true,
   },
   {
     initial: 'Car Dashboard and H2H on',
@@ -193,7 +195,6 @@ const availabilityCases = [
     row: 'H2H On',
     updatedRow: 'H2H Off',
     action: 'H2H turns off',
-    available: true,
   },
   {
     initial: 'only Car Dashboard on',
@@ -201,22 +202,18 @@ const availabilityCases = [
     row: 'Car Dashboard On',
     updatedRow: 'Car Dashboard Off',
     action: 'Car Dashboard turns off',
-    available: false,
   },
 ];
 
-for (const { initial, enabled, row, updatedRow, action, available } of availabilityCases) {
-  test(`given ${initial} when ${action} then Edit Layout is ${available ? 'enabled' : 'disabled'}`, async ({
-    page,
-  }) => {
+for (const { initial, enabled, row, updatedRow, action } of availabilityCases) {
+  test(`given ${initial} when ${action} then Edit Layout remains available`, async ({ page }) => {
     await openManager({ page, enabled });
     await page.getByRole('button', { name: row }).click();
     await page.getByRole('switch', { name: 'Enabled' }).click();
 
     await expect(page.getByRole('button', { name: updatedRow, pressed: true })).toBeVisible();
-    const edit = page.getByRole('button', { name: 'Edit Layout' });
-    await expect(edit).toBeVisible();
-    await expect(edit).toBeEnabled({ enabled: available });
+    await expect(page.getByRole('button', { name: 'Edit Layout' })).toBeEnabled();
+    await expect(page.getByRole('slider')).toHaveCount(0);
   });
 }
 
@@ -229,10 +226,11 @@ test('given only H2H is on when it is turned off while editing then Save Layout 
   await page.getByRole('button', { name: 'H2H On' }).click();
   await page.getByRole('switch', { name: 'Enabled' }).click();
   await expect(page.getByRole('button', { name: 'H2H Off' })).toBeVisible();
+  await expect(page.getByRole('slider')).toHaveCount(0);
 
   await page.getByRole('button', { name: 'Save Layout' }).click();
 
-  await expect(page.getByRole('button', { name: 'Edit Layout' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Edit Layout' })).toBeEnabled();
 });
 
 test('given only H2H is on when Car Dashboard is enabled while editing then it remains on after Save Layout', async ({

@@ -47,7 +47,7 @@ flowchart TD
         Preview["Bundled sample data"] -.->|Edit Layout| Window
     end
 
-    Host -->|Save layout| Layout[("overlay-layout.json")]
+    Host -->|Save enabled state immediately and geometry on Save Layout| Layout[("overlay-layout.json")]
     Layout -->|Restore on launch| Host
 ```
 
