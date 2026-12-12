@@ -9,7 +9,8 @@ status: completed
 
 Run discovery for a dedicated H2H UI that removes the need for SimHub. Start from the existing browser dashboards. Decide the UI's scope, how users launch and arrange it,
 and the impact on existing SimHub and OBS workflows. This item covers design and planning, not UI implementation. See the
-[MVP specification](../../.specs/20261210-151116-r-05-desktop-app-code-layout/spec.md) and [technical design](../r-05-desktop-overlays.md).
+[MVP specification](../../.specs/20261210-151116-r-05-desktop-app-code-layout/spec.md) and
+[original technical design](https://github.com/emilioSp/h2h-iracing/blob/2a7be4a8fd361f9dde50bac8125433bf9386f598/docs/r-05-desktop-overlays.md).
 
 ## Completed When
 

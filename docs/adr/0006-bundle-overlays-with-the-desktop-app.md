@@ -2,8 +2,10 @@
 type: ADR
 id: 'ADR-006'
 title: 'Bundle overlays with the desktop app'
-status: active
+status: superseded
 ---
+
+Superseded by [ADR-007](0007-support-desktop-and-standalone-browser-overlays.md).
 
 ## Context
 
