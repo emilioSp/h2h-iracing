@@ -7,8 +7,8 @@ status: active
 
 ## Context
 
-[R-05](../r-05-desktop-overlays.md) needs windows that stay above borderless iRacing and let clicks reach the game. Windows is the release target; the team also wants to
-try the same app on macOS with telemetry dumps.
+[R-05](../roadmap/r-05-create-a-dedicated-h2h-ui-without-simhub.md) needs windows that stay above borderless iRacing and let clicks reach the game. Windows is the release
+target; the team also wants to try the same app on macOS with telemetry dumps.
 
 ## Decision
 
@@ -23,6 +23,6 @@ Use Tauri v2 to host the existing dashboards. Prefer the system webview to shipp
 
 ## Consequences
 
-- The desktop layer introduces Rust; the dashboards, telemetry server and server-only launcher remain usable without it at runtime.
+- The desktop host requires Rust to build. The React dashboards and Node.js telemetry server remain independent of Rust.
 - Limiting distribution size and impact on the game are goals. No comparative package size, startup time, memory usage or in-game frame rate has been measured. This
   decision does not assume Tauri is faster than Electron.

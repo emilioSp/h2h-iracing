@@ -19,5 +19,5 @@ overlay.
 
 ## Consequences
 
-The desktop manager uses one stream for all enabled overlays and forwards each update only to the matching window. The Node-hosted pages do not open streams of their own,
-so standalone pages do not display live telemetry. Edit Layout still works with fixed previews.
+- The desktop manager shares one stream across enabled overlays and forwards each update to the matching window. Edit Layout uses fixed previews instead.
+- Under [ADR-007](0007-support-desktop-and-standalone-browser-overlays.md), each standalone browser page subscribes directly to the same endpoint for its own dashboard.
