@@ -8,6 +8,7 @@
     "allow-edit-layout",
     "allow-preview-overlay-scale",
     "allow-save-layout",
+    "allow-set-overlays-hidden",
     "core:event:allow-emit-to",
     "core:event:allow-listen",
     "core:event:allow-unlisten"

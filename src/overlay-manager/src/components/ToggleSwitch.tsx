@@ -1,0 +1,21 @@
+// Renders a labelled on/off switch shared by the manager header and overlay controls.
+type Props = {
+  label: string;
+  checked: boolean;
+  disabled: boolean;
+  onChange: (checked: boolean) => void;
+};
+
+export const ToggleSwitch = ({ label, checked, disabled, onChange }: Props) => (
+  <label className="inline-grid cursor-pointer grid-flow-col items-center gap-2">
+    {label}
+    <input
+      type="checkbox"
+      role="switch"
+      checked={checked}
+      disabled={disabled}
+      onChange={(event) => onChange(event.currentTarget.checked)}
+      className="h-5 w-9 cursor-pointer appearance-none rounded-full border border-neutral-500 bg-neutral-700 before:m-[3px] before:block before:size-3 before:rounded-full before:bg-neutral-100 before:content-[''] checked:border-enabled checked:bg-enabled checked:before:translate-x-4 checked:before:bg-sheet"
+    />
+  </label>
+);

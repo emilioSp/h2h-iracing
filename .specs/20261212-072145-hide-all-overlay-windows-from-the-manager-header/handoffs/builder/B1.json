@@ -1,0 +1,70 @@
+{
+  "status": "done",
+  "summary": "Added a \"Hide overlays\" switch in the manager header, immediately left of the layout button, using the same switch styling as the individual Enabled control. Rust now owns an in-memory hidden flag: set_overlays_hidden hides every open overlay window, and set_overlay_visibility keeps windows hidden while the flag is on, so telemetry keeps flowing to hidden overlays and the single SSE subscription is untouched. The flag starts off each launch, is unavailable in Edit Layout, and Edit Layout is disabled while it is on. The overlay visibility report now runs on every telemetry value so overlays reappear on the next update after switching off. Manager command, capability, and build manifest were updated. Docs updated per the repo feature checklist. Full npm run check passed (typecheck, format, lint, 216 vitest, 65 Playwright, 6 cargo).",
+  "acceptanceCriteria": [
+    {
+      "id": "AC1",
+      "probe": "Playwright test in tests/e2e/desktop-live-telemetry.test.ts: 'given Weather and Fuel are visible when Hide overlays turns on then both windows hide through the next Weather update'. It sends Weather and Fuel, confirms data-visibility=true on both, clicks the Hide overlays switch, asserts data-visibility=false on both, then sends another Weather update and asserts both stay false. Run via 'npx playwright test tests/e2e/desktop-live-telemetry.test.ts' and the final 'npm run check' (exit 0). Covers the Weather and Fuel / Switch on / Both hidden row.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC2",
+      "probe": "Playwright test 'given Weather and Fuel stream when Hide overlays turns on then off then the original stream stays the only request': observeStreams records EventSource history, then the test toggles Hide overlays on and off and asserts data-streams stays 'open weather,fuel' and telemetry.streams length stays 1. LiveQuery depends only on enabled overlays, so visibility does not re-subscribe. Covers the Weather and Fuel / on then off / original request only row.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC3",
+      "probe": "Playwright test 'given Weather is hidden by the switch when 24.5 then 26.0 arrive then Weather renders both while hidden': after hiding Weather, it sends 24.5°C then 26.0°C and asserts each value renders in the overlay #root while data-visibility stays false. Covers the Weather / 24.5 then 26.0 / both received row.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC4",
+      "probe": "Code review of src/overlay-manager/src/OverlayManager.tsx: layoutDisabled includes view.hidden; hiddenDisabled is !view || pending || view.editing. OverlayManagerHeader renders the switch left of the button. Playwright tests cover the three rows: 'given Weather is on with Hide overlays off when the switch turns on then Hide overlays is on and Edit Layout is disabled'; '...Hide overlays on when the switch turns off then Edit Layout is enabled'; '...Hide overlays off when Edit Layout starts then Hide overlays is disabled and Save Layout is enabled'. All passed in 'npm run check'.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC5",
+      "probe": "Code review of src-desktop-app/src/lib.rs: run() builds Desktop { hidden: false }; hidden is never read from or written to LayoutFile; ManagerView always serializes hidden; OverlayManagerHeader sets checked={hidden}. Relaunch therefore reports hidden=false. No automated test added because persistent startup state is a native lifecycle concern verified by inspection.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC6",
+      "probe": "Playwright test 'given Fuel is on and Weather is off when Hide overlays is on and Weather is enabled then Weather receives 26.0°C while hidden': starts with Fuel enabled, turns Hide overlays on, enables Weather, sends 26.0°C, and asserts the Weather window renders 26.0°C with data-visibility still false. Covers the Switch on, Fuel on, Weather off / Enable Weather / receives 26.0°C without appearing row.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC7",
+      "probe": "Playwright test 'given Weather and Fuel are enabled and hidden when Fuel is disabled then Weather is the only subscription': hides overlays, disables Fuel, and asserts data-streams becomes 'open weather,fuel -> close -> open weather'. set_overlay_enabled still drives the live query. Covers the Switch on, Weather and Fuel enabled / Disable Fuel / Weather only row.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC8",
+      "probe": "Playwright parameterized test 'given Weather is the only enabled overlay and Hide overlays is on/off when Weather is disabled then the switch stays on/off and usable': asserts the switch keeps its prior checked state and stays enabled after disabling the last overlay. Code review confirms hidden is independent of the enabled set and hiddenDisabled never includes the enabled count. Covers both table rows.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC9",
+      "probe": "Playwright test 'given Weather is hidden with 24.5°C when Hide overlays turns off and Weather reports 26.0°C then Weather shows 26.0°C': after hiding Weather, it turns the switch off, asserts the window is still hidden, sends 26.0°C, and asserts the window becomes visible showing 26.0°C. useDashboardData now re-invokes set_overlay_visibility on each telemetry value. Covers the Weather 24.5°C / off then 26.0°C / shows 26.0°C row.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC10",
+      "probe": "Code review: standalone clients go through useDashboardData -> subscribeStandaloneDashboard only when isTauri() is false; the new visibility effect returns early unless desktop is true. set_overlays_hidden only calls native WebviewWindow hide, and the SSE stream is unchanged. No code path touches browser, OBS, or SimHub rendering. Confirmed by inspecting src/common/useDashboardData.ts, src/common/utils/subscribe-standalone-dashboard.ts, and src-desktop-app/src/lib.rs.",
+      "probeStatus": "passed"
+    }
+  ],
+  "notes": [
+    "Approach: the Rust Desktop struct owns an in-memory hidden flag (default false, never persisted). set_overlays_hidden hides every currently open overlay window and set_overlay_visibility only shows a window when has_data && !hidden && (editing || port). This keeps the enabled set, the SSE subscription, and the event forwarding untouched.",
+    "useDashboardData now reports set_overlay_visibility on every data value instead of only when data presence changes, so REQ10/AC9 works: after the switch turns off, the next telemetry value makes the window visible without opening a new stream.",
+    "Added shared component src/overlay-manager/src/components/ToggleSwitch.tsx so the header switch and the individual Enabled switch keep identical styling (REQ9). OverlayPreviewLayout now uses it.",
+    "Added set_overlays_hidden to src-desktop-app/build.rs command list and allow-set-overlays-hidden to capabilities/manager.json. Auto-generated permissions and gen/schemas are gitignored and regenerated by the Tauri build.",
+    "Docs updated per the repo feature checklist: README.md macOS section, docs/r-05-desktop-overlays.md driver workflow, and docs/tauri-architecture.md subscription/lifecycle bullet.",
+    "npm run check exited 0 in this pass: typecheck, oxfmt, oxlint, 216 vitest tests in 26 files, 65 Playwright e2e tests, and 6 cargo tests.",
+    "Observed a pre-existing flaky assertion in tests/e2e/overlay-manager.test.ts:61 (URL y-position vs preview bounding box race while the image loads). Reproduced on the clean base commit d8cefc9 in 3 of 5 runs, so it is unrelated to this change; it passed in the final npm run check. No fix was made because it is outside this spec's scope.",
+    "Windows runtime checks for the real Tauri overlay windows are outside agent scope per the spec's verification scope; the owner runs them after implementation.",
+    "No temporary verification files remain. plan.md was reformatted by oxfmt during npm run check and reverted to keep the change scoped; .pi/maestro.json was already modified by Maestro before this pass."
+  ],
+  "escalations": [],
+  "version": "1.0.0",
+  "specId": "20261212-072145-hide-all-overlay-windows-from-the-manager-header"
+}

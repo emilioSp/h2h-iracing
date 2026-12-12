@@ -57,6 +57,8 @@ flowchart LR
   enabled dashboards means no stream; without any subscribers, Node stops polling.
 - Subscription depends on whether an overlay is **enabled**, not whether its window is visible. Spotter and Traffic still need updates while hidden so they can appear
   when needed.
+- The manager's **Hide overlays** switch hides every enabled window without closing it or changing the enabled set, so the manager keeps forwarding updates to hidden
+  windows. The flag lives in memory, starts off on each launch, and cannot be turned on while editing the layout.
 - In **Edit Layout**, the manager closes the stream and overlays use bundled previews. When editing ends, the manager resumes live subscriptions if Node is ready.
 - If iRacing disconnects or there is no valid player car, Node closes the stream and resets tracking history. The manager signals that data is unavailable so the live
   overlays hide, and retries every five seconds while live subscriptions are needed. If Node is unavailable, the manager and layout editor remain usable.

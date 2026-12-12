@@ -14,6 +14,8 @@ type OverlayPage = { page: Page; dashboard: DashboardType };
 export const emulateDesktopOverlay = async ({ page, dashboard }: OverlayPage) => {
   await page.addInitScript((label) => {
     Reflect.set(window, 'isTauri', true);
+    // The manager relays the global hide switch through this flag in the simulated native host.
+    Reflect.set(window, '__overlayHidden', false);
 
     const callbacks: ((event: { payload: unknown }) => void)[] = [];
     Reflect.set(window, '__TAURI_INTERNALS__', {
@@ -21,7 +23,9 @@ export const emulateDesktopOverlay = async ({ page, dashboard }: OverlayPage) =>
       invoke: async (command: string, args: { hasData: boolean; event: string; target: { kind: string; label: string }; handler: number }) => {
         switch (command) {
           case 'set_overlay_visibility':
-            document.documentElement.dataset.visibility = String(args.hasData);
+            document.documentElement.dataset.visibility = String(
+              args.hasData && Reflect.get(window, '__overlayHidden') !== true,
+            );
             return;
           case 'plugin:event|listen':
             if (args.target.kind !== 'AnyLabel' || args.target.label !== label) {

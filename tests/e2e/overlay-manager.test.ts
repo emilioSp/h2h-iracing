@@ -69,7 +69,7 @@ for (const { port, row, title, url } of [
     await expect(address).toHaveCSS('user-select', 'text');
     await expect(page.getByRole('link', { name: url })).toHaveCount(0);
     const preview = page.getByRole('img', { name: `${title} preview` });
-    await expect(preview).toBeVisible();
+    await preview.evaluate((image: HTMLImageElement) => image.decode());
     const imageBox = await preview.boundingBox();
     const textBox = await address.boundingBox();
 

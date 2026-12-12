@@ -35,11 +35,11 @@ export const useDashboardData = <T>(dashboard: DashboardType) => {
     };
   }, [dashboard, desktop, preview]);
 
-  const hasData = data !== null;
+  // Re-report on every update so an overlay hidden by the manager shows again on the next value.
   useEffect(() => {
     if (!desktop) return;
-    void invoke<void>('set_overlay_visibility', { hasData }).catch(console.error);
-  }, [desktop, hasData]);
+    void invoke<void>('set_overlay_visibility', { hasData: data !== null }).catch(console.error);
+  }, [desktop, data]);
 
   return { data, preview, showWelcome: !preview && !desktop };
 };

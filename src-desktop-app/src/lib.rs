@@ -19,6 +19,7 @@ struct Desktop {
     port: Option<u16>,
     layout: LayoutFile,
     draft: Option<Layout>,
+    hidden: bool,
 }
 
 #[derive(Serialize)]
@@ -32,6 +33,7 @@ struct OverlayView {
 struct ManagerView {
     overlays: BTreeMap<&'static str, OverlayView>,
     editing: bool,
+    hidden: bool,
     scale_range: (u8, u8),
 }
 
@@ -54,6 +56,7 @@ impl Desktop {
                 })
                 .collect(),
             editing: self.draft.is_some(),
+            hidden: self.hidden,
             scale_range: (Scale::MIN_PERCENT, Scale::MAX_PERCENT),
         }
     }
@@ -157,6 +160,24 @@ fn save_layout(app: AppHandle, state: DesktopState<'_>) -> Result<ManagerView, S
 }
 
 #[tauri::command(async)]
+fn set_overlays_hidden(
+    app: AppHandle,
+    state: DesktopState<'_>,
+    hidden: bool,
+) -> Result<ManagerView, String> {
+    let mut desktop = state.lock().expect("desktop state");
+    desktop.hidden = hidden;
+    if hidden {
+        for overlay in Overlay::ALL {
+            if let Some(window) = app.get_webview_window(overlay.label()) {
+                window.hide().map_err(|error| error.to_string())?;
+            }
+        }
+    }
+    Ok(desktop.view())
+}
+
+#[tauri::command(async)]
 fn set_overlay_visibility(
     window: WebviewWindow,
     state: DesktopState<'_>,
@@ -170,7 +191,9 @@ fn set_overlay_visibility(
     if !enabled {
         return Ok(());
     }
-    let result = if has_data && (desktop.draft.is_some() || desktop.port.is_some()) {
+    let visible =
+        has_data && !desktop.hidden && (desktop.draft.is_some() || desktop.port.is_some());
+    let result = if visible {
         window.show()
     } else {
         window.hide()
@@ -207,6 +230,7 @@ pub fn run() {
                 port: None,
                 layout,
                 draft: None,
+                hidden: false,
             };
             app.manage(Mutex::new(desktop));
             app.manage(Mutex::new(Server::default()));
@@ -245,6 +269,7 @@ pub fn run() {
             edit_layout,
             preview_overlay_scale,
             save_layout,
+            set_overlays_hidden,
             set_overlay_visibility
         ])
         .on_window_event(|window, event| {

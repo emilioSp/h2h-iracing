@@ -29,14 +29,14 @@ export const openManager = async ({ page, enabled, port }: OpenManagerInput) => 
       Object.entries(initial).map(([id, enabled]) => [id, { enabled, editable: false, scale: 1 }]),
     );
 
-    const view = { overlays, editing: false, scale_range: [25, 150] };
+    const view = { overlays, editing: false, hidden: false, scale_range: [25, 150] };
     const callbacks: ((event: { payload: number | null }) => void)[] = [];
     Object.defineProperty(window, '__TAURI_INTERNALS__', {
       value: {
         transformCallback: (callback: (event: { payload: number | null }) => void) => callbacks.push(callback) - 1,
         invoke: async (
           command: string,
-          args: { overlay: Overlay; enabled: boolean; scale: number; handler: number; event: string },
+          args: { overlay: Overlay; enabled: boolean; scale: number; hidden: boolean; handler: number; event: string },
         ) => {
           switch (command) {
             case 'get_telemetry_reader_port':
@@ -67,6 +67,11 @@ export const openManager = async ({ page, enabled, port }: OpenManagerInput) => 
               return view;
             case 'set_overlay_enabled':
               overlays[args.overlay].enabled = args.enabled;
+
+              return view;
+            case 'set_overlays_hidden':
+              view.hidden = args.hidden;
+              await Reflect.get(window, 'relayOverlayHidden')?.(args.hidden);
 
               return view;
             case 'plugin:event|emit_to':
