@@ -1,71 +1,107 @@
-# Architecture Overview
+# H2H architecture
 
-A local Node.js server reads iRacing telemetry and streams dashboard updates. The existing overlay pages are still hosted by Node, but cannot receive live updates until
-the client migrates to the new stream.
+H2H runs on one PC. The desktop app and browser overlays share the same six React dashboards and local telemetry server.
 
----
-
-## System Diagram
+## Live telemetry
 
 ```mermaid
 flowchart TD
-    iRacing["iRacing (Simulator)<br/>Windows Shared Memory"]
-
-    iRacing -->|"@emiliosp/node-iracing-sdk"| Repo
-
-    subgraph Server["Node.js Server (Hono)"]
-        Repo["Repository (data layer)"]
-        Service["Service (business logic / algorithms)"]
-        Dashboard["Dashboard (orchestrators)"]
-        Broadcaster["Broadcaster (SSE clients)"]
-
-        Repo --> Dashboard
-        Repo --> Service
-        Service --> Dashboard
-        Dashboard --> Broadcaster
+    subgraph Server["Telemetry server · Node.js"]
+        Engine["Dashboard calculations"] -->|Read telemetry| SDK["IRSDK"]
+        Stream["SSE broadcaster"] -->|Request updates| Engine
+        Pages["Hono · dashboard pages"]
     end
 
-    Broadcaster -->|"GET /sse · named dashboard events"| Client["SSE client"]
+    SDK -->|Read shared memory| Sim["iRacing · Windows"]
+    SDK -.->|Read recording| Dump["Telemetry dump · development"]
+
+    subgraph Desktop["Tauri desktop app"]
+        Manager["Overlay Manager (React)"] -->|Targeted Tauri events| Windows["Overlay windows (React)"]
+    end
+
+    subgraph External["Browser · OBS · SimHub"]
+        Web["Standalone overlay page (React)"]
+    end
+
+    Stream ==>|One shared stream for enabled overlays| Manager
+    Stream ==>|One stream per page| Web
+    Web -->|Load page over HTTP| Pages
 ```
 
----
+## Desktop controls
 
-## Layers
+Tauri bundles the interface and sample data. The layout editor works even when the telemetry server or iRacing is offline.
 
-### Router
+```mermaid
+flowchart TD
+    Keys["Global shortcut plugin"] -->|Ctrl + Space| Host
+    Reader["Node.js server"] -->|Listening port| Host
+    Host -->|Start and stop| Reader
 
-The `GET /sse` route validates a client's dashboard selection and opens one stream for the selected dashboards.
+    subgraph App["Tauri"]
+        Host["Rust host"] -->|Reader status, layout and shortcut events| Manager["Overlay Manager (React)"]
+        Manager -->|Enable, hide, edit or save| Host
+        Host -->|Position, scale, opacity and visibility| Window["Overlay window (React)"]
+        Window -->|Data available or lost| Host
+        Manager ==>|Targeted Tauri events| Window
+        Preview["Bundled sample data"] -.->|Edit Layout| Window
+    end
 
-### Broadcaster
+    Host -->|Save layout| Layout[("overlay-layout.json")]
+    Layout -->|Restore on launch| Host
+```
 
-Computes each requested dashboard once per poll and sends the update only to clients subscribed to it. Polling stops when no clients remain.
+| Desktop mode  | Manager subscription  | Overlay windows                                      |
+| ------------- | --------------------- | ---------------------------------------------------- |
+| Live          | Enabled overlays only | Click-through; hidden without data                   |
+| Hide overlays | Unchanged             | Hidden until toggled back on                         |
+| Edit Layout   | Paused                | Draggable previews; Save Layout returns to live mode |
 
-### Dashboard (service orchestrator)
+## Inside the telemetry server
 
-Aggregates repository + service output into a typed payload per overlay. One dashboard per overlay type: `head2head`, `weather`, `car-telemetry`, `fuel`, `spotter`,
-`traffic`.
+```mermaid
+flowchart TD
+    Client["Overlay Manager or standalone page"]
 
-### Service
+    subgraph Server["Telemetry server · Node.js"]
+        Router["SSE router (Hono)"]
+        Broadcaster["Broadcaster"]
+        Tick["Telemetry tick"]
 
-Pure business logic. Computes standings from track position, calculates time/lap gaps between cars using a reference lap, derives delta times, works out how much a
-neighbouring car overlaps the player's car, and picks out the faster-class cars closing from behind.
+        subgraph Dashboards["Dashboards"]
+            H2H["H2H"]
+            Car["Car"]
+            Weather["Weather"]
+            Fuel["Fuel"]
+            Spotter["Spotter"]
+            Traffic["Traffic"]
+        end
 
-### Repository
+        Services["Services<br/>Standings, gaps, fuel, overlap and traffic"]
 
-Wraps the iRacing SDK. Reads raw telemetry values from shared memory (speed, lap times, positions, weather, car settings). Also supports a mock mode for development
-without the simulator running.
+        subgraph Repositories["Repositories"]
+            State["Session, drivers, laps,<br/>fuel and reference laps"]
+            SDKRepo["IRSDK repository"]
+            State -->|Read telemetry| SDKRepo
+        end
 
-### Desktop app (macOS development)
+        Router -->|Register subscriptions| Broadcaster
+        Broadcaster -->|Schedule polling| Tick
+        Broadcaster -->|Request subscribed dashboards| Dashboards
+        Broadcaster -->|Check connection| SDKRepo
+        Tick -->|Refresh telemetry| SDKRepo
+        Tick -->|Refresh session state| State
+        Tick -->|Update reference laps| Services
+        Dashboards -->|Request calculations| Services
+        Dashboards -->|Read data| Repositories
+        Services -->|Read and update data| Repositories
+    end
 
-The Tauri launcher starts a separate instance of the same Node server and hosts its Car Dashboard and H2H pages in native windows. The manager controls which overlays are
-shown and when they can be moved; the native app owns their saved layout and the server's lifetime.
+    Client -->|Subscribe via GET /sse| Router
+    Broadcaster ==>|Named SSE events| Client
+    SDKRepo -->|Read telemetry| SDK["IRSDK<br/>@emiliosp/node-iracing-sdk"]
+    SDK -->|Read shared memory| Sim["iRacing · Windows"]
+    SDK -.->|Read recording| Dump["Telemetry dump · development"]
+```
 
----
-
-## Data Flow
-
-1. **Broadcaster** refreshes telemetry and session state, then checks whether the connection is usable.
-2. **Subscribed dashboards** compute the latest normal payloads.
-3. **Clients** receive each payload as `{ data: T }` JSON in an SSE event named after its dashboard.
-
----
+Polling stops when the last subscriber disconnects. The development CLIs run their own polling and dashboard calculations without HTTP or SSE.
