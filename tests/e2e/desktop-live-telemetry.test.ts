@@ -598,6 +598,29 @@ test('given Weather is hidden by the switch when 24.5 then 26.0 arrive then Weat
   await expect(overlay.locator('html')).toHaveAttribute('data-visibility', 'false');
 });
 
+test('given Weather is visible when Ctrl and Space are pressed then the manager hides its window', async ({
+  page,
+  context,
+  telemetry,
+}) => {
+  const overlay = await context.newPage();
+  await openOverlay({
+    page: overlay,
+    dashboard: dashboardType.WEATHER,
+    path: '/weather-dashboard/index.html',
+  });
+  await relayNativeEvents({ page, overlays: { weather: overlay } });
+  await openManager({ page, enabled: { weather: true }, port: telemetry.port });
+  await expect.poll(() => telemetry.streams.length).toBe(1);
+  sendUpdate({ stream: telemetry.streams[0], dashboard: dashboardType.WEATHER, data: weather });
+  await expect(overlay.locator('html')).toHaveAttribute('data-visibility', 'true');
+
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent('toggle-overlays')));
+
+  await expect(overlay.locator('html')).toHaveAttribute('data-visibility', 'false');
+  await expect(page.getByRole('switch', { name: 'Hide overlays' })).toBeChecked();
+});
+
 test('given Weather and Fuel stream when Hide overlays turns on then off then the original stream stays the only request', async ({
   page,
   telemetry,

@@ -25,6 +25,15 @@ export const OverlayManagerHeader = ({
     <h1 className="text-[21px] font-bold">H2H iRacing Overlay</h1>
     <ToggleSwitch
       label="Hide overlays"
+      hint={
+        <span
+          aria-hidden="true"
+          className="flex items-center gap-1 font-mono text-xs text-neutral-400 group-has-[:disabled]:opacity-50"
+        >
+          <kbd className="border border-rule bg-control px-1 py-0.5 font-semibold">Ctrl</kbd>+
+          <kbd className="border border-rule bg-control px-1 py-0.5 font-semibold">Space</kbd>
+        </span>
+      }
       checked={hidden}
       disabled={hiddenDisabled}
       onChange={onHiddenChange}
