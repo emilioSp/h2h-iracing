@@ -1,7 +1,5 @@
 # Changelog
 
-Notable changes since v1.34.0. Version headings correspond to Git tags.
-
 ## 2.0.0 - Windows desktop app
 
 - Run all six overlays directly over iRacing without SimHub or OBS. The new Tauri app starts and stops the telemetry reader and shows its status in the manager.
