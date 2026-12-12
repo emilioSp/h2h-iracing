@@ -52,16 +52,22 @@ pub(crate) fn display(
         };
     }
 
-    // Match Tauri's default origin on each platform so navigation stays on this overlay's page.
-    let origin = if cfg!(windows) {
-        "http://tauri.localhost"
-    } else {
-        "tauri://localhost"
-    };
     let path = format!("{}-dashboard/index.html", overlay.label());
-    let dashboard_url = format!("{origin}/{path}")
+    let origin = if tauri::is_dev() {
+        app.config()
+            .build
+            .dev_url
+            .as_ref()
+            .expect("Vite dev URL")
+            .as_str()
+    } else if cfg!(windows) {
+        "http://tauri.localhost/"
+    } else {
+        "tauri://localhost/"
+    };
+    let dashboard_url = format!("{origin}{path}")
         .parse::<tauri::Url>()
-        .expect("bundled dashboard URL");
+        .expect("dashboard URL");
     let query = editing.then_some("mock=1");
 
     let window = if let Some(window) = window {

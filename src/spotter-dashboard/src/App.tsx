@@ -1,6 +1,6 @@
 // Renders the spotter overlay when its dashboard page is open.
 
-import { useDashboardData } from '#common/useDashboardData.ts';
+import { useDashboardData } from '#common/hooks/useDashboardData.ts';
 import { WelcomePage800x200 } from '#common/WelcomePage800x200.tsx';
 import type { Spotter, SpotterSide } from '#schema/spotter.schema.ts';
 

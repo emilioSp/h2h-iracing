@@ -2,7 +2,7 @@
 import { Activity, Clock, Fuel, Gauge, RotateCw } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-import { useDashboardData } from '#common/useDashboardData.ts';
+import { useDashboardData } from '#common/hooks/useDashboardData.ts';
 import { WelcomePage800x480 } from '#common/WelcomePage800x480.tsx';
 import type { FuelRefill } from '#schema/fuel.schema.ts';
 

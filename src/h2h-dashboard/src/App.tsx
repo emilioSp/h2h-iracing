@@ -1,6 +1,6 @@
 // Renders the h2h overlay when its dashboard page is open.
 
-import { useDashboardData } from '#common/useDashboardData.ts';
+import { useDashboardData } from '#common/hooks/useDashboardData.ts';
 import { WelcomePage800x480 } from '#common/WelcomePage800x480.tsx';
 import { CarCard } from '#h2h-dashboard/CarCard.tsx';
 import { carVariant } from '#h2h-dashboard/constants/car-variant.ts';

@@ -15,7 +15,7 @@ export default defineConfig({
   webServer: [
     {
       command:
-        'npm run desktop:frontend:build && vite preview --config vite.overlay-manager.config.ts --host 127.0.0.1 --port 4177 --strictPort',
+        'npm run desktop:frontend:build && vite preview --host 127.0.0.1 --port 4177 --strictPort',
       url: baseURL,
       reuseExistingServer: false,
     },

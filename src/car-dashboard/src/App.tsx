@@ -1,7 +1,7 @@
 // Renders the car overlay when its dashboard page is open.
 import { Banana, Gauge, ShieldCog, Snail } from 'lucide-react';
 
-import { useDashboardData } from '#common/useDashboardData.ts';
+import { useDashboardData } from '#common/hooks/useDashboardData.ts';
 import { WelcomePage800x480 } from '#common/WelcomePage800x480.tsx';
 import type { CarTelemetry } from '#schema/car-telemetry.schema.ts';
 
