@@ -3,7 +3,10 @@
   "productName": "H2H iRacing Overlay",
   "identifier": "com.emiliosp.h2h-iracing",
   "build": {
-    "beforeDevCommand": "npm run desktop:frontend:build",
+    "beforeDevCommand": {
+      "script": "npm run desktop:frontend:build",
+      "wait": true
+    },
     "beforeBuildCommand": "npm run desktop:frontend:build",
     "frontendDist": "../dist/desktop"
   },
