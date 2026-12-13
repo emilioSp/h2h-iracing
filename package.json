@@ -50,7 +50,7 @@
     "site:dev": "npm run site:css && (tailwindcss -i site/_css/site.css -o site/assets/css/style.css --watch &) && eleventy --serve"
   },
   "dependencies": {
-    "@emiliosp/node-iracing-sdk": "1.4.0",
+    "@emiliosp/node-iracing-sdk": "1.4.1",
     "@hono/node-server": "2.1.5",
     "@tauri-apps/api": "2.13.0",
     "hono": "4.13.13",

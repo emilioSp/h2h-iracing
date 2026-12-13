@@ -4,7 +4,7 @@
     "player": {
       "driver": {
         "carIdx": 0,
-        "name": "Alex Morgan",
+        "name": "Emre Çalışkan",
         "carNumber": "64",
         "car": "Ferrari 296 GT3",
         "iRating": 1,
@@ -34,7 +34,7 @@
     "behind": {
       "driver": {
         "carIdx": 10,
-        "name": "Sam Carter",
+        "name": "José García",
         "carNumber": "6",
         "car": "Dallara P217 LMP2",
         "iRating": 0,

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.3
+
+- Fixed incorrect display of accented and other non-ASCII characters in iRacing driver names.
+
 ## 2.0.2
 
 - Reduced memory use for reference laps, especially on long circuits with many cars.

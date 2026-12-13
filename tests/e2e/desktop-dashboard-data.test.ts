@@ -51,9 +51,17 @@ test('given Weather has only preview data when returning to live mode then it re
   await expect(page.locator('#root')).toBeEmpty();
 });
 
+test('given no H2H telemetry when opening Edit Layout then the preview shows Çalışkan and García', async ({
+  page,
+}) => {
+  await page.goto('/h2h-dashboard/index.html?mock=1');
+
+  await expect(page.getByText('Çalışkan', { exact: true })).toBeVisible();
+  await expect(page.getByText('García', { exact: true })).toBeVisible();
+});
+
 for (const { name, selector } of [
   { name: 'car', selector: 'text=ABS' },
-  { name: 'h2h', selector: 'text=Morgan' },
   { name: 'fuel', selector: 'text=42.5' },
   { name: 'spotter', selector: '.bg-yellow' },
   { name: 'traffic', selector: 'text=Sam Carter' },
