@@ -13,5 +13,6 @@ See the [architecture overview](../architecture.md) for the system diagram and t
 | ADR-005 | [Multiplex dashboard updates over SSE](0005-multiplex-dashboard-updates-over-sse.md)                       | Active     |
 | ADR-006 | [Bundle overlays with the desktop app](0006-bundle-overlays-with-the-desktop-app.md)                       | Superseded |
 | ADR-007 | [Support desktop and standalone browser overlays](0007-support-desktop-and-standalone-browser-overlays.md) | Active     |
+| ADR-008 | [Store reference lap samples in two Float64Arrays](0008-store-reference-lap-samples-in-typed-arrays.md)    | Active     |
 
 When a decision is replaced, keep its record, mark it as superseded, and link both records.

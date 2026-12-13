@@ -3,11 +3,13 @@
   "specDirectory": ".specs",
   "builder": {
     "required": true,
-    "model": "openrouter/deepseek/deepseek-v4.1-flash",
-    "thinking": "high"
+    "model": "openai-codex/gpt-6.3-astra",
+    "thinking": "medium"
   },
   "verifier": {
-    "required": false
+    "required": true,
+    "model": "openai-codex/gpt-6.3-astra",
+    "thinking": "medium"
   },
   "simplifier": {
     "required": false
