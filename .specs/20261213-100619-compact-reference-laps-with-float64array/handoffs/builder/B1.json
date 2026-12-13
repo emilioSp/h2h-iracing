@@ -1,0 +1,45 @@
+{
+  "status": "done",
+  "summary": "Replaced per-lap sample Maps with paired Float64Arrays, preserving normalized segment boundaries, measured positions and distinct sample counts. All 12 pre-migration characterization cases matched exactly after migration. npm run check passed (231 Vitest, 75 Playwright and 11 Rust tests).",
+  "acceptanceCriteria": [
+    {
+      "id": "AC1",
+      "probe": "npm test -- --reporter=verbose: reference-lap.service.test.ts summed the two arrays' byteLength values: 8000 bytes active at 2500 m on 5000 m and 8320 bytes recent after a complete 5191.4 m lap. Inspected ReferenceLap for additional sample storage; none.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC2",
+      "probe": "node_modules/.bin/vitest run src/server/service/reference-lap.service.test.ts --reporter=verbose before production edits and npm test -- --reporter=verbose after: 21/1.2, 24/1.3, 28/1.4 on 5000 m retained exactly 28/5000 and 1.4 in segment 2; segment 3 absent.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC3",
+      "probe": "Verbose reference-lap.service.test.ts Vitest baseline and npm test replay with independent 5191.4 m crossings: 310 distinct plus 20 repeats returned null; 311 and 312 without repeats each returned exactly 100 seconds.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC4",
+      "probe": "Verbose reference-lap.service.test.ts Vitest baseline and npm test replay with 0:0, 12:3, 22:5 on 5120 m: exact queries 9.5, 10, 10.5, 25 and 35 m returned 2.375, 2.6, 2.7, 5 and null respectively.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC5",
+      "probe": "Verbose reference-lap.service.test.ts Vitest baseline and npm test replay recorded all 2538 segments on 25378 m, crossed at 500 seconds and queried 25375 m on the retained lap: exactly 499.875 seconds.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC6",
+      "probe": "Verbose reference-lap.service.test.ts Vitest baseline and npm test replay independently recorded 5 through 4995 m at 10 m/0.2 s intervals, crossing at 5 m after 100 s. At two completed laps, on track at 1055/1005 m, getGap (120/120) and findTrafficBehind (120/110) each returned exactly 1 second behind.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC7",
+      "probe": "npm run check and npm test -- --reporter=verbose executed all 12 frozen scenarios in src/server/service/reference-lap.service.test.ts. Inspected the explicit 311-segment expectation: a rejected lap yields null instead of 100 and fails toBe. No spec parsing or comparison tools; rg 'refPoints|ReferencePoint' src tests found no legacy sample implementation.",
+      "probeStatus": "passed"
+    }
+  ],
+  "notes": [],
+  "escalations": [],
+  "version": "1.0.0",
+  "specId": "20261213-100619-compact-reference-laps-with-float64array"
+}

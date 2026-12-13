@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.2
+
+- Reduced memory use for reference laps, especially on long circuits with many cars.
+
 ## 2.0.1
 
 - Open **Edit Layout** even when all overlays are off. Turn on an overlay while editing to see it with sample data and adjust its layout.

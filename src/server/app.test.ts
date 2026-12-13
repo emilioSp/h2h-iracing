@@ -245,7 +245,9 @@ it('given a weather and fuel subscription with recorded history when the connect
     finishTime: 90,
     lastTrackedPct: 0.99,
     isOnPitRoad: false,
-    refPoints: new Map([[0, { trackPct: 0, timeElapsedSinceStart: 0 }]]),
+    trackPositions: Float64Array.of(0),
+    elapsedTimes: Float64Array.of(0),
+    sampleCount: 1,
   };
 
   referenceLapRepository.setActiveRefLap({ carIdx: 0, lap: referenceLap });

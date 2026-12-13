@@ -1,11 +1,8 @@
 // Stores reference lap repository state when telemetry is refreshed or queried.
-export type ReferencePoint = {
-  trackPct: number;
-  timeElapsedSinceStart: number;
-};
-
 export type ReferenceLap = {
-  refPoints: Map<number, ReferencePoint>;
+  trackPositions: Float64Array;
+  elapsedTimes: Float64Array;
+  sampleCount: number;
   startTime: number;
   finishTime: number;
   lastTrackedPct: number;

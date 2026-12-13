@@ -1,0 +1,47 @@
+{
+  "version": "1.0.0",
+  "specId": "20261213-100619-compact-reference-laps-with-float64array",
+  "summary": "Verified both storage budgets and replayed all 12 characterization cases against the original Map reader and live candidate. All exact results matched.",
+  "acceptanceCriteria": [
+    {
+      "id": "AC1",
+      "probe": "Live npm test -- --reporter=verbose, reference-lap.service.test.ts: summed array byte lengths were 8000 for the active 5000 m lap at 2500 m and 8320 for the recent valid 5191.4 m lap. Inspected reference-lap.service.ts and reference-lap.repository.ts: only two NaN-filled Float64Arrays of ceil(length/10) slots plus fixed metadata per lap.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC2",
+      "probe": "Map baseline and live replay: 21/1.2, 24/1.3, 28/1.4 on 5000 m left exactly 28/5000 and 1.4 in slot 2; next key absent in Map and both slot 3 values NaN live.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC3",
+      "probe": "Map baseline and live replay: independent 5191.4 m clean crossings at 100 s including 5191 m yielded null for 310 distinct + 20 repeats, 100 for 311 + 0 and 100 for 312 + 0. Inspected first-write counting and unchanged coverage threshold.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC4",
+      "probe": "Map baseline and live replay: 5120 m at 0:0, 12:3, 22:5; queries 9.5, 10, 10.5, 25 and 35 m returned exactly 2.375, 2.6, 2.7, 5 and null. Inspected shared referenceSegmentIndex and interpolation against HEAD.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC5",
+      "probe": "Map baseline and live replay: recorded 2537 full segments then 25375 m at 499.875 s on 25378 m, crossed at 500 s; retained lap returned exactly 499.875 at 25375 m.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC6",
+      "probe": "Map baseline and live replay: independently recorded trailing car at 5 through 4995 m every 10 m/0.2 s, crossing at 5 m after 100 s. Both cars on track with two laps at 1055/1005 m. getGap (120/120) returned 1 second behind and findTrafficBehind (120/110) returned 1 second. Inspected both reference-selection branches.",
+      "probeStatus": "passed"
+    },
+    {
+      "id": "AC7",
+      "probe": "Live npm test -- --reporter=verbose ran 231 tests including all 12 exact cases. Inspected package.json, vitest.config.ts, reference-lap.service.test.ts and fixture changes: deterministic inputs, no spec loading or legacy comparison implementation. The 311-segment row asserts toBe(100) on lap && duration, so rejection produces null and fails. Also exercised npm test via npm run check in an isolated candidate copy without spec files.",
+      "probeStatus": "passed"
+    }
+  ],
+  "findings": [],
+  "notes": [
+    "Map baseline: git archive HEAD (330d099) in a temporary directory, node_modules/.bin/vitest run baseline.test.ts --reporter=verbose using the candidate's AC2-AC6 scenarios with AC2 reads adapted to Map keys. Live replay: npm test -- --reporter=verbose.",
+    "npm run check exited 0 in an isolated live-file copy: 231 Vitest, 75 Playwright, 11 Rust. Byte comparison found only formatter reflow of pre-existing ADR-008 in the copy; restored it. No source or test fixes. Restored live caches and removed temporary directories."
+  ]
+}

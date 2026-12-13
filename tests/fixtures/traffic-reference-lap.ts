@@ -1,4 +1,5 @@
 // Supplies a 100-second reference segment when traffic tests compare estimated and recorded gaps.
+import { lapSamples } from '#fixtures/lap-samples.ts';
 import type { ReferenceLap } from '#repository/reference-lap.repository.ts';
 
 export const trafficReferenceLap: ReferenceLap = {
@@ -6,9 +7,12 @@ export const trafficReferenceLap: ReferenceLap = {
   finishTime: 100,
   lastTrackedPct: 1,
   isOnPitRoad: false,
-  refPoints: new Map([
-    [0.1875, { trackPct: 0.1875, timeElapsedSinceStart: 18.75 }],
-    [0.1953125, { trackPct: 0.1953125, timeElapsedSinceStart: 19.53125 }],
-    [0.203125, { trackPct: 0.203125, timeElapsedSinceStart: 20.3125 }],
-  ]),
+  ...lapSamples({
+    sampleSlotsPerLap: 128,
+    readings: [
+      [24, 0.1875, 18.75],
+      [25, 0.1953125, 19.53125],
+      [26, 0.203125, 20.3125],
+    ],
+  }),
 };
