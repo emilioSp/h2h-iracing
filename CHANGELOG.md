@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.4
+
+- Fixed missed Traffic warnings for LMP2 drivers when a GTP approaches from behind. Traffic now compares iRacing's class speeds instead of requiring a five-second lap time advantage. If all classes have the same reported speed, Traffic stays hidden.
+- Traffic now shows each driver's position in class instead of their car number, or `-` if unavailable. Class labels use the last word of iRacing's short class name, such as `P217` for `Dallara P217`.
+
 ## 2.0.3
 
 - Fixed incorrect display of accented and other non-ASCII characters in iRacing driver names.
