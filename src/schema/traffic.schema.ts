@@ -6,6 +6,7 @@ export const trafficCarSchema = z.object({
   carNumber: z.string(),
   driverName: z.string(),
   className: z.string(),
+  classPosition: z.number().nullable(),
   license: z.string(),
   iRating: z.number(),
   gapSeconds: z.number(),

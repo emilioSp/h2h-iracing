@@ -16,6 +16,24 @@ afterEach(() => {
 });
 
 describe('computeTraffic', () => {
+  it('given an LMP2 with a GTP and GT3 behind when the GTP is only 2.26 seconds quicker per lap then only the GTP is shown', async () => {
+    irsdkRepository.loadTelemetryFixture(
+      'tests/fixtures/telemetry-mock/traffic/gtp-behind-lmp2.json',
+    );
+    await driverRepository.refreshDriverInfo();
+
+    const traffic = await computeTraffic();
+
+    expect(traffic.cars).toEqual([
+      expect.objectContaining({
+        carIdx: 1,
+        className: 'GTP',
+        classPosition: null,
+        gapSeconds: expect.closeTo(0.0886, 4),
+      }),
+    ]);
+  });
+
   it('given iRacing reports a faster-class car behind in Open Qualify when the dashboard is computed then the dashboard returns that car', async () => {
     irsdkRepository.loadTelemetryFixture(
       'tests/fixtures/telemetry-mock/traffic/faster-and-same-class-behind.json',
@@ -29,7 +47,8 @@ describe('computeTraffic', () => {
         carIdx: 1,
         carNumber: '6',
         driverName: 'Aussie Greg Hill',
-        className: 'LMP2',
+        className: 'Dallara P217',
+        classPosition: 3,
         license: 'B 2.10',
         iRating: 4200,
       }),
@@ -119,7 +138,7 @@ describe('computeTraffic', () => {
     currentSession.mockResolvedValue(session);
 
     expect((await computeTraffic()).cars).toEqual([
-      expect.objectContaining({ carIdx: 1, className: 'LMP2' }),
+      expect.objectContaining({ carIdx: 1, className: 'Dallara P217' }),
     ]);
   });
 });

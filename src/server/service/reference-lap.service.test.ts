@@ -167,18 +167,16 @@ describe('recorded reference laps', () => {
     expect(result.gapBehind).toEqual({ value: 1, unit: gapUnit.SECONDS });
   });
 
-  it('given a recorded 100 s lap for a 110 s car behind a 120 s player when traffic computes the gap then it returns one second', async () => {
+  it('given a faster class with a recorded 100 s lap but no estimate when traffic computes the gap then it returns one second', async () => {
     await recordTrailingCarLap();
     const lap = referenceLapRepository.getRefLap(0);
     assert.isNotNull(lap);
 
     const cars = findTrafficBehind({
       playerCarIdx: 1,
-      playerClassEstLapTime: 120,
-      drivers: [
-        { ...gapCars[0].driver, classEstLapTime: 110 },
-        { ...gapCars[1].driver, classEstLapTime: 120 },
-      ],
+      playerClassRelSpeed: 52,
+      classPositions: [],
+      drivers: [{ ...gapCars[0].driver, classRelSpeed: 150, classShortName: 'Dallara P217' }],
       lapDistPct: [1005 / 5000, 1055 / 5000],
       lapsCompleted: [2, 2],
       onPitRoad: [false, false],

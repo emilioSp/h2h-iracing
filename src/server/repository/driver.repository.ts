@@ -37,6 +37,8 @@ export class DriverRepository {
         iRating: Number(driver.IRating ?? 0),
         license: String(driver.LicString ?? ''),
         classEstLapTime: driver.CarClassEstLapTime,
+        classRelSpeed: driver.CarClassRelSpeed,
+        classShortName: driver.CarClassShortName ?? '',
       });
     }
 

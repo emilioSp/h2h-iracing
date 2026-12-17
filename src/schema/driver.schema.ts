@@ -9,6 +9,8 @@ export const driverSchema = z.object({
   iRating: z.number(),
   license: z.string(),
   classEstLapTime: z.number(),
+  classRelSpeed: z.number(),
+  classShortName: z.string(),
 });
 
 export type Driver = z.infer<typeof driverSchema>;

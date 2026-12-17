@@ -21,6 +21,7 @@ lerna-debug.log*
 # misc
 .DS_Store
 data/
+/fixture/shared-memory_multiclass_real.bin
 
 coverage/
 /test-results/

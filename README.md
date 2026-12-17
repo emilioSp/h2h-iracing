@@ -16,7 +16,7 @@ joining a session.
 - **Weather** shows track conditions and wind direction relative to your car.
 - **Fuel** estimates how much fuel you need at your next stop, with a choice of safety margins.
 - **Spotter** shows how far cars overlap yours on either side and warns you when you are three wide.
-- **Traffic** warns you when faster-class cars are within two seconds behind you.
+- **Traffic** shows cars from faster classes within two seconds behind you, including each driver's position in their class.
 
 ## Screenshots
 

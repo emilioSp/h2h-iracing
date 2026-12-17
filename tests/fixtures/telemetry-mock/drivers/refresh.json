@@ -12,7 +12,9 @@
           "CarScreenNameShort": "GT3 Car",
           "IRating": 2000,
           "LicString": "A 4.00",
-          "CarClassEstLapTime": 90
+          "CarClassEstLapTime": 90,
+          "CarClassRelSpeed": 52,
+          "CarClassShortName": "IMSA23"
         },
         {
           "CarIdx": 5,
@@ -23,7 +25,9 @@
           "CarScreenNameShort": "GT3 Car",
           "IRating": 3500,
           "LicString": "A 4.50",
-          "CarClassEstLapTime": 88.5
+          "CarClassEstLapTime": 88.5,
+          "CarClassRelSpeed": 52,
+          "CarClassShortName": "IMSA23"
         }
       ]
     }

@@ -66,6 +66,15 @@ test('given the first two Weather requests fail when five seconds pass after eac
   ]);
 });
 
+test('given a Dallara P217 in the Traffic preview when opened in a browser then its row starts with class position 3 and P217', async ({
+  page,
+}) => {
+  await page.goto('/traffic-dashboard/index.html?mock=1');
+  const row = page.getByText('Sam Carter').locator('..');
+  await expect(row.locator(':scope > span').first()).toHaveText('3');
+  await expect(row.getByText('P217', { exact: true })).toBeVisible();
+});
+
 test('given Weather has fixed preview data when opened with mock=1 then it shows 34.4°C without a telemetry request', async ({
   page,
 }) => {

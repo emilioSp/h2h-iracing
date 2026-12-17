@@ -358,16 +358,17 @@ for (const { dashboard, idle, alert, selector, text } of [
         {
           carIdx: 10,
           carNumber: '6',
+          classPosition: null,
           driverName: 'Faster Driver',
-          className: 'LMP2',
+          className: 'Dallara P217',
           license: 'A 3.51',
           iRating: 4200,
           gapSeconds: 1.0,
         },
       ],
     },
-    selector: '#root .text-right',
-    text: '1.0',
+    selector: '#root .text-dim',
+    text: '-',
   },
 ]) {
   test(`given ${dashboard} is enabled without an alert when eligible telemetry arrives then the alert appears`, async ({

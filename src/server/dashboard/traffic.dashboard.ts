@@ -3,7 +3,6 @@ import { sessionType } from '#common/constants/session-type.ts';
 import driverRepository from '#repository/driver.repository.ts';
 import irsdkRepository from '#repository/irsdk.repository.ts';
 import referenceLapRepository from '#repository/reference-lap.repository.ts';
-import type { Driver } from '#schema/driver.schema.ts';
 import type { Traffic } from '#schema/traffic.schema.ts';
 import referenceLapService from '#service/reference-lap.service.ts';
 import { findTrafficBehind } from '#service/traffic.service.ts';
@@ -21,17 +20,19 @@ export const computeTraffic = async (): Promise<Traffic> => {
 
   if (onPitRoad[playerCarIdx]) return NO_TRAFFIC;
 
-  // Usable player connections are assumed to have driver metadata.
-  const player = driverRepository.getDriverInfo(playerCarIdx)!;
+  const player = driverRepository.getDriverInfo(playerCarIdx);
+
+  if (!player) return NO_TRAFFIC;
 
   const drivers = (await driverRepository.getCarsIdx())
     .map(driverRepository.getDriverInfo)
-    .filter((driver): driver is Driver => driver !== null);
+    .filter((driver) => driver !== null);
 
   return {
     cars: findTrafficBehind({
       playerCarIdx,
-      playerClassEstLapTime: player.classEstLapTime,
+      playerClassRelSpeed: player.classRelSpeed,
+      classPositions: await irsdkRepository.getClassPositions(),
       drivers,
       lapDistPct: await irsdkRepository.getLapDistPct(),
       lapsCompleted: await irsdkRepository.getLapsCompleted(),

@@ -5,6 +5,8 @@ export const gapCars: Car[] = [
   {
     driver: {
       carIdx: 0,
+      classRelSpeed: 0,
+      classShortName: '',
       name: '',
       carNumber: '',
       car: '',
@@ -20,6 +22,8 @@ export const gapCars: Car[] = [
   {
     driver: {
       carIdx: 1,
+      classRelSpeed: 0,
+      classShortName: '',
       name: '',
       carNumber: '',
       car: '',
@@ -35,6 +39,8 @@ export const gapCars: Car[] = [
   {
     driver: {
       carIdx: 2,
+      classRelSpeed: 0,
+      classShortName: '',
       name: '',
       carNumber: '',
       car: '',

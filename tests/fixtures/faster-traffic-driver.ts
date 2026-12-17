@@ -8,5 +8,7 @@ export const fasterDriver: Driver = {
   car: 'Dallara P217 LMP2',
   iRating: 3000,
   license: 'A 3.51',
-  classEstLapTime: 94.5768,
+  classEstLapTime: 90.8601,
+  classShortName: 'Dallara P217',
+  classRelSpeed: 150,
 };
