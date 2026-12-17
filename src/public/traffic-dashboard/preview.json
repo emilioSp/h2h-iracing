@@ -5,28 +5,31 @@
         "carIdx": 10,
         "carNumber": "6",
         "driverName": "Sam Carter",
-        "className": "LMP2",
-        "license": "R 0.00",
-        "iRating": 0,
-        "gapSeconds": 0.4
+        "className": "Dallara P217",
+        "license": "A 3.51",
+        "iRating": 3120,
+        "gapSeconds": 0.4,
+        "classPosition": 3
       },
       {
         "carIdx": 9,
         "carNumber": "5",
         "driverName": "Jeff Rubin",
         "className": "GTP",
-        "license": "R 0.00",
-        "iRating": 0,
-        "gapSeconds": 1.1
+        "license": "A 4.12",
+        "iRating": 4250,
+        "gapSeconds": 1.1,
+        "classPosition": 1
       },
       {
         "carIdx": 5,
         "carNumber": "32",
         "driverName": "Derek Edgerton",
         "className": "GTP",
-        "license": "R 0.00",
-        "iRating": 0,
-        "gapSeconds": 1.8
+        "license": "B 2.81",
+        "iRating": 1850,
+        "gapSeconds": 1.8,
+        "classPosition": 12
       }
     ]
   }

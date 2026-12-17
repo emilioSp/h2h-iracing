@@ -4,8 +4,6 @@ import type { ReferenceLap } from '#repository/reference-lap.repository.ts';
 import type { Driver } from '#schema/driver.schema.ts';
 import type { TrafficCar } from '#schema/traffic.schema.ts';
 import { estimatedDelta } from '#server/utils/estimated-delta.ts';
-import { guessCarClass } from '#server/utils/guess-car-class.ts';
-import { isFasterCar } from '#server/utils/is-faster-car.ts';
 import { referenceDelta } from '#server/utils/reference-delta.ts';
 import { wrapLapDelta } from '#server/utils/track-position.ts';
 
@@ -29,21 +27,25 @@ const getGapSeconds = ({
   lapsCompleted,
   isAnyOnPitRoad,
   referenceInterval,
-}: GetGapSecondsInput): number => {
+}: GetGapSecondsInput): number | null => {
   const hasReference =
     refLap !== null &&
     refLap.finishTime > 0 &&
     lapsCompleted >= MIN_LAPS_FOR_REFERENCE &&
     !isAnyOnPitRoad;
 
-  return hasReference
-    ? referenceDelta({ refLap, aheadPct: playerPct, behindPct: carPct, referenceInterval })
-    : estimatedDelta({ classLapTime, aheadPct: playerPct, behindPct: carPct });
+  if (hasReference)
+    return referenceDelta({ refLap, aheadPct: playerPct, behindPct: carPct, referenceInterval });
+
+  if (!(classLapTime > 0)) return null;
+
+  return estimatedDelta({ classLapTime, aheadPct: playerPct, behindPct: carPct });
 };
 
 type FindTrafficBehindInput = {
   playerCarIdx: number;
-  playerClassEstLapTime: number;
+  playerClassRelSpeed: number;
+  classPositions: number[];
   drivers: Driver[];
   lapDistPct: number[];
   lapsCompleted: number[];
@@ -54,7 +56,8 @@ type FindTrafficBehindInput = {
 
 export const findTrafficBehind = ({
   playerCarIdx,
-  playerClassEstLapTime,
+  playerClassRelSpeed,
+  classPositions,
   drivers,
   lapDistPct,
   lapsCompleted,
@@ -79,13 +82,9 @@ export const findTrafficBehind = ({
 
     if (carPct === undefined || carPct < 0) continue;
 
-    if (
-      !isFasterCar({
-        carClassEstLapTime: driver.classEstLapTime,
-        playerClassEstLapTime,
-      })
-    )
-      continue;
+    const isFasterCar = driver.classRelSpeed > playerClassRelSpeed;
+
+    if (!isFasterCar) continue;
 
     if (wrapLapDelta(playerPct - carPct) < 0) continue;
 
@@ -99,13 +98,14 @@ export const findTrafficBehind = ({
       isAnyOnPitRoad: onPitRoad[playerCarIdx],
     });
 
-    if (gapSeconds > TRAFFIC_WINDOW_SECONDS) continue;
+    if (gapSeconds === null || gapSeconds > TRAFFIC_WINDOW_SECONDS) continue;
 
     cars.push({
       carIdx,
       carNumber: driver.carNumber,
       driverName: driver.name,
-      className: guessCarClass(driver.car),
+      className: driver.classShortName,
+      classPosition: classPositions[carIdx] > 0 ? classPositions[carIdx] : null,
       license: driver.license,
       iRating: driver.iRating,
       gapSeconds,

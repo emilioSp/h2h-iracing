@@ -42,6 +42,8 @@ describe('driver repository', () => {
       iRating: 3500,
       license: 'A 4.50',
       classEstLapTime: 88.5,
+      classRelSpeed: 52,
+      classShortName: 'IMSA23',
     });
   });
 

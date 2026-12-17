@@ -40,11 +40,13 @@ type RowProps = {
 
 const Row = ({ car, zIndex }: RowProps) => (
   <div
-    className="absolute inset-x-3 grid h-7 grid-cols-[2.5rem_3rem_1fr_auto_2.75rem] items-center gap-2 rounded-full bg-black/85 px-3 font-mono text-sm text-white transition-[top] duration-300 ease-out"
+    className="absolute inset-x-3 grid h-7 grid-cols-[1.5rem_3.5rem_1fr_auto_2.75rem] items-center gap-2 rounded-full bg-black/85 px-3 font-mono text-sm text-white transition-[top] duration-300 ease-out"
     style={{ top: `${topOf(car.gapSeconds)}px`, zIndex }}
   >
-    <span className="text-dim">{car.carNumber}</span>
-    <span className="font-bold text-yellow">{car.className}</span>
+    <span className="text-dim">{car.classPosition ?? '-'}</span>
+    <span className="truncate font-bold text-yellow">
+      {car.className.trim().split(/\s+/).at(-1)}
+    </span>
     <span className="truncate">{car.driverName}</span>
     <LicenseBadge car={car} />
     <span className="text-right font-bold">{car.gapSeconds.toFixed(1)}</span>
