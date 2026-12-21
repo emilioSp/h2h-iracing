@@ -83,6 +83,6 @@ describe('computeCar', () => {
 
     const car = await computeCar({ carIdx: 7, standings: [] });
 
-    expect(car.position).toBe(0);
+    expect(car?.position).toBe(0);
   });
 });

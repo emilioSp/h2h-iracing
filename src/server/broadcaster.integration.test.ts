@@ -98,51 +98,53 @@ describe('repository availability through broadcasting', () => {
     );
   });
 
-  it('given a connected SDK without a player and with stale weather when all dashboards are subscribed then every stream closes without publishing any payload', async () => {
+  it.each([
+    { label: 'negative', fixture: 'negative-player.json' },
+    { label: 'missing', fixture: 'missing-player-index.json' },
+  ])(
+    'given a $label player index when all dashboards are subscribed then each receives null without closing',
+    async ({ fixture }) => {
+      vi.useFakeTimers();
+      irsdkRepository.loadTelemetryFixture(`tests/fixtures/telemetry-mock/connection/${fixture}`);
+      const client = { write: vi.fn<SSEClient['write']>(), close: vi.fn<SSEClient['close']>() };
+      broadcaster.addClient({ dashboards: new Set(Object.values(dashboardType)), client });
+
+      await vi.advanceTimersByTimeAsync(100);
+
+      expect(client.write.mock.calls).toEqual(
+        Object.values(dashboardType).map((event) => [event, '{"data":null}']),
+      );
+      expect(client.close).not.toHaveBeenCalled();
+    },
+  );
+
+  it('given a valid player index when driver info is missing and then returns then H2H recovers on the same stream while Fuel keeps updating', async () => {
     vi.useFakeTimers();
     irsdkRepository.loadTelemetryFixture(
-      'tests/fixtures/telemetry-mock/connection/negative-player.json',
+      'tests/fixtures/telemetry-mock/connection/weather-and-fuel-with-player.json',
     );
-
-    const clients = Object.values(dashboardType).map((event) => ({
-      dashboards: new Set([event]),
-      client: { write: vi.fn<SSEClient['write']>(), close: vi.fn<SSEClient['close']>() },
-    }));
-
-    for (const subscription of clients) broadcaster.addClient(subscription);
-
-    await vi.advanceTimersByTimeAsync(300);
-
-    for (const { client } of clients) {
-      expect(client.write).not.toHaveBeenCalled();
-      expect(client.close).toHaveBeenCalledOnce();
-    }
-
-    expect(vi.getTimerCount()).toBe(0);
-  });
-
-  it('given a usable connected SDK when refreshing telemetry reveals player loss then every stream closes before any dashboard payload is published', async () => {
-    vi.useFakeTimers();
-    irsdkRepository.loadTelemetryFixture('tests/fixtures/telemetry-mock/fuel/one-lap-sample.json');
-
-    const clients = Object.values(dashboardType).map((event) => ({
-      dashboards: new Set([event]),
-      client: { write: vi.fn<SSEClient['write']>(), close: vi.fn<SSEClient['close']>() },
-    }));
-
-    for (const subscription of clients) broadcaster.addClient(subscription);
-    vi.spyOn(IRSDKMock.prototype, 'refreshSharedMemory').mockImplementation(() => {
-      const get = IRSDKMock.prototype.get;
-      vi.spyOn(IRSDKMock.prototype, 'get').mockImplementation(function (this: IRSDKMock, key) {
-        return key === VARS.PLAYER_CAR_IDX ? [-1] : get.call(this, key);
-      });
-    });
+    const client = { write: vi.fn<SSEClient['write']>(), close: vi.fn<SSEClient['close']>() };
+    broadcaster.addClient({ dashboards: new Set([dashboardType.H2H, dashboardType.FUEL]), client });
 
     await vi.advanceTimersByTimeAsync(100);
 
-    for (const { client } of clients) {
-      expect(client.write).not.toHaveBeenCalled();
-      expect(client.close).toHaveBeenCalledOnce();
-    }
+    expect(client.write).toHaveBeenCalledWith(dashboardType.H2H, '{"data":null}');
+    expect(client.write).toHaveBeenCalledWith(
+      dashboardType.FUEL,
+      expect.stringContaining('"fuelLevel":12.5'),
+    );
+
+    irsdkRepository.loadTelemetryFixture('tests/fixtures/telemetry-mock/fuel/one-lap-sample.json');
+    await vi.advanceTimersByTimeAsync(100);
+
+    expect(client.write).toHaveBeenCalledWith(
+      dashboardType.H2H,
+      expect.stringContaining('"name":"Player"'),
+    );
+    expect(client.write).toHaveBeenCalledWith(
+      dashboardType.FUEL,
+      expect.stringContaining('"fuelLevel":50'),
+    );
+    expect(client.close).not.toHaveBeenCalled();
   });
 });

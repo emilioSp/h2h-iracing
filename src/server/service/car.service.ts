@@ -12,11 +12,12 @@ export type ComputeCarInput = {
   standings: Standing[];
 };
 
-export const computeCar = async ({ carIdx, standings }: ComputeCarInput): Promise<Car> => {
-  const carStanding = standings.find((s) => s.carIdx === carIdx);
+export const computeCar = async ({ carIdx, standings }: ComputeCarInput): Promise<Car | null> => {
+  const driver = driverRepository.getDriverInfo(carIdx);
 
-  // A valid car index is expected to have driver info.
-  const driver = driverRepository.getDriverInfo(carIdx)!;
+  if (!driver?.name) return null;
+
+  const carStanding = standings.find((s) => s.carIdx === carIdx);
 
   const lapsCompleted = await irsdkRepository.getLapsCompleted();
 

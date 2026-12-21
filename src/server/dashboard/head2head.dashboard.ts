@@ -65,7 +65,7 @@ const computeAheadAndBehindCar = async ({
   return { aheadCar, behindCar };
 };
 
-export const computeHead2Head = async (): Promise<Head2Head> => {
+export const computeHead2Head = async (): Promise<Head2Head | null> => {
   const isRace = sessionInfoRepository.isRaceSession();
 
   const playerIdx = await irsdkRepository.getPlayerCarIdx();
@@ -74,6 +74,8 @@ export const computeHead2Head = async (): Promise<Head2Head> => {
   const sessionTime = await irsdkRepository.getSessionTime();
 
   const playerCar = await computeCar({ carIdx: playerIdx, standings });
+
+  if (!playerCar) return null;
 
   if (playerCar.position === 0) {
     return {

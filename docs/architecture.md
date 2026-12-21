@@ -88,7 +88,7 @@ flowchart TD
         Router -->|Register subscriptions| Broadcaster
         Broadcaster -->|Schedule polling| Tick
         Broadcaster -->|Request subscribed dashboards| Dashboards
-        Broadcaster -->|Check connection| SDKRepo
+        Tick -->|Report telemetry availability| Broadcaster
         Tick -->|Refresh telemetry| SDKRepo
         Tick -->|Refresh session state| State
         Tick -->|Update reference laps| Services

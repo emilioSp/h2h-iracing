@@ -199,7 +199,7 @@ it('given weather and fuel and car connections have sent updates when iRacing di
   expect((await car.read()).done).toBe(true);
 });
 
-it('given Weather reports 24.5°C and Fuel reports 12.5 L when iRacing loses the player car then their shared stream ends', async () => {
+it('given live Weather and Fuel when the player disappears and returns then both send null and resume on the same stream', async () => {
   vi.useFakeTimers();
   irsdkRepository.loadTelemetryFixture(
     'tests/fixtures/telemetry-mock/connection/weather-and-fuel-with-player.json',
@@ -227,7 +227,33 @@ it('given Weather reports 24.5°C and Fuel reports 12.5 L when iRacing loses the
   );
   await vi.advanceTimersByTimeAsync(100);
 
-  expect((await reader.read()).done).toBe(true);
+  const unavailable = [
+    decoder.decode((await reader.read()).value),
+    decoder.decode((await reader.read()).value),
+  ];
+
+  expect(unavailable.sort()).toEqual([
+    'event: fuel\ndata: {"data":null}\n\n',
+    'event: weather\ndata: {"data":null}\n\n',
+  ]);
+  expect(weatherDashboard.computeWeather).toHaveBeenCalledOnce();
+  expect(fuelDashboard.computeFuel).toHaveBeenCalledOnce();
+
+  irsdkRepository.loadTelemetryFixture(raceFixture);
+  await vi.advanceTimersByTimeAsync(100);
+
+  const resumed = [
+    decoder.decode((await reader.read()).value),
+    decoder.decode((await reader.read()).value),
+  ];
+
+  expect(resumed).toEqual(
+    expect.arrayContaining([
+      expect.stringMatching(/^event: weather\ndata: .*"airTemperatureC":/),
+      expect.stringMatching(/^event: fuel\ndata: .*"fuelLevel":50/),
+    ]),
+  );
+  await reader.cancel();
 });
 
 it('given a weather and fuel subscription with recorded history when the connected SDK reports player index -1 then all three histories are cleared', async () => {
@@ -265,10 +291,11 @@ it('given a weather and fuel subscription with recorded history when the connect
     return key === VARS.PLAYER_CAR_IDX ? [-1] : get.call(this, key);
   });
   await vi.advanceTimersByTimeAsync(100);
-  await body;
 
   expect(fuelRepository.getFuelSamples()).toEqual([]);
   expect(lapRepository.getMedianLapTime(0)).toBeNull();
   expect(referenceLapRepository.getActiveRefLap(0)).toBeNull();
   expect(referenceLapRepository.getRefLap(0)).toBeNull();
+  broadcaster.stopBroadcasting();
+  await body;
 });

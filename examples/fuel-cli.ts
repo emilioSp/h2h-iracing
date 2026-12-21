@@ -5,9 +5,8 @@ import { dataMode } from '#common/constants/data-mode.ts';
 import { config } from '#config';
 import { computeFuel } from '#dashboard/fuel.dashboard.ts';
 import fuelRepository, { type FuelSample } from '#repository/fuel.repository.ts';
-import irsdkRepository from '#repository/irsdk.repository.ts';
 import type { FuelRefill } from '#schema/fuel.schema.ts';
-import telemetryTick from '#server/tick.ts';
+import telemetryTick, { telemetryStatus } from '#server/tick.ts';
 
 const formatTime = (s: number): string => {
   if (s <= 0 || !Number.isFinite(s)) return '--:--.---';
@@ -119,9 +118,8 @@ const printFuel = ({ fuel, samples }: PrintFuelInput): void => {
 };
 
 while (true) {
-  await telemetryTick.tick();
-
-  if (!(await irsdkRepository.isIRacingConnected())) {
+  if ((await telemetryTick.tick()) !== telemetryStatus.AVAILABLE) {
+    await setTimeout(config.POLL_INTERVAL_MS);
     continue;
   }
 

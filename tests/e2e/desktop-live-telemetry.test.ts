@@ -310,6 +310,38 @@ test('given Weather is waiting to retry on port 4173 when Rust reports the reade
   expect(telemetry.streams).toHaveLength(1);
 });
 
+test('given a visible H2H overlay when data becomes unavailable and then returns then the overlay hides and reappears without reconnecting', async ({
+  page,
+  context,
+  telemetry,
+}) => {
+  const overlay = await context.newPage();
+  const errors: Error[] = [];
+  overlay.on('pageerror', (error) => errors.push(error));
+  const dashboard = dashboardType.H2H;
+  await openOverlay({ page: overlay, dashboard, path: '/h2h-dashboard/index.html' });
+  await relayNativeEvents({ page, overlays: { h2h: overlay } });
+  await openManager({ page, enabled: { h2h: true }, port: telemetry.port });
+  await expect.poll(() => telemetry.streams.length).toBe(1);
+
+  const stream = telemetry.streams[0];
+  const preview = await overlay.request.get('/h2h-dashboard/preview.json');
+  const { data } = await preview.json();
+  sendUpdate({ stream, dashboard, data });
+  await expect(overlay.getByText('Çalışkan')).toBeVisible();
+  await expect(overlay.locator('html')).toHaveAttribute('data-visibility', 'true');
+
+  sendUpdate({ stream, dashboard, data: null });
+  await expect(overlay.locator('html')).toHaveAttribute('data-visibility', 'false');
+  await expect(overlay.locator('#root')).toBeEmpty();
+
+  sendUpdate({ stream, dashboard, data });
+  await expect(overlay.getByText('Çalışkan')).toBeVisible();
+  await expect(overlay.locator('html')).toHaveAttribute('data-visibility', 'true');
+  expect(telemetry.streams).toHaveLength(1);
+  expect(errors).toEqual([]);
+});
+
 test('given Weather and Fuel are listening when Weather reports 24.5°C then only Weather receives and displays it', async ({
   page,
   context,

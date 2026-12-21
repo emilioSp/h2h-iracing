@@ -7,8 +7,7 @@ import { computeHead2Head } from '#dashboard/head2head.dashboard.ts';
 import { computeSpotter } from '#dashboard/spotter.dashboard.ts';
 import { computeTraffic } from '#dashboard/traffic.dashboard.ts';
 import { computeWeather } from '#dashboard/weather.dashboard.ts';
-import irsdkRepository from '#repository/irsdk.repository.ts';
-import telemetryTick from '#server/tick.ts';
+import telemetryTick, { telemetryStatus } from '#server/tick.ts';
 
 const dashboardComputations = {
   [dashboardType.H2H]: computeHead2Head,
@@ -29,17 +28,25 @@ type AddClientInput = {
   client: SSEClient;
 };
 
+type BroadcastDashboardInput = {
+  event: DashboardType;
+  isTelemetryAvailable: boolean;
+};
+
 class Broadcaster {
   private readonly clients = new Map<SSEClient, ReadonlySet<DashboardType>>();
   private timer: ReturnType<typeof setTimeout> | null = null;
   private polling = false;
 
-  private broadcastDashboard = async (event: DashboardType): Promise<void> => {
+  private broadcastDashboard = async ({
+    event,
+    isTelemetryAvailable,
+  }: BroadcastDashboardInput): Promise<void> => {
     const subscribers = [...this.clients].filter(([, dashboards]) => dashboards.has(event));
 
     if (subscribers.length === 0) return;
 
-    const data = await dashboardComputations[event]();
+    const data = isTelemetryAvailable ? await dashboardComputations[event]() : null;
     const json = JSON.stringify({ data });
 
     await Promise.all(
@@ -61,15 +68,22 @@ class Broadcaster {
     this.polling = true;
 
     try {
-      await telemetryTick.tick();
+      const status = await telemetryTick.tick();
 
-      if (!(await irsdkRepository.isIRacingConnected())) {
+      if (status === telemetryStatus.DISCONNECTED) {
         this.stopBroadcasting();
 
         return;
       }
 
-      await Promise.all(Object.values(dashboardType).map(this.broadcastDashboard));
+      await Promise.all(
+        Object.values(dashboardType).map((event) =>
+          this.broadcastDashboard({
+            event,
+            isTelemetryAvailable: status === telemetryStatus.AVAILABLE,
+          }),
+        ),
+      );
 
       if (this.clients.size === 0) telemetryTick.resetInMemoryStorage();
     } finally {

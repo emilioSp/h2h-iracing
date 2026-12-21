@@ -43,7 +43,7 @@ export class IRSDKRepository {
       }
     }
 
-    return (this.ir?.isConnected() ?? false) && (this.ir?.get(VARS.PLAYER_CAR_IDX)[0] ?? -1) >= 0;
+    return this.ir?.isConnected() ?? false;
   };
 
   isIRacingConnected = async (): Promise<boolean> => this.connectToIRacing();
@@ -60,11 +60,8 @@ export class IRSDKRepository {
     return this.ir?.shutdown();
   };
 
-  getPlayerCarIdx = async (): Promise<number> => {
-    await this.connectToIRacing();
-
-    return this.ir?.get(VARS.PLAYER_CAR_IDX)[0] ?? -1;
-  };
+  getPlayerCarIdx = async (): Promise<number> =>
+    (await this.readOptionalCarChannel<number>(VARS.PLAYER_CAR_IDX)) ?? -1;
 
   // JUSTIFICATION: The optional index selects either all lap times or one car's time, matching these overloads.
   getLastLapTime = (async (carIdx?: number): Promise<number | number[]> => {

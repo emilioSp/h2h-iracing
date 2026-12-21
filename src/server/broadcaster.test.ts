@@ -5,13 +5,6 @@ vi.mock('#dashboard/head2head.dashboard.ts', () => ({
   computeHead2Head: vi.fn<typeof h2hService.computeHead2Head>(),
 }));
 
-vi.mock('#server/tick.ts', () => ({
-  default: {
-    tick: vi.fn<typeof tickService.tick>(),
-    resetInMemoryStorage: vi.fn<typeof tickService.resetInMemoryStorage>(),
-  },
-}));
-
 vi.mock('#dashboard/weather.dashboard.ts', () => ({
   computeWeather: vi.fn<typeof weatherService.computeWeather>(),
 }));
@@ -40,11 +33,13 @@ const createClient = () => ({
 
 beforeEach(() => {
   vi.useFakeTimers();
+  vi.spyOn(tickService, 'resetInMemoryStorage');
 });
 
 afterEach(() => {
   broadcaster.stopBroadcasting();
   vi.useRealTimers();
+  vi.restoreAllMocks();
   vi.clearAllMocks();
 });
 
