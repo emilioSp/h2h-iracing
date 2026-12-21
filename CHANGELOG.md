@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Fixed an issue where H2H could disappear during session changes and stay hidden until you turned it off and on again in the manager.
+- Overlays now resume automatically on the same connection when player telemetry returns.
+- **Compatibility note for custom SSE clients:** Events can now contain `{ "data": null }` when data is temporarily unavailable. Keep listening for updates on the same
+  stream. An iRacing disconnect still closes the stream.
+
 ## 2.0.4
 
 - Fixed missed Traffic warnings for LMP2 drivers when a GTP approaches from behind. Traffic now compares iRacing's class speeds instead of requiring a five-second lap
