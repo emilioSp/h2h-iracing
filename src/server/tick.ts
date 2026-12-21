@@ -7,6 +7,14 @@ import referenceLapRepository from '#repository/reference-lap.repository.ts';
 import sessionInfoRepository from '#repository/session-info.repository.ts';
 import referenceLapService from '#service/reference-lap.service.ts';
 
+export const telemetryStatus = {
+  DISCONNECTED: 'disconnected',
+  UNAVAILABLE: 'unavailable',
+  AVAILABLE: 'available',
+} as const;
+
+type TelemetryStatus = (typeof telemetryStatus)[keyof typeof telemetryStatus];
+
 export class TelemetryTick {
   private previousSessionNum = -1;
 
@@ -16,6 +24,7 @@ export class TelemetryTick {
   };
 
   resetInMemoryStorage = () => {
+    this.previousSessionNum = -1;
     referenceLapRepository.resetReferenceLaps();
     fuelRepository.resetFuelTracking();
     lapRepository.resetLapTimeTracking();
@@ -34,14 +43,25 @@ export class TelemetryTick {
     this.previousSessionNum = currentSessionNum;
   };
 
-  tick = async (): Promise<void> => {
+  tick = async (): Promise<TelemetryStatus> => {
     await irsdkRepository.refreshTelemetry();
+
+    if (!(await irsdkRepository.isIRacingConnected())) return telemetryStatus.DISCONNECTED;
+
+    if ((await irsdkRepository.getPlayerCarIdx()) < 0) {
+      this.resetInMemoryStorage();
+
+      return telemetryStatus.UNAVAILABLE;
+    }
+
     await driverRepository.refreshDriverInfo();
     await sessionInfoRepository.refreshCurrentSessionInfo();
 
     await this.onSessionChange();
 
     if (sessionInfoRepository.isRaceSession()) await referenceLapService.updateReferenceLaps();
+
+    return telemetryStatus.AVAILABLE;
   };
 }
 

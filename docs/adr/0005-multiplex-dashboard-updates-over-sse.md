@@ -17,6 +17,8 @@ overlay.
   history.
 - Supersede [ADR-002](0002-push-sse-updates-with-demand-driven-polling.md) without a compatibility bridge.
 
+[ADR-009](0009-distinguish-telemetry-availability-from-simulator-connection.md) replaces only the rule for handling unavailable telemetry.
+
 ## Consequences
 
 - The desktop manager shares one stream across enabled overlays and forwards each update to the matching window. Edit Layout uses fixed previews instead.

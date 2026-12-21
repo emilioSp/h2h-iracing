@@ -5,8 +5,8 @@ import irsdkRepository from '#repository/irsdk.repository.ts';
 
 const connectionCases = [
   { label: 'player zero', fixture: 'connected.json', expected: true },
-  { label: 'negative player', fixture: 'negative-player.json', expected: false },
-  { label: 'missing player index', fixture: 'missing-player-index.json', expected: false },
+  { label: 'negative player', fixture: 'negative-player.json', expected: true },
+  { label: 'missing player index', fixture: 'missing-player-index.json', expected: true },
 ];
 
 describe('test SDK connection policy', () => {

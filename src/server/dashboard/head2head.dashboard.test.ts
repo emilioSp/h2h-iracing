@@ -9,6 +9,20 @@ import sessionInfoRepository from '#repository/session-info.repository.ts';
 import telemetryTick from '#server/tick.ts';
 
 describe('computeHead2Head', () => {
+  it('given the car ahead has no driver name when H2H is computed then it keeps the player in second place and omits the car ahead', async () => {
+    irsdkRepository.loadTelemetryFixture(
+      'tests/fixtures/telemetry-mock/head2head/unnamed-car-ahead.json',
+    );
+    await telemetryTick.tick();
+
+    expect(await computeHead2Head()).toMatchObject({
+      player: { position: 2, driver: { name: 'Player' } },
+      ahead: null,
+      gapAhead: null,
+      deltaAhead: null,
+    });
+  });
+
   it('given iRacing reports a race when the dashboard is computed then the dashboard returns positions, race gaps, and lap deltas', async () => {
     irsdkRepository.loadTelemetryFixture('tests/fixtures/telemetry-mock/head2head/race.json');
     telemetryTick.resetInMemoryStorage();
